@@ -5,7 +5,6 @@ import educationData from "../data/education.json";
 import { about, aiPatterns, budgets, engagements, needs, now, person, principles, services } from "../content";
 import { openRecord, projects, references, studioFacts, toolkit, type Project } from "../work";
 import { ChennaiTime } from "./ChennaiTime";
-import { Kolam } from "./Kolam";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
@@ -75,7 +74,6 @@ export function Side() {
         </nav>
       </div>
       <div className="side-foot">
-        <Kolam />
         <ul className="elsewhere">
           <li>
             <a href={`mailto:${person.email}`}>{person.email}</a>
@@ -469,7 +467,7 @@ export function Main() {
         <p>
           {person.name}, {person.studio}, {person.city}. Udyam {person.udyam}.
         </p>
-        <p>Built with React and Vite, set in IBM Plex Sans. The kolam is drawn in SVG from a diamond of 13 dots.</p>
+        <p>Built with React and Vite, set in IBM Plex Sans. The kolam is drawn in SVG from a diamond of 41 dots.</p>
       </footer>
     </main>
   );
