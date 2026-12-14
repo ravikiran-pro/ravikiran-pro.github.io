@@ -1,17 +1,18 @@
-import { AI, Contact, Education, Experience, Footer, Header, Hero, Marquee, Skills, Work } from "./components/Site";
+import { AI, Contact, Footer, Header, Hero, Record, Services, Work } from "./components/Sections";
 
 export default function App() {
   return (
     <>
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
       <Header />
-      <main>
+      <main id="main">
         <Hero />
-        <Marquee />
         <Work />
         <AI />
-        <Experience />
-        <Skills />
-        <Education />
+        <Services />
+        <Record />
         <Contact />
       </main>
       <Footer />
