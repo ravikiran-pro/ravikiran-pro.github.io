@@ -31,7 +31,7 @@ const projectList: Project[] = [
     year: "2026",
     role: "Sole engineer",
     context: "Client engagement through Arka Labs, fixed milestones",
-    client: { label: "Rquest", href: "https://rquest.vercel.app" },
+    client: { label: "Rquest", href: "https://rquest.onrender.com" },
     open: false,
     summary:
       "A hyper-local marketplace where neighbourhood shops sell to customers within 150 km. Passwordless sign-in, a multi-variant catalogue with bulk CSV import, merchant storefronts, live chat that carries quotations into checkout, and a merchant dashboard.",
@@ -54,10 +54,10 @@ const projectList: Project[] = [
       build:
         "React and Vite on an Express and Sequelize API. Distance search runs in Postgres, with address autocomplete in front of it. Socket.IO chat carries quotations into the cart and checkout. Product media is stored on Cloudflare R2.",
       outcome:
-        "Running in production at rquest.vercel.app. The first milestone (monorepo modernisation, schema with a self-healing migration engine, merchant hub, geocoding and CSV import) was delivered on 28 Oct 2026. The next milestone is in build. Figures are from the code audit of 13 Dec 2026.",
+        "Running in production at rquest.onrender.com. The first milestone (monorepo modernisation, schema with a self-healing migration engine, merchant hub, geocoding and CSV import) was delivered on 28 Oct 2026. The next milestone is in build. Figures are from the code audit of 13 Dec 2026.",
     },
     links: [
-      { label: "Open the live site", href: "https://rquest.vercel.app" },
+      { label: "Open the live site", href: "https://rquest.onrender.com" },
       { label: "Read the code on GitHub", href: "https://github.com/ravikiran-pro/rquest" },
     ],
   },
@@ -306,7 +306,7 @@ export const studioFacts = [
 
 /* Products and brands I have built for. Linked where there is a public site. */
 export const clients: Link[] = [
-  { label: "Rquest", href: "https://rquest.vercel.app" },
+  { label: "Rquest", href: "https://rquest.onrender.com" },
   { label: "CaratLane", href: "https://www.caratlane.com" },
   { label: "Audio Digest", href: "https://www.audio-digest.org" },
   { label: "Chennai Super Kings", href: "" },

@@ -2,7 +2,7 @@
 
 Personal site of M S Ravikiran, full-stack and AI engineer in Chennai, and of Arka Labs, his registered studio.
 
-Live at https://ravikiran-pro.github.io/
+Live at https://ravikiran-portfolio.onrender.com/
 
 ## Run it
 

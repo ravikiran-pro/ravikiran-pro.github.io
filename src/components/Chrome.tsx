@@ -1,0 +1,152 @@
+import { useEffect, useRef, useState } from "react";
+import { person } from "../content";
+import { finePointer, gsap, magnetic, reduced, scrollToId } from "../motion";
+
+/* A one-second count to 100, then the black panel lifts. Shown once per visit. */
+export function Preloader({ onDone }: { onDone: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const num = useRef<HTMLSpanElement>(null);
+  const [gone, setGone] = useState(() => reduced() || sessionStorage.getItem("seen") === "1");
+
+  useEffect(() => {
+    if (gone) {
+      onDone();
+      return;
+    }
+    const counter = { v: 0 };
+    const tl = gsap.timeline({
+      onComplete: () => {
+        sessionStorage.setItem("seen", "1");
+        setGone(true);
+      },
+    });
+    tl.to(counter, {
+      v: 100,
+      duration: 1.3,
+      ease: "power2.inOut",
+      onUpdate: () => {
+        if (num.current) num.current.textContent = String(Math.round(counter.v)).padStart(3, "0");
+      },
+    })
+      .to(".pre-bar span", { scaleX: 1, duration: 1.3, ease: "power2.inOut" }, 0)
+      .add(onDone, "-=0.1")
+      .to(ref.current, { yPercent: -100, duration: 0.9, ease: "expo.inOut" }, "+=0.05");
+    return () => {
+      tl.kill();
+    };
+  }, [gone, onDone]);
+
+  if (gone) return null;
+  return (
+    <div className="preloader" ref={ref} aria-hidden="true">
+      <p className="pre-name">M S Ravikiran</p>
+      <p className="pre-role">Full-stack and AI engineer, Chennai</p>
+      <div className="pre-bar">
+        <span />
+      </div>
+      <span className="pre-num" ref={num}>
+        000
+      </span>
+    </div>
+  );
+}
+
+/* A dot that follows the pointer and a ring that trails it. Over [data-cursor] the ring grows and shows a word. */
+export function Cursor() {
+  const dot = useRef<HTMLDivElement>(null);
+  const ring = useRef<HTMLDivElement>(null);
+  const [label, setLabel] = useState("");
+  const [on] = useState(() => finePointer() && !reduced());
+
+  useEffect(() => {
+    if (!on) return;
+    document.documentElement.classList.add("has-cursor");
+    const dx = gsap.quickTo(dot.current, "x", { duration: 0.08 });
+    const dy = gsap.quickTo(dot.current, "y", { duration: 0.08 });
+    const rx = gsap.quickTo(ring.current, "x", { duration: 0.45, ease: "power3" });
+    const ry = gsap.quickTo(ring.current, "y", { duration: 0.45, ease: "power3" });
+    let px = -100;
+    let py = -100;
+    // What is under the pointer changes when the page scrolls too, so check on both.
+    const check = () => {
+      const under = document.elementFromPoint(px, py) as HTMLElement | null;
+      const t = under?.closest<HTMLElement>("[data-cursor], a, button, summary, select, input, textarea");
+      ring.current?.classList.toggle("grow", Boolean(t));
+      setLabel(t?.dataset.cursor ?? "");
+    };
+    const move = (e: PointerEvent) => {
+      px = e.clientX;
+      py = e.clientY;
+      dx(px);
+      dy(py);
+      rx(px);
+      ry(py);
+      check();
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("scroll", check, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("scroll", check);
+      document.documentElement.classList.remove("has-cursor");
+    };
+  }, [on]);
+
+  if (!on) return null;
+  return (
+    <>
+      <div className="cursor-dot" ref={dot} aria-hidden="true" />
+      <div className={`cursor-ring${label ? " labelled" : ""}`} ref={ring} aria-hidden="true">
+        <span>{label}</span>
+      </div>
+    </>
+  );
+}
+
+const links = [
+  { id: "work", label: "Work" },
+  { id: "experience", label: "Experience" },
+  { id: "studio", label: "Arka Labs" },
+  { id: "contact", label: "Contact" },
+];
+
+export function Header() {
+  const cta = useRef<HTMLAnchorElement>(null);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => (cta.current ? magnetic(cta.current, 0.3) : undefined), []);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setHidden(y > last && y > 300);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const go = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    scrollToId(id);
+  };
+  return (
+    <header className={`top${hidden ? " is-hidden" : ""}`}>
+      <a href="#top" className="mark" onClick={go("top")} aria-label={`${person.name}, back to top`}>
+        MSR
+      </a>
+      <nav aria-label="Sections">
+        <ul>
+          {links.map((l) => (
+            <li key={l.id}>
+              <a href={`#${l.id}`} onClick={go(l.id)}>
+                <span data-text={l.label}>{l.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <a href="#contact" className="top-cta" ref={cta} onClick={go("contact")}>
+        <i aria-hidden="true" /> {person.availability}
+      </a>
+    </header>
+  );
+}
