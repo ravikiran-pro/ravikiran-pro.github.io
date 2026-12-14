@@ -1,4 +1,4 @@
-import { AI, Contact, Footer, Header, Hero, Record, Reference, Services, Work } from "./components/Sections";
+import { Main, Side } from "./components/Page";
 
 export default function App() {
   return (
@@ -6,17 +6,10 @@ export default function App() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Header />
-      <main id="main">
-        <Hero />
-        <Work />
-        <AI />
-        <Services />
-        <Record />
-        <Reference />
-        <Contact />
-      </main>
-      <Footer />
+      <div className="shell">
+        <Side />
+        <Main />
+      </div>
     </>
   );
 }
