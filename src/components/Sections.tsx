@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react";
 import experienceData from "../data/experience.json";
-import projectsData from "../data/projects.json";
 import skillsData from "../data/skills.json";
 import educationData from "../data/education.json";
-import { aiPatterns, engagements, nav, needs, person, services } from "../content";
+import { aiPatterns, budgets, engagements, heroFacts, nav, needs, person, services } from "../content";
+import { openRecord, projects as allProjects, references, studioFacts, toolkit, type Project } from "../work";
 import { Demo } from "./Demo";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -56,6 +56,14 @@ export function Hero() {
               See my record
             </a>
           </div>
+          <dl className="hero-facts">
+            {heroFacts.map((f) => (
+              <div key={f.k}>
+                <dt>{f.k}</dt>
+                <dd>{f.v}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
         <Demo />
         </div>
@@ -64,23 +72,97 @@ export function Hero() {
   );
 }
 
-type Project = (typeof projectsData.projects)[number];
 const filters = [
   { id: "all", label: "Everything", test: () => true },
-  { id: "team", label: "Client and team work", test: (p: Project) => !p.client.startsWith("Open source") },
-  { id: "open", label: "Open source", test: (p: Project) => p.client.startsWith("Open source") },
+  { id: "team", label: "Client and team work", test: (p: Project) => !p.open },
+  { id: "open", label: "Open source", test: (p: Project) => p.open },
 ];
+
+function ProjectRow({ p }: { p: Project }) {
+  return (
+    <li>
+      <details>
+        <summary>
+          <span className="w-year">{p.year}</span>
+          <span className="w-title">
+            {p.title}
+            {p.study && <span className="w-tag">Case study</span>}
+          </span>
+          <span className="w-role">{p.role}</span>
+          <span className="w-toggle" aria-hidden="true" />
+        </summary>
+        <div className="w-body">
+          <p className="w-summary">{p.summary}</p>
+          <p className="w-meta">
+            <span>{p.context}</span>
+            <span>{p.stack.join(", ")}</span>
+          </p>
+          {p.facts && (
+            <dl className="w-facts">
+              {p.facts.map((f) => (
+                <div key={f.k}>
+                  <dt>{f.k}</dt>
+                  <dd>{f.v}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          {p.highlights && (
+            <ul className="w-highlights">
+              {p.highlights.map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+          )}
+          {p.study && (
+            <dl className="study">
+              <div>
+                <dt>The problem</dt>
+                <dd>{p.study.challenge}</dd>
+              </div>
+              <div>
+                <dt>What I built</dt>
+                <dd>{p.study.build}</dd>
+              </div>
+              <div>
+                <dt>Where it is now</dt>
+                <dd>{p.study.outcome}</dd>
+              </div>
+            </dl>
+          )}
+          {(p.live || p.repo) && (
+            <p className="w-links">
+              {p.live && (
+                <a className="text-link" href={p.live} {...ext}>
+                  Open the live site
+                </a>
+              )}
+              {p.repo && (
+                <a className="text-link" href={p.repo} {...ext}>
+                  Read the code on GitHub
+                </a>
+              )}
+            </p>
+          )}
+        </div>
+      </details>
+    </li>
+  );
+}
 
 export function Work() {
   const [filter, setFilter] = useState("all");
   const test = filters.find((f) => f.id === filter)!.test;
-  const projects = projectsData.projects.filter(test);
+  const projects = allProjects.filter(test);
   return (
     <section id="work" className="section">
       <div className="wrap">
         <div className="head">
           <h2>Selected work</h2>
-          <p>{projectsData.projects.length} products I built or helped build since 2021. Client names are withheld. Open-source work links to its repository.</p>
+          <p>
+            {allProjects.length} products I built or helped build since 2021. Open a row for the details, and the full case study where there is one. Client
+            names are withheld.
+          </p>
         </div>
         <div className="filters" role="group" aria-label="Filter projects">
           {filters.map((f) => (
@@ -91,30 +173,27 @@ export function Work() {
         </div>
         <ul className="work">
           {projects.map((p) => (
-            <li key={p.id}>
-              <details>
-                <summary>
-                  <span className="w-year">{p.year}</span>
-                  <span className="w-title">{p.title}</span>
-                  <span className="w-role">{p.role}</span>
-                  <span className="w-toggle" aria-hidden="true" />
-                </summary>
-                <div className="w-body">
-                  <p>{p.description}</p>
-                  <p className="w-meta">
-                    <span>{p.client}</span>
-                    <span>{p.techStack.join(", ")}</span>
-                  </p>
-                  {p.link && (
-                    <a className="text-link" href={p.link} {...ext}>
-                      Read the code on GitHub
-                    </a>
-                  )}
-                </div>
-              </details>
-            </li>
+            <ProjectRow key={p.id} p={p} />
           ))}
         </ul>
+
+        <div className="toolkit">
+          <div>
+            <h3>Code I reuse</h3>
+            <p>Starters, services and tools from my public repositories. Client work starts from these, so it starts further along.</p>
+          </div>
+          <ul>
+            {toolkit.map((t) => (
+              <li key={t.name}>
+                <a href={t.href} {...ext}>
+                  {t.name}
+                </a>
+                <span>{t.what}</span>
+                <span className="t-kind">{t.kind}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
@@ -163,6 +242,7 @@ export function Services() {
             <div key={s.title} className="service">
               <h3>{s.title}</h3>
               <p>{s.body}</p>
+              <p className="deliver">You get: {s.deliverables.join(", ")}</p>
             </div>
           ))}
         </div>
@@ -171,12 +251,18 @@ export function Services() {
           {engagements.map((e) => (
             <div key={e.title}>
               <h4>{e.title}</h4>
+              <p className="e-price">{e.price}</p>
               <p>{e.body}</p>
+              <ul>
+                {e.terms.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
             </div>
           ))}
         </div>
         <p className="engage-note">
-          Rates depend on scope. Send a short brief and I'll reply with a written estimate.{" "}
+          Rates depend on scope. Send a short brief and I'll reply within {person.reply} with a written estimate.{" "}
           <a className="text-link" href="#contact">
             Write the brief
           </a>
@@ -213,6 +299,18 @@ export function Record() {
             ))}
           </ol>
           <aside className="side">
+            <h3>Open-source record</h3>
+            <ol className="open-rec">
+              {openRecord.map((r) => (
+                <li key={r.period}>
+                  <p className="t-period">{r.period}</p>
+                  <a href={r.href} {...ext}>
+                    {r.title}
+                  </a>
+                  <p>{r.body}</p>
+                </li>
+              ))}
+            </ol>
             <h3>Tools</h3>
             <dl className="skills">
               {skills.map(([group, items]) => (
@@ -240,11 +338,42 @@ export function Record() {
   );
 }
 
-type Fields = { name: string; email: string; need: string; message: string };
+export function Reference() {
+  return (
+    <section id="reference" className="section blue reference">
+      <div className="wrap">
+        <div className="head">
+          <h2>Checkable, not just claimed</h2>
+          <p>Where each claim on this page comes from, and how you can check it.</p>
+        </div>
+        <div className="ref-grid">
+          <ul className="refs">
+            {references.map((r) => (
+              <li key={r.title}>
+                <h3>{r.title}</h3>
+                <p>{r.body}</p>
+              </li>
+            ))}
+          </ul>
+          <dl className="studio-facts">
+            {studioFacts.map((f) => (
+              <div key={f.k}>
+                <dt>{f.k}</dt>
+                <dd>{f.v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+type Fields = { name: string; email: string; need: string; budget: string; message: string };
 type Errors = Partial<Record<keyof Fields, string>>;
 
 export function Contact() {
-  const [f, setF] = useState<Fields>({ name: "", email: "", need: needs[0], message: "" });
+  const [f, setF] = useState<Fields>({ name: "", email: "", need: needs[0], budget: budgets[3], message: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [opened, setOpened] = useState(false);
 
@@ -267,7 +396,7 @@ export function Contact() {
       return;
     }
     const subject = `${f.need}: ${f.name.trim()}`;
-    const body = `Name: ${f.name.trim()}\nEmail: ${f.email.trim()}\nLooking for: ${f.need}\n\n${f.message.trim()}`;
+    const body = `Name: ${f.name.trim()}\nEmail: ${f.email.trim()}\nLooking for: ${f.need}\nBudget: ${f.budget}\n\n${f.message.trim()}`;
     setOpened(true);
     window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
@@ -283,7 +412,9 @@ export function Contact() {
       <div className="wrap contact-grid">
         <div>
           <h2>Tell me what you're building</h2>
-          <p className="contact-lede">A product to build, an AI feature to add, a codebase to rescue, or a role on your team.</p>
+          <p className="contact-lede">
+            A product to build, an AI feature to add, a codebase to rescue, or a role on your team. I reply within {person.reply}.
+          </p>
           <ul className="direct">
             <li>
               <a href={`mailto:${person.email}`}>{person.email}</a>
@@ -325,14 +456,24 @@ export function Contact() {
               )}
             </label>
           </div>
-          <label htmlFor="f-need">
-            You're looking for
-            <select id="f-need" value={f.need} onChange={(e) => set("need", e.target.value)}>
-              {needs.map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
+          <div className="row">
+            <label htmlFor="f-need">
+              You're looking for
+              <select id="f-need" value={f.need} onChange={(e) => set("need", e.target.value)}>
+                {needs.map((n) => (
+                  <option key={n}>{n}</option>
+                ))}
+              </select>
+            </label>
+            <label htmlFor="f-budget">
+              Budget
+              <select id="f-budget" value={f.budget} onChange={(e) => set("budget", e.target.value)}>
+                {budgets.map((b) => (
+                  <option key={b}>{b}</option>
+                ))}
+              </select>
+            </label>
+          </div>
           <label htmlFor="f-message">
             The work, in your words
             <textarea {...field("message")} value={f.message} onChange={(e) => set("message", e.target.value)} rows={5} />
@@ -346,6 +487,9 @@ export function Contact() {
             <button type="submit" className="btn btn-ink">
               Open in my email app
             </button>
+            <a className="btn btn-line" href={`https://wa.me/${person.whatsapp}`} {...ext}>
+              Message on WhatsApp
+            </a>
             <p className="note" role="status">
               {opened ? "Your email app should now be open with the message filled in. Press send there." : "Nothing is stored on this site."}
             </p>
@@ -361,7 +505,7 @@ export function Footer() {
     <footer className="foot">
       <div className="wrap foot-row">
         <span>
-          {person.name}, {person.studio}, {person.city}
+          {person.name}, {person.studio}, {person.city}. Udyam {person.udyam}
         </span>
         <a href={person.github} {...ext}>
           github.com/ravikiran-pro

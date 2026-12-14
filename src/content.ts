@@ -14,13 +14,26 @@ export const person = {
   gitlab: "https://gitlab.com/Ravikiran412",
   studio: "Arka Labs",
   udyam: "UDYAM-TN-34-0125177",
+  registered: "24 Sep 2026",
+  classification: "MSME, Micro, computer programming (NIC 62011)",
+  reply: "1 business day",
+  availability: "Taking two projects for Q1 2027",
 };
+
+/* Facts shown under the hero. Repository counts are from the GitHub audit of 13 Dec 2026. */
+export const heroFacts = [
+  { k: "Registered studio", v: "Arka Labs, 24 Sep 2026" },
+  { k: "Public repositories", v: "47 on GitHub" },
+  { k: "Live products", v: "2 in production" },
+  { k: "Availability", v: "Two projects for Q1 2027" },
+];
 
 export const nav = [
   { href: "#work", label: "Work" },
   { href: "#ai", label: "AI" },
   { href: "#services", label: "Services" },
   { href: "#record", label: "Record" },
+  { href: "#reference", label: "Reference" },
   { href: "#contact", label: "Contact" },
 ];
 
@@ -75,7 +88,7 @@ export const aiPatterns = [
     title: "Content pipelines, not chat boxes",
     body: "On a course platform, a workflow drafts module content into a typed database field. Schema checks and retries live in the workflow, and a person reviews the draft before a learner sees it.",
     stack: "Mastra, OpenAI, Prisma, PostgreSQL",
-    href: "https://github.com/ravikiran-pro/learning-platform",
+    href: "https://github.com/ravikiran-pro/learning-platform-mastra",
   },
   {
     title: "Search that cannot invent results",
@@ -93,34 +106,45 @@ export const services = [
   {
     title: "Platform builds",
     body: "A product for real users: accounts, catalogue, cart, orders and admin. One brief and one engineer, shipped in milestones you can click through.",
+    deliverables: ["a written scope", "staging every week", "handover docs"],
   },
   {
     title: "AI features",
     body: "LLM features added to a product you already have: grounded search, content pipelines, assistants that call tools. Each one with output schemas and limits.",
+    deliverables: ["OpenAI and AI SDK work", "Mastra workflows", "guarded endpoints"],
   },
   {
     title: "Backend and data",
     body: "Node and Express on PostgreSQL. Versioned migrations and parameterised SQL, with caching added only where a measured bottleneck needs it.",
+    deliverables: ["schema and migrations", "a REST API", "auth and sessions"],
   },
   {
     title: "Audit and rescue",
     body: "A codebase you inherited. I read it, write down the real risks in order of cost, then fix what blocks shipping.",
+    deliverables: ["a written audit", "CI and a test floor", "ranked fixes"],
   },
 ];
 
 export const engagements = [
   {
     title: "Milestone build",
+    price: "Fixed price per milestone",
     body: "A written scope split into milestones. Each one is paid on delivery of something you can use. This is how my current client project runs.",
+    terms: ["2 to 8 weeks typical", "Staging every week", "You own the code on payment", "30 days of support"],
   },
   {
     title: "Monthly retainer",
+    price: "40 hours a month",
     body: "For the months after launch: new features, AI additions and fixes. Rolling, and you can end it with notice.",
+    terms: ["Weekly planning note", "Priority on fixes", "The same engineer", "Unused hours carry over one month"],
   },
   {
-    title: "Audit",
-    body: "A fixed-price read of your codebase, with the risks written down in cost order and each fix quoted separately.",
+    title: "Audit and rescue",
+    price: "One week, fixed price",
+    body: "A codebase you inherited. I read it, write down the real risks in cost order, and quote each fix separately.",
+    terms: ["Written audit", "CI and a test floor", "Ranked fix list", "No lock-in"],
   },
 ];
 
-export const needs = ["A product build", "An AI feature", "A codebase audit", "A full-time hire", "Something else"];
+export const needs = ["A product build", "An AI feature", "Backend or API work", "A codebase audit", "A full-time hire", "Something else"];
+export const budgets = ["Under ₹1 lakh", "₹1 to 5 lakh", "₹5 to 15 lakh", "Not sure yet", "Not a project (hiring)"];

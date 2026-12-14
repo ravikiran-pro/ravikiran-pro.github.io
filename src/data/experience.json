@@ -5,9 +5,9 @@
       "period": "Oct 2026 - Present",
       "role": "Founder, sole engineer",
       "responsibilities": [
-        "Fixed-milestone build of a marketplace platform for a client engagement (anonymized)",
-        "Full-stack delivery: auth, catalogue import, geo search, chat and checkout",
-        "Independent studio work: platform builds, AI integration and codebase audits"
+        "Sole engineer on a fixed-milestone marketplace build for a Chennai client (name withheld)",
+        "First milestone delivered 28 Oct 2026: monorepo modernisation, schema with a self-healing migration engine, merchant hub, geocoding and CSV catalogue import. The next milestone is in build",
+        "Studio work: platform builds, AI features and codebase audits"
       ],
       "achievements": []
     },

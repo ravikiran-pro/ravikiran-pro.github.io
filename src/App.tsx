@@ -1,4 +1,4 @@
-import { AI, Contact, Footer, Header, Hero, Record, Services, Work } from "./components/Sections";
+import { AI, Contact, Footer, Header, Hero, Record, Reference, Services, Work } from "./components/Sections";
 
 export default function App() {
   return (
@@ -13,6 +13,7 @@ export default function App() {
         <AI />
         <Services />
         <Record />
+        <Reference />
         <Contact />
       </main>
       <Footer />
