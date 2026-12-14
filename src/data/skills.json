@@ -1,0 +1,7 @@
+{
+  "Frontend": ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS", "Redux", "Tiptap"],
+  "Backend": ["Node.js", "Express", "Fastify", "GraphQL", "Socket.IO", "Go"],
+  "Data": ["PostgreSQL", "Prisma", "Sequelize", "MongoDB", "ArangoDB"],
+  "AI and automation": ["OpenAI", "Mastra", "LangChain", "AI SDK", "Playwright"],
+  "Infrastructure": ["Cloudflare Workers", "Vercel", "AWS Lambda", "Kafka", "Docker", "Git"]
+}

@@ -1,0 +1,17 @@
+{
+  "education": [
+    {
+      "degree": "B.E. Production Engineering",
+      "institution": "Sri Sairam Engineering College",
+      "year": "2016 - 2019",
+      "location": "Chennai, Tamil Nadu"
+    },
+    {
+      "degree": "Diploma in Automobile Engineering",
+      "institution": "V. Ramakrishna Polytechnic",
+      "year": "2015 - 2018",
+      "location": "Chennai, Tamil Nadu"
+    }
+  ],
+  "certifications": []
+}

@@ -1,0 +1,103 @@
+{
+  "projects": [
+    {
+      "id": "1",
+      "title": "Marketplace platform for local shops",
+      "techStack": ["React", "Express", "Sequelize", "PostgreSQL", "Socket.IO", "AI SDK"],
+      "description": "Passwordless sign-in, multi-variant catalogue with bulk CSV import, merchant storefronts, live chat that carries quotations into checkout, and radius search across a 150 km bound.",
+      "status": "Completed",
+      "role": "Sole engineer",
+      "year": "2026",
+      "client": "Client engagement",
+      "link": null
+    },
+    {
+      "id": "2",
+      "title": "AI course platform with in-browser code runner",
+      "techStack": ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Mastra", "OpenAI"],
+      "description": "Structured learning tracks where AI drafts module content into a typed database field, and a human reviews it before a learner sees it.",
+      "status": "Completed",
+      "role": "Owner",
+      "year": "2026",
+      "client": "Open source",
+      "link": "https://github.com/ravikiran-pro/learning-platform"
+    },
+    {
+      "id": "3",
+      "title": "Lending platform for a financial client",
+      "techStack": ["React", "Node.js", "TypeScript", "PostgreSQL", "GraphQL"],
+      "description": "Metadata-driven platform with dynamic forms, a rule engine and legal document generation, built by a six-person team.",
+      "status": "Completed",
+      "role": "Senior Software Developer",
+      "year": "2026",
+      "client": "Financial services",
+      "link": null
+    },
+    {
+      "id": "4",
+      "title": "Multi-tenant platform for clinicians",
+      "techStack": ["React", "Node.js", "Prisma", "PostgreSQL"],
+      "description": "Continuing-education platform converted to multi-tenant, with an admin dashboard and role-based access for clinicians who earn credits.",
+      "status": "Completed",
+      "role": "Senior Software Developer",
+      "year": "2025",
+      "client": "Healthcare education",
+      "link": null
+    },
+    {
+      "id": "5",
+      "title": "AI assistants for enterprise collaboration",
+      "techStack": ["React", "Redux", "Node.js", "Go", "GraphQL", "WebSockets", "OpenAI", "Slack API"],
+      "description": "Real-time collaboration and workspace automation, with an assistant that creates actions, breaks tasks down and waits for approval before it acts.",
+      "status": "Completed",
+      "role": "Senior Full Stack Engineer",
+      "year": "2025",
+      "client": "Enterprise software",
+      "link": null
+    },
+    {
+      "id": "6",
+      "title": "No-code platform for modular apps",
+      "techStack": ["React", "TypeScript", "MUI", "ArangoDB", "OpenAI"],
+      "description": "Drag-and-drop builder with reusable components, a component library and AI-assisted code generation.",
+      "status": "Completed",
+      "role": "Senior Full Stack Engineer",
+      "year": "2021-2024",
+      "client": "Product team",
+      "link": null
+    },
+    {
+      "id": "7",
+      "title": "AI test generator",
+      "techStack": ["React", "Node.js", "OpenAI", "Playwright"],
+      "description": "Generates end-to-end test cases from user stories and UI mockups, with reporting and an execution pipeline.",
+      "status": "Completed",
+      "role": "Senior Full Stack Engineer",
+      "year": "2024",
+      "client": "Testing solutions",
+      "link": null
+    },
+    {
+      "id": "8",
+      "title": "Real-time collaborative editor",
+      "techStack": ["Tiptap", "React", "WebSockets", "Node.js"],
+      "description": "Shared document editing with live multi-cursor presence, versioning and conflict-safe updates over a socket layer.",
+      "status": "Open source",
+      "role": "Owner",
+      "year": "2025",
+      "client": "Open source",
+      "link": "https://github.com/ravikiran-pro/docs-collab"
+    },
+    {
+      "id": "9",
+      "title": "Edge CORS proxy",
+      "techStack": ["Nitro", "Cloudflare Workers", "TypeScript", "Turnstile"],
+      "description": "Reverse proxy on Cloudflare Workers that fixes CORS, adds Turnstile checks and handles m3u8 media streams.",
+      "status": "Open source",
+      "role": "Owner",
+      "year": "2025",
+      "client": "Open source (MIT)",
+      "link": "https://github.com/ravikiran-pro/simple-proxy"
+    }
+  ]
+}

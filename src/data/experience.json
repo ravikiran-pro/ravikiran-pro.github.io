@@ -1,0 +1,49 @@
+{
+  "experience": [
+    {
+      "company": "Arka Labs",
+      "period": "Oct 2026 - Present",
+      "role": "Founder, sole engineer",
+      "responsibilities": [
+        "Fixed-milestone build of a marketplace platform for a client engagement (anonymized)",
+        "Full-stack delivery: auth, catalogue import, geo search, chat and checkout",
+        "Independent studio work: platform builds, AI integration and codebase audits"
+      ],
+      "achievements": []
+    },
+    {
+      "company": "Programming.com",
+      "period": "Dec 2025 - Present",
+      "role": "Senior Software Developer",
+      "responsibilities": [
+        "Joined a six-member team on a lending platform for a financial client",
+        "Designed a metadata-driven platform: dynamic forms, field mapping, calculations, a rule engine and legal document generation",
+        "Refactored a legacy React, Node and PostgreSQL codebase into modular services",
+        "Built a multi-tenant continuing-education platform for clinicians, with role-based access and Prisma data layer"
+      ],
+      "achievements": []
+    },
+    {
+      "company": "Crayon'd",
+      "period": "Jul 2020 - Aug 2025",
+      "role": "Senior Full Stack Engineer",
+      "responsibilities": [
+        "Built a no-code platform for modular apps with AI-assisted code generation",
+        "Shipped an AI assistant for enterprise collaboration: real-time workspaces, tool-calling chat and task breakdown with approval",
+        "Built an AI test generator that turns user stories and mockups into Playwright end-to-end tests",
+        "Delivered a sales CRM with asynchronous Node services, GraphQL and LangChain workflows",
+        "Contributed to a multi-tenant SaaS framework: service architecture, subscriptions, identity and a shared component library"
+      ],
+      "achievements": []
+    },
+    {
+      "company": "Livewire",
+      "period": "Aug 2019 - Jul 2020",
+      "role": "Developer",
+      "responsibilities": [
+        "Front-end and web application development in the first full-time role"
+      ],
+      "achievements": []
+    }
+  ]
+}
