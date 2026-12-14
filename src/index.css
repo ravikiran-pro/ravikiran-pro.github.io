@@ -104,7 +104,7 @@ img { display: block; max-width: 100%; }
 .stat-label { margin-top: 0.8rem; color: #bdbdbd; max-width: 24ch; font-size: 0.95rem; }
 
 /* ---------- work ---------- */
-.work { background: var(--white); color: var(--black); padding: clamp(5rem, 10vw, 9rem) 0 clamp(4rem, 8vw, 7rem); position: relative; }
+.work { isolation: isolate; color: var(--black); padding: clamp(5rem, 10vw, 9rem) 0 clamp(4rem, 8vw, 7rem); position: relative; }
 .work-head { padding: 0 var(--pad); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2rem; margin-bottom: 3.5rem; }
 .work-title { font-stretch: 125%; font-weight: 900; font-size: clamp(3rem, 10.5vw, 11rem); line-height: 0.85; letter-spacing: -0.045em; text-transform: uppercase; }
 .ch-wrap { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.04em; }
@@ -130,13 +130,15 @@ img { display: block; max-width: 100%; }
 .preview-slide { height: 100%; }
 .preview-slide img, .d-visual img, .row-poster img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
-.poster { position: relative; width: 100%; height: 100%; overflow: hidden; display: grid; padding: 1.1rem; }
-.poster-in { font-stretch: 125%; font-weight: 900; font-size: 9rem; line-height: 0.8; letter-spacing: -0.06em; align-self: end; }
-.poster-year { position: absolute; top: 1rem; left: 1.1rem; font-weight: 700; font-size: 0.85rem; }
-.poster-stack { position: absolute; top: 1rem; right: 1.1rem; font-size: 0.75rem; font-weight: 600; text-align: right; max-width: 55%; }
+.poster { position: relative; width: 100%; height: 100%; overflow: hidden; display: grid; grid-template-rows: auto 1fr auto auto; grid-template-columns: 1fr auto; gap: 0.4rem 1rem; padding: 1.1rem 1.2rem 1.2rem; container-type: size; }
+.poster-year { font-weight: 800; font-size: 0.85rem; }
+.poster-role { font-size: 0.75rem; font-weight: 600; text-align: right; max-width: 22ch; justify-self: end; }
+.poster-name { grid-column: 1 / -1; align-self: end; font-stretch: 125%; font-weight: 900; line-height: 0.82; letter-spacing: -0.05em; font-size: min(calc(104cqw / var(--n)), var(--h)); }
+.poster-line { grid-column: 1 / -1; font-weight: 700; font-size: 0.95rem; line-height: 1.2; max-width: 34ch; }
+.poster-stack { grid-column: 1 / -1; font-size: 0.72rem; font-weight: 600; white-space: pre; opacity: 0.7; padding-top: 0.6rem; border-top: 1px solid currentColor; }
+.p-black .poster-name { color: var(--yellow); }
 .p-yellow { background: var(--yellow); color: var(--black); }
 .p-black { background: var(--black); color: var(--white); }
-.p-black .poster-in { color: var(--yellow); }
 .p-white { background: #f0f0f0; color: var(--black); }
 
 /* drawer */
@@ -187,10 +189,10 @@ img { display: block; max-width: 100%; }
 .exp-intro p { margin-top: 1.5rem; color: #bdbdbd; max-width: 32ch; }
 .exp-progress { margin-top: 2rem; height: 3px; background: var(--line-d); width: 70%; }
 .exp-progress span { display: block; height: 100%; background: var(--yellow); transform: scaleX(0); transform-origin: left; }
-.exp-card { width: min(30rem, 82vw); border: 1px solid var(--line-d); border-radius: 10px; padding: 2rem; display: flex; flex-direction: column; gap: 0.6rem; background: #0b0b0b; transition: border-color 0.4s, transform 0.6s var(--ease); }
+.exp-card { container-type: inline-size; width: min(30rem, 82vw); border: 1px solid var(--line-d); border-radius: 10px; padding: 2rem; display: flex; flex-direction: column; gap: 0.6rem; background: #0b0b0b; transition: border-color 0.4s, transform 0.6s var(--ease); }
 .exp-card:hover { border-color: var(--yellow); transform: translateY(-8px); }
 .exp-when { color: var(--yellow); font-weight: 700; font-size: 0.95rem; }
-.exp-card h3 { font-stretch: 118%; font-weight: 900; font-size: clamp(2rem, 3.4vw, 3rem); line-height: 0.95; letter-spacing: -0.03em; }
+.exp-card h3 { font-stretch: 118%; font-weight: 900; font-size: min(clamp(2rem, 3.4vw, 3rem), calc(108cqw / var(--n, 8))); line-height: 0.95; letter-spacing: -0.03em; }
 .exp-role { color: #bdbdbd; font-weight: 600; margin-bottom: 0.6rem; }
 .exp-card ul { display: grid; gap: 0.6rem; font-size: 0.95rem; color: #d6d6d6; }
 .exp-card li { padding-left: 1.1rem; position: relative; }
@@ -213,7 +215,7 @@ img { display: block; max-width: 100%; }
 .repo-kind { font-size: 0.85rem; font-weight: 600; }
 
 /* ---------- Arka Labs ---------- */
-.studio { background: var(--yellow); color: var(--black); padding: clamp(4rem, 8vw, 7rem) var(--pad); overflow: hidden; position: relative; }
+.studio { isolation: isolate; color: var(--black); padding: clamp(4rem, 8vw, 7rem) var(--pad); overflow: hidden; position: relative; }
 .studio-big { font-stretch: 125%; font-weight: 900; font-size: clamp(5rem, 19vw, 20rem); line-height: 0.8; letter-spacing: -0.05em; white-space: nowrap; margin: 0 calc(var(--pad) * -1) 3rem; }
 .studio-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 3rem; align-items: start; margin-bottom: 3.5rem; }
 .studio-head h2 { font-stretch: 115%; font-weight: 900; font-size: clamp(2rem, 4vw, 3.8rem); line-height: 0.98; letter-spacing: -0.03em; }
@@ -303,7 +305,6 @@ img { display: block; max-width: 100%; }
   .svc-body > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .preview { display: none; }
   .row-poster { display: block; aspect-ratio: 16 / 8; margin: 0 var(--pad) 1.4rem; border-radius: 6px; overflow: hidden; position: relative; }
-  .row-poster .poster-in { font-size: 5.5rem; }
 }
 @media (max-width: 600px) {
   .top-cta { font-size: 0.78rem; padding: 0.45rem 0.8rem; }
@@ -321,3 +322,8 @@ img { display: block; max-width: 100%; }
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
   .mq-yellow { transform: none; }
 }
+
+/* Section colour lives on a layer so it can grow in on scroll. */
+.sect-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.work > .sect-bg { background: var(--white); }
+.studio > .sect-bg { background: var(--yellow); }

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import experienceData from "../data/experience.json";
 import skillsData from "../data/skills.json";
 import educationData from "../data/education.json";
@@ -12,8 +13,37 @@ const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 /* Projects with a real screenshot. The rest get a typographic poster. */
 const shots: Record<string, string> = { rquest: "work/rquest.jpg" };
 
-function initials(title: string) {
-  return title.split(",")[0].replace(/[^A-Za-z ]/g, "").split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+/* "CaratLane, digital gold and store operations" → name "CaratLane", line "digital gold and store operations". */
+const posterNames: Record<string, { name: string; line: string }> = {
+  learning: { name: "Code runner", line: "AI course platform with in-browser code runner" },
+  lending: { name: "Lending", line: "Platform for a financial client" },
+  testgen: { name: "Test generator", line: "AI tests for an automotive testing platform" },
+  csk: { name: "Auction room", line: "For Chennai Super Kings" },
+  docs: { name: "Live editor", line: "Real-time collaborative editor" },
+  proxy: { name: "CORS proxy", line: "Edge proxy on Cloudflare Workers" },
+};
+function splitTitle(p: Project) {
+  if (posterNames[p.id]) return posterNames[p.id];
+  const at = p.title.indexOf(", ");
+  if (at < 0) return { name: p.title, line: "" };
+  return { name: p.title.slice(0, at), line: p.title.slice(at + 2) };
+}
+
+/* Scroll-driven reveal: the section's colour grows from a rounded panel to full bleed. */
+function useSectionReveal(ref: React.RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    if (reduced() || !ref.current) return;
+    const bg = ref.current.querySelector<HTMLElement>(":scope > .sect-bg");
+    if (!bg) return;
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        bg,
+        { clipPath: "inset(0% 6% 0% 6% round 56px)" },
+        { clipPath: "inset(0% 0% 0% 0% round 0px)", ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "top 12%", scrub: true } },
+      );
+    }, ref);
+    return () => ctx.revert();
+  }, [ref]);
 }
 
 /* Split text into word spans, for the reveal animations. */
@@ -212,11 +242,18 @@ export function Stats() {
 function Poster({ p, i }: { p: Project; i: number }) {
   if (shots[p.id]) return <img src={shots[p.id]} alt="" loading="lazy" />;
   const tone = ["p-yellow", "p-black", "p-white"][i % 3];
+  const { name, line } = splitTitle(p);
+  const multi = name.includes(" ");
+  const longest = Math.max(...name.split(" ").map((w) => w.length));
   return (
     <div className={`poster ${tone}`}>
-      <span className="poster-in">{initials(p.title)}</span>
       <span className="poster-year">{p.year}</span>
-      <span className="poster-stack">{p.stack.slice(0, 4).join(" / ")}</span>
+      <span className="poster-role">{p.role}</span>
+      <span className="poster-name" style={{ "--n": Math.max(longest, 5), "--h": multi ? "24cqh" : "42cqh" } as React.CSSProperties}>
+        {name}
+      </span>
+      <span className="poster-line">{line}</span>
+      <span className="poster-stack">{p.stack.slice(0, 4).join("   ")}</span>
     </div>
   );
 }
@@ -227,6 +264,7 @@ export function Work() {
   const [hover, setHover] = useState<number | null>(null);
   const [open, setOpen] = useState<Project | null>(null);
   const opener = useRef<HTMLElement | null>(null);
+  useSectionReveal(ref);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -260,6 +298,7 @@ export function Work() {
 
   return (
     <section className="work" id="work" ref={ref} aria-labelledby="h-work">
+      <div className="sect-bg" aria-hidden="true" />
       <header className="work-head">
         <h2 id="h-work" className="work-title" aria-label="Selected work">
           {"Selected work".split("").map((c, i) => (
@@ -289,7 +328,7 @@ export function Work() {
           </li>
         ))}
       </ol>
-      <div className="preview" ref={preview} aria-hidden="true">
+      {createPortal(<div className="preview" ref={preview} aria-hidden="true">
         <div className={`preview-in${hover !== null ? " is-on" : ""}`}>
           <div className="preview-reel" style={{ transform: `translateY(${-(hover ?? 0) * 100}%)` }}>
             {projects.map((p, i) => (
@@ -299,7 +338,7 @@ export function Work() {
             ))}
           </div>
         </div>
-      </div>
+      </div>, document.body)}
       <Drawer
         p={open}
         onClose={() => {
@@ -372,7 +411,7 @@ function Drawer({ p, onClose }: { p: Project | null; onClose: () => void }) {
   if (!shown) return null;
   const d = shown;
   const i = projects.indexOf(d);
-  return (
+  return createPortal(
     <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title">
       <div className="drawer-scrim" onClick={onClose} />
       <div className="drawer-panel" ref={panel} data-lenis-prevent>
@@ -432,7 +471,8 @@ function Drawer({ p, onClose }: { p: Project | null; onClose: () => void }) {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -448,7 +488,7 @@ export function AiPatterns() {
         if (i === cards.length - 1) return;
         gsap.to(c, {
           scale: 0.9 + i * 0.02,
-          filter: "brightness(0.45)",
+          yPercent: -4,
           ease: "none",
           scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top 20%", scrub: true },
         });
@@ -514,7 +554,7 @@ export function Experience() {
         {jobs.map((j) => (
           <article className="exp-card" key={j.company + j.period}>
             <p className="exp-when">{j.period.replace(" - ", " to ")}</p>
-            <h3>{j.company}</h3>
+            <h3 style={{ "--n": Math.max(j.company.length, 8) } as React.CSSProperties}>{j.company}</h3>
             <p className="exp-role">{j.role}</p>
             <ul>
               {j.responsibilities.slice(0, 5).map((r) => (
@@ -587,6 +627,7 @@ export function Toolkit() {
 export function Studio() {
   const ref = useRef<HTMLElement>(null);
   const [openSvc, setOpenSvc] = useState(0);
+  useSectionReveal(ref);
   useLayoutEffect(() => {
     if (reduced()) return;
     const ctx = gsap.context(() => {
@@ -597,6 +638,7 @@ export function Studio() {
   }, []);
   return (
     <section className="studio" id="studio" ref={ref} aria-labelledby="h-studio">
+      <div className="sect-bg" aria-hidden="true" />
       <p className="studio-big" aria-hidden="true">
         ARKA LABS ARKA LABS
       </p>
