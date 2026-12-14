@@ -129,7 +129,7 @@ export const engagements = [
   {
     title: "Milestone build",
     price: "Fixed price per milestone",
-    body: "A written scope split into milestones. Each one is paid on delivery of something you can use. This is how my current client project runs.",
+    body: "A written scope split into milestones. Each one is paid on delivery of something you can use. This is how Rquest runs today.",
     terms: ["2 to 8 weeks typical", "Staging every week", "You own the code on payment", "30 days of support"],
   },
   {

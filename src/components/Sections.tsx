@@ -3,7 +3,7 @@ import experienceData from "../data/experience.json";
 import skillsData from "../data/skills.json";
 import educationData from "../data/education.json";
 import { aiPatterns, budgets, engagements, heroFacts, nav, needs, person, services } from "../content";
-import { openRecord, projects as allProjects, references, studioFacts, toolkit, type Project } from "../work";
+import { clients, openRecord, projects as allProjects, references, studioFacts, toolkit, type Project } from "../work";
 import { Demo } from "./Demo";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -130,18 +130,13 @@ function ProjectRow({ p }: { p: Project }) {
               </div>
             </dl>
           )}
-          {(p.live || p.repo) && (
+          {p.links && (
             <p className="w-links">
-              {p.live && (
-                <a className="text-link" href={p.live} {...ext}>
-                  Open the live site
+              {p.links.map((l) => (
+                <a key={l.href} className="text-link" href={l.href} {...ext}>
+                  {l.label}
                 </a>
-              )}
-              {p.repo && (
-                <a className="text-link" href={p.repo} {...ext}>
-                  Read the code on GitHub
-                </a>
-              )}
+              ))}
             </p>
           )}
         </div>
@@ -160,9 +155,25 @@ export function Work() {
         <div className="head">
           <h2>Selected work</h2>
           <p>
-            {allProjects.length} products I built or helped build since 2021. Open a row for the details, and the full case study where there is one. Client
-            names are withheld.
+            {allProjects.length} products I built or helped build since 2019. Open a row for the details, the links, and the full case study where there is
+            one.
           </p>
+        </div>
+        <div className="clients">
+          <p>Built for</p>
+          <ul>
+            {clients.map((c) => (
+              <li key={c.label}>
+                {c.href ? (
+                  <a href={c.href} {...ext}>
+                    {c.label}
+                  </a>
+                ) : (
+                  <span>{c.label}</span>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="filters" role="group" aria-label="Filter projects">
           {filters.map((f) => (

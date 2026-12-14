@@ -247,6 +247,14 @@ details[open] .w-toggle::after { transform: rotate(0deg); }
 .w-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.6rem; margin-top: 0.3rem; }
 .work details[open] .w-body { max-width: none; }
 
+/* clients strip */
+.clients { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem 1.6rem; padding: 1.2rem 0 1.4rem; margin-bottom: 1.6rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.clients p { font-size: 0.92rem; color: var(--slate); }
+.clients ul { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; }
+.clients li { font-size: clamp(1.1rem, 1.8vw, 1.4rem); font-weight: 720; letter-spacing: -0.02em; }
+.clients a { text-decoration: none; background-image: linear-gradient(var(--sun), var(--sun)); background-size: 100% 0.35em; background-position: 0 88%; background-repeat: no-repeat; transition: background-size 160ms ease; }
+.clients a:hover { background-size: 100% 0.9em; }
+
 /* toolkit */
 .toolkit { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: 1.5rem 3rem; margin-top: 4rem; }
 .toolkit h3 { font-size: 1.6rem; font-weight: 750; letter-spacing: -0.02em; margin-bottom: 0.5rem; }

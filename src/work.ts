@@ -1,8 +1,11 @@
 /*
  * Projects, reusable code, the open-source record and references.
  * Sources: resume versions, the ARKA Labs site, and the GitHub audit of 13 Dec 2026.
- * The client marketplace stays anonymized: no product name, live URL or repository link.
+ * Client names are shown, with a link only where the product or code is public.
+ * Agreement and invoice numbers never appear.
  */
+
+export type Link = { label: string; href: string };
 
 export type CaseStudy = { challenge: string; build: string; outcome: string };
 export type Project = {
@@ -17,17 +20,18 @@ export type Project = {
   highlights?: string[];
   facts?: { k: string; v: string }[];
   study?: CaseStudy;
-  live?: string;
-  repo?: string;
+  client?: Link;
+  links?: Link[];
 };
 
-export const projects: Project[] = [
+const projectList: Project[] = [
   {
-    id: "marketplace",
-    title: "Marketplace platform for local shops",
+    id: "rquest",
+    title: "Rquest, a marketplace for local shops",
     year: "2026",
     role: "Sole engineer",
-    context: "Client engagement, fixed milestones",
+    context: "Client engagement through Arka Labs, fixed milestones",
+    client: { label: "Rquest", href: "https://rquest.vercel.app" },
     open: false,
     summary:
       "A hyper-local marketplace where neighbourhood shops sell to customers within 150 km. Passwordless sign-in, a multi-variant catalogue with bulk CSV import, merchant storefronts, live chat that carries quotations into checkout, and a merchant dashboard.",
@@ -50,8 +54,12 @@ export const projects: Project[] = [
       build:
         "React and Vite on an Express and Sequelize API. Distance search runs in Postgres, with address autocomplete in front of it. Socket.IO chat carries quotations into the cart and checkout. Product media is stored on Cloudflare R2.",
       outcome:
-        "Running in production. The first milestone (monorepo modernisation, schema with a self-healing migration engine, merchant hub, geocoding and CSV import) was delivered on 28 Oct 2026. The next milestone is in build. Figures are from the code audit of 13 Dec 2026.",
+        "Running in production at rquest.vercel.app. The first milestone (monorepo modernisation, schema with a self-healing migration engine, merchant hub, geocoding and CSV import) was delivered on 28 Oct 2026. The next milestone is in build. Figures are from the code audit of 13 Dec 2026.",
     },
+    links: [
+      { label: "Open the live site", href: "https://rquest.vercel.app" },
+      { label: "Read the code on GitHub", href: "https://github.com/ravikiran-pro/rquest" },
+    ],
   },
   {
     id: "learning",
@@ -71,14 +79,17 @@ export const projects: Project[] = [
       outcome:
         "Deployed on Vercel and open source. It is also where I prove out the AI pattern I offer clients: a content pipeline, not a chatbot.",
     },
-    live: "https://learning-platform-ecru-alpha.vercel.app",
-    repo: "https://github.com/ravikiran-pro/learning-platform",
+    links: [
+      { label: "Open the live site", href: "https://learning-platform-ecru-alpha.vercel.app" },
+      { label: "Read the code on GitHub", href: "https://github.com/ravikiran-pro/learning-platform" },
+      { label: "Read the Mastra workflow", href: "https://github.com/ravikiran-pro/learning-platform-mastra" },
+    ],
   },
   {
     id: "lending",
     title: "Lending platform for a financial client",
     year: "2026",
-    role: "Senior Software Developer",
+    role: "Senior Software Developer, Programming.com",
     context: "Financial services, six-person team",
     open: false,
     summary:
@@ -87,45 +98,108 @@ export const projects: Project[] = [
   },
   {
     id: "clinicians",
-    title: "Multi-tenant platform for clinicians",
-    year: "2025",
-    role: "Senior Software Developer",
-    context: "Healthcare education",
+    title: "Audio Digest, continuing education for clinicians",
+    year: "2025 to 2026",
+    role: "Senior Software Developer, Programming.com",
+    context: "Healthcare education (CME), two-person team",
+    client: { label: "Audio Digest", href: "https://www.audio-digest.org" },
     open: false,
     summary:
-      "A continuing-education platform converted to multi-tenant, with an admin dashboard and role-based access for clinicians who earn credits.",
+      "Audio Digest runs CME lectures that clinicians listen to for credits. I converted its content platform to multi-tenant, built the admin dashboard with role-based access, and wrote the Prisma database setup scripts.",
     stack: ["React", "Node.js", "Prisma", "PostgreSQL"],
+    links: [{ label: "Visit Audio Digest", href: "https://www.audio-digest.org" }],
   },
   {
     id: "assistants",
-    title: "AI assistants for enterprise collaboration",
+    title: "Colabo, AI assistants for team collaboration",
     year: "2025",
-    role: "Senior Full Stack Engineer",
-    context: "Enterprise software",
+    role: "Senior Full Stack Engineer, Crayon'd",
+    context: "Enterprise collaboration product",
+    client: { label: "Colabo", href: "https://gitlab.com/Ravikiran412/colabo-ia" },
     open: false,
     summary:
-      "Real-time collaboration and workspace automation, with an assistant that creates actions, breaks tasks down and waits for approval before it acts.",
-    stack: ["React", "Redux", "Node.js", "Go", "GraphQL", "WebSockets", "OpenAI", "Slack API"],
+      "Real-time collaboration and workspace automation. The OpenAI assistant calls tools to create actions, filter work, break tasks down, take notes and run brainstorms, and it waits for approval before it acts. Slack integration brings it into the team's channels.",
+    stack: ["React", "Redux", "Node.js", "Go", "GraphQL", "WebSockets", "OpenAI", "Slack API", "Firebase"],
+    links: [{ label: "Read the AI code on GitLab", href: "https://gitlab.com/Ravikiran412/colabo-ia" }],
   },
   {
     id: "nocode",
-    title: "No-code platform for modular apps",
-    year: "2021 to 2024",
-    role: "Senior Full Stack Engineer",
-    context: "Product team",
+    title: "QDM, a no-code platform for AINQA",
+    year: "2020 to 2024",
+    role: "Senior Full Stack Engineer, Crayon'd",
+    context: "Digital health platform for AINQA",
+    client: { label: "AINQA", href: "https://ainqa.com" },
     open: false,
-    summary: "A drag-and-drop builder with reusable components, a shared component library and AI-assisted code generation.",
-    stack: ["React", "TypeScript", "MUI", "ArangoDB", "OpenAI"],
+    summary:
+      "A drag-and-drop UI builder with an entity designer, form configurator, rule builder and a UI compiler that turns JSON metadata into React or React Native code. Later versions added AI code generation with OpenAI and the Vercel AI SDK. The shared component library is published on npm. I also built the AINQA website in one week with a team of three.",
+    stack: ["React", "TypeScript", "MUI", "Redux", "Express", "ArangoDB", "OpenAI"],
+    highlights: [
+      "Reusable React and TypeScript component library, published as qdm-component-library",
+      "UI compiler from JSON metadata to React and React Native",
+      "Schemas stored in ArangoDB, shipped as a PWA",
+    ],
+    links: [
+      { label: "See the component library on npm", href: "https://www.npmjs.com/package/qdm-component-library" },
+      { label: "Visit AINQA", href: "https://ainqa.com" },
+    ],
   },
   {
     id: "testgen",
-    title: "AI test generator",
+    title: "AI test generator for an automotive testing platform",
     year: "2024",
-    role: "Senior Full Stack Engineer",
-    context: "Testing tools",
+    role: "Senior Full Stack Engineer, Crayon'd",
+    context: "Automotive testing",
     open: false,
     summary: "Generates end-to-end test cases from user stories and UI mockups, with reporting and an execution pipeline.",
     stack: ["React", "Node.js", "OpenAI", "Playwright"],
+  },
+  {
+    id: "caratlane",
+    title: "CaratLane, digital gold and store operations",
+    year: "2020 to 2025",
+    role: "Full Stack Engineer, Crayon'd",
+    context: "Jewellery e-commerce, part of Tata's Titan group",
+    client: { label: "CaratLane", href: "https://www.caratlane.com" },
+    open: false,
+    summary:
+      "Modules for CaratLane, the jewellery brand: digital gold buying and selling, refund management, store appointments, analytics and vendor reporting, running on AWS Lambda and Kafka.",
+    stack: ["Node.js", "MongoDB", "MySQL", "AWS ECS", "AWS Lambda", "Kafka"],
+    links: [{ label: "Visit CaratLane", href: "https://www.caratlane.com" }],
+  },
+  {
+    id: "csk",
+    title: "Auction room app for Chennai Super Kings",
+    year: "2021",
+    role: "Front-end developer, Crayon'd",
+    context: "IPL 2021 player auction",
+    open: false,
+    summary:
+      "The app the Chennai Super Kings team used during the IPL 2021 auction. I built the UI on my own, with Firebase realtime chat between team members and live socket updates as bids came in.",
+    stack: ["React", "Firebase", "Socket.IO"],
+  },
+  {
+    id: "creditnirvana",
+    title: "Credit Nirvana, legal notices for unpaid loans",
+    year: "2019 to 2021",
+    role: "Developer",
+    context: "Debt collection platform for lenders",
+    client: { label: "Credit Nirvana", href: "https://www.creditnirvana.ai" },
+    open: false,
+    summary: "The module that generates legal notices for unpaid loans, used by lenders on Credit Nirvana's debt management platform.",
+    stack: ["React", "Bootstrap"],
+    links: [{ label: "Visit Credit Nirvana", href: "https://www.creditnirvana.ai" }],
+  },
+  {
+    id: "emtax",
+    title: "Emtax, VAT software for the Gulf",
+    year: "2019 to 2021",
+    role: "Developer",
+    context: "Tax software used in Saudi Arabia, Bahrain and the UAE",
+    client: { label: "Emtax", href: "https://emtaxtech.com" },
+    open: false,
+    summary: "Features, bug fixes and client support on a VAT calculation product used by businesses in Saudi Arabia, Bahrain and the UAE.",
+    stack: ["JavaScript", "jQuery", "Node.js", "PostgreSQL"],
+    links: [{ label: "Visit Emtax", href: "https://emtaxtech.com" }],
   },
   {
     id: "docs",
@@ -142,7 +216,7 @@ export const projects: Project[] = [
       build: "Tiptap as the editor core in React, with versioning, live presence and multi-cursor updates carried over WebSockets on a Node service.",
       outcome: "Open source. It is the real-time editing pattern I reuse when collaboration is the feature.",
     },
-    repo: "https://github.com/ravikiran-pro/docs-collab",
+    links: [{ label: "Read the code on GitHub", href: "https://github.com/ravikiran-pro/docs-collab" }],
   },
   {
     id: "proxy",
@@ -159,12 +233,17 @@ export const projects: Project[] = [
       build: "A Nitro app on Cloudflare Workers: header rewrites, Turnstile checks in front of the pass-through, and m3u8 manifest handling.",
       outcome: "MIT-licensed. Its workflow is also the CI reference for my other repositories.",
     },
-    repo: "https://github.com/ravikiran-pro/simple-proxy",
+    links: [{ label: "Read the code on GitHub", href: "https://github.com/ravikiran-pro/simple-proxy" }],
   },
 ];
 
+const order = ["rquest", "caratlane", "clinicians", "csk", "nocode", "assistants", "learning", "lending", "testgen", "creditnirvana", "emtax", "docs", "proxy"];
+export const projects: Project[] = order.map((id) => projectList.find((p) => p.id === id)!);
+
 /* Public repositories I reuse on client work. */
 export const toolkit = [
+  { name: "rquest", what: "Marketplace platform for local shops", kind: "Product", href: "https://github.com/ravikiran-pro/rquest" },
+  { name: "rquest-catalogue", what: "Catalogue extraction service", kind: "Service", href: "https://github.com/ravikiran-pro/rquest-catalogue" },
   { name: "learning-platform", what: "AI course platform with a code runner", kind: "Product", href: "https://github.com/ravikiran-pro/learning-platform" },
   { name: "learning-platform-mastra", what: "Mastra workflow that drafts course content", kind: "AI workflow", href: "https://github.com/ravikiran-pro/learning-platform-mastra" },
   { name: "docs-collab", what: "Real-time Tiptap editor", kind: "App", href: "https://github.com/ravikiran-pro/docs-collab" },
@@ -204,8 +283,8 @@ export const openRecord = [
 
 export const references = [
   {
-    title: "Client reference",
-    body: "Sole engineer on a fixed-milestone marketplace build: a written scope split into milestones, each accepted and invoiced on delivery. The client's name stays private. Ask, and I'll arrange a call with them.",
+    title: "Client reference: Rquest",
+    body: "Sole engineer on Rquest, a fixed-milestone marketplace build: a written scope split into milestones, each accepted and invoiced on delivery. Ask, and I'll arrange a call with the client.",
   },
   {
     title: "Verified registration",
@@ -213,7 +292,7 @@ export const references = [
   },
   {
     title: "Public engineering record",
-    body: "47 public repositories under github.com/ravikiran-pro. The marketplace codebase is 65,369 lines, with 146 commits in the 90 days to 13 Dec 2026. The audit snapshot is available on request.",
+    body: "47 public repositories under github.com/ravikiran-pro. The Rquest codebase is 65,369 lines, with 146 commits in the 90 days to 13 Dec 2026. The audit snapshot is available on request.",
   },
 ];
 
@@ -223,4 +302,16 @@ export const studioFacts = [
   { k: "Classification", v: "MSME, Micro, computer programming (NIC 62011)" },
   { k: "Based in", v: "Chennai, Tamil Nadu" },
   { k: "Works with", v: "Clients across India remotely, and on site in Chennai on request" },
+];
+
+/* Products and brands I have built for. Linked where there is a public site. */
+export const clients: Link[] = [
+  { label: "Rquest", href: "https://rquest.vercel.app" },
+  { label: "CaratLane", href: "https://www.caratlane.com" },
+  { label: "Audio Digest", href: "https://www.audio-digest.org" },
+  { label: "Chennai Super Kings", href: "" },
+  { label: "AINQA", href: "https://ainqa.com" },
+  { label: "Credit Nirvana", href: "https://www.creditnirvana.ai" },
+  { label: "Emtax", href: "https://emtaxtech.com" },
+  { label: "Colabo", href: "https://gitlab.com/Ravikiran412/colabo-ia" },
 ];

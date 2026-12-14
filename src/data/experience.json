@@ -5,7 +5,7 @@
       "period": "Oct 2026 - Present",
       "role": "Founder, sole engineer",
       "responsibilities": [
-        "Sole engineer on a fixed-milestone marketplace build for a Chennai client (name withheld)",
+        "Sole engineer on Rquest, a fixed-milestone marketplace build for a Chennai client",
         "First milestone delivered 28 Oct 2026: monorepo modernisation, schema with a self-healing migration engine, merchant hub, geocoding and CSV catalogue import. The next milestone is in build",
         "Studio work: platform builds, AI features and codebase audits"
       ],
@@ -19,7 +19,7 @@
         "Joined a six-member team on a lending platform for a financial client",
         "Designed a metadata-driven platform: dynamic forms, field mapping, calculations, a rule engine and legal document generation",
         "Refactored a legacy React, Node and PostgreSQL codebase into modular services",
-        "Built a multi-tenant continuing-education platform for clinicians, with role-based access and Prisma data layer"
+        "Built a multi-tenant continuing-education platform for Audio Digest, where clinicians earn CME credits, with role-based access and a Prisma data layer"
       ],
       "achievements": []
     },
@@ -28,10 +28,12 @@
       "period": "Jul 2020 - Aug 2025",
       "role": "Senior Full Stack Engineer",
       "responsibilities": [
-        "Built a no-code platform for modular apps with AI-assisted code generation",
-        "Shipped an AI assistant for enterprise collaboration: real-time workspaces, tool-calling chat and task breakdown with approval",
+        "Built QDM, a no-code platform for AINQA, with a published component library and AI-assisted code generation",
+        "Shipped Colabo, an AI assistant for team collaboration: real-time workspaces, tool-calling chat and task breakdown with approval",
+        "Built modules for CaratLane: digital gold, refunds, store appointments and analytics on AWS Lambda and Kafka",
+        "Built the auction room app Chennai Super Kings used at the IPL 2021 auction",
         "Built an AI test generator that turns user stories and mockups into Playwright end-to-end tests",
-        "Delivered a sales CRM with asynchronous Node services, GraphQL and LangChain workflows",
+        "Delivered a sales CRM for a manufacturing client with asynchronous Node services, GraphQL and LangChain workflows",
         "Contributed to a multi-tenant SaaS framework: service architecture, subscriptions, identity and a shared component library"
       ],
       "achievements": []
