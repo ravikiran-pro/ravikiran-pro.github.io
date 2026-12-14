@@ -20,6 +20,25 @@ export const person = {
   availability: "Taking two projects for Q1 2027",
 };
 
+/* The "Now" line. Update the date whenever the line changes. */
+export const now = {
+  text: "Building the next Rquest milestone through Arka Labs, and working as a senior developer at Programming.com.",
+  updated: "14 Dec 2026",
+};
+
+export const about = [
+  "I started in 2019 as a developer on tax and debt-collection software, then spent five years at Crayon'd, a Chennai product studio, on products for AINQA, CaratLane, Chennai Super Kings and others. That is where I learned to own a feature from the database to the screen.",
+  "In the last few years most of my work has had a model somewhere inside it: assistants that call tools, test generators, content pipelines. I treat model output like user input. It gets checked against a schema or real data before it is stored or shown.",
+  "In 2026 I registered Arka Labs so clients can hire me directly. I work best with small teams that want one engineer who can take a product from a written scope to a deployed handover.",
+];
+
+export const principles = [
+  { title: "Written scope first", body: "Before any code, you get a short written scope with milestones you can check. Changes are written down too." },
+  { title: "Staging every week", body: "You see working software on a staging link each week, not a status report." },
+  { title: "Honest estimates", body: "If something is not a good fit for me, I say so and, where I can, point you to someone better suited." },
+  { title: "Handover you can use", body: "The code lives in your repository, with setup notes and docs a new engineer can follow." },
+];
+
 /* Facts shown under the hero. Repository counts are from the GitHub audit of 13 Dec 2026. */
 export const heroFacts = [
   { k: "Registered studio", v: "Arka Labs, 24 Sep 2026" },

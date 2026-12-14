@@ -2,7 +2,8 @@ import { useState, type FormEvent } from "react";
 import experienceData from "../data/experience.json";
 import skillsData from "../data/skills.json";
 import educationData from "../data/education.json";
-import { aiPatterns, budgets, engagements, heroFacts, nav, needs, person, services } from "../content";
+import { about, aiPatterns, budgets, engagements, heroFacts, nav, needs, now, person, principles, services } from "../content";
+import { ChennaiTime } from "./ChennaiTime";
 import { clients, openRecord, projects as allProjects, references, studioFacts, toolkit, type Project } from "../work";
 import { Demo } from "./Demo";
 
@@ -44,16 +45,20 @@ export function Hero() {
         </h1>
         <div className="hero-grid">
         <div className="hero-copy">
+          <p className="now">
+            <span className="now-dot" aria-hidden="true" />
+            <strong>Now</strong> {now.text} <span className="now-date">Updated {now.updated}</span>
+          </p>
           <p className="hero-lede">
             I'm {person.name}, a full-stack engineer in {person.city}. I build the whole product, from React screens to the Postgres behind them, and the
             AI features inside it. I run {person.studio}, a one-person studio, and I'm open to the right full-time role.
           </p>
           <div className="hero-actions">
             <a className="btn btn-sun" href="#services">
-              Start a project
+              Hire Arka Labs for a project
             </a>
             <a className="btn btn-ghost" href="#record">
-              See my record
+              Hire me for your team
             </a>
           </div>
           <dl className="hero-facts">
@@ -257,6 +262,15 @@ export function Services() {
             </div>
           ))}
         </div>
+        <h3 className="sub">How I work</h3>
+        <ul className="principles">
+          {principles.map((pr) => (
+            <li key={pr.title}>
+              <h4>{pr.title}</h4>
+              <p>{pr.body}</p>
+            </li>
+          ))}
+        </ul>
         <h3 className="sub">How we can work together</h3>
         <div className="engage">
           {engagements.map((e) => (
@@ -291,7 +305,12 @@ export function Record() {
       <div className="wrap">
         <div className="head">
           <h2>Seven years of product work</h2>
-          <p>For teams hiring: my roles since 2019, newest first.</p>
+          <p>For teams hiring: who I am, then my roles since 2019, newest first.</p>
+        </div>
+        <div className="about">
+          {about.map((para) => (
+            <p key={para.slice(0, 24)}>{para}</p>
+          ))}
         </div>
         <div className="record-grid">
           <ol className="timeline">
@@ -424,8 +443,10 @@ export function Contact() {
         <div>
           <h2>Tell me what you're building</h2>
           <p className="contact-lede">
-            A product to build, an AI feature to add, a codebase to rescue, or a role on your team. I reply within {person.reply}.
+            A product to build, an AI feature to add, a codebase to rescue, or a role on your team. Describe it, and I'll tell you honestly whether I'm
+            the right person. I reply within {person.reply}.
           </p>
+          <ChennaiTime />
           <ul className="direct">
             <li>
               <a href={`mailto:${person.email}`}>{person.email}</a>
