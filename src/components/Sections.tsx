@@ -46,6 +46,41 @@ function useSectionReveal(ref: React.RefObject<HTMLElement | null>) {
   }, [ref]);
 }
 
+/* A labelled rule that opens each main section, so the page reads as chapters. */
+function Rule({ label, note }: { label: string; note: string }) {
+  return (
+    <div className="sect-rule" aria-hidden="true">
+      <span className="sect-label">{label}</span>
+      <span className="sect-note">{note}</span>
+    </div>
+  );
+}
+
+/* Full-size view of a project visual. Escape or a tap outside closes it. Sits above the case-study panel. */
+function Lightbox({ p, i, onClose }: { p: Project; i: number; onClose: () => void }) {
+  useEffect(() => {
+    // Capture phase, so Escape closes this view and not the case-study panel beneath it.
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      onClose();
+    };
+    window.addEventListener("keydown", key, true);
+    return () => window.removeEventListener("keydown", key, true);
+  }, [onClose]);
+  return createPortal(
+    <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${p.title}, full size`} onClick={onClose}>
+      <button type="button" className="lb-close" onClick={onClose} autoFocus>
+        Close <span aria-hidden="true">✕</span>
+      </button>
+      <div className="lb-body" onClick={(e) => e.stopPropagation()}>
+        <Poster p={p} i={i} />
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
 /* Split text into word spans, for the reveal animations. */
 function Words({ text, className = "w" }: { text: string; className?: string }) {
   return (
@@ -268,6 +303,7 @@ export function Work() {
   const preview = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<number | null>(null);
   const [open, setOpen] = useState<Project | null>(null);
+  const [zoomed, setZoomed] = useState<{ p: Project; i: number } | null>(null);
   const opener = useRef<HTMLElement | null>(null);
   useSectionReveal(ref);
 
@@ -304,6 +340,7 @@ export function Work() {
   return (
     <section className="work" id="work" ref={ref} aria-labelledby="h-work">
       <div className="sect-bg" aria-hidden="true" />
+      <Rule label="Work" note={`${projects.length} projects, newest first`} />
       <header className="work-head">
         <h2 id="h-work" className="work-title" aria-label="Selected work">
           {"Selected work".split(" ").map((word, w, words) => (
@@ -332,9 +369,9 @@ export function Work() {
                 ↗
               </span>
             </button>
-            <div className="row-poster" aria-hidden="true">
+            <button type="button" className="row-poster" onClick={() => setZoomed({ p, i })} aria-label={`View ${p.title} full size`}>
               <Poster p={p} i={i} />
-            </div>
+            </button>
           </li>
         ))}
       </ol>
@@ -349,6 +386,7 @@ export function Work() {
           </div>
         </div>
       </div>, document.body)}
+      {zoomed && <Lightbox p={zoomed.p} i={zoomed.i} onClose={() => setZoomed(null)} />}
       <Drawer
         p={open}
         onClose={() => {
@@ -364,6 +402,7 @@ function Drawer({ p, onClose }: { p: Project | null; onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
   const [shown, setShown] = useState<Project | null>(null);
+  const [zoom, setZoom] = useState(false);
   // Keep the last project on screen while the panel animates out.
   if (p && p !== shown) setShown(p);
 
@@ -424,6 +463,7 @@ function Drawer({ p, onClose }: { p: Project | null; onClose: () => void }) {
   return createPortal(
     <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title">
       <div className="drawer-scrim" onClick={onClose} />
+      {zoom && <Lightbox p={d} i={i} onClose={() => setZoom(false)} />}
       <div className="drawer-panel" ref={panel} data-lenis-prevent>
         <button type="button" className="drawer-close" ref={closeBtn} onClick={onClose} data-cursor="Close">
           Close <span aria-hidden="true">✕</span>
@@ -434,9 +474,9 @@ function Drawer({ p, onClose }: { p: Project | null; onClose: () => void }) {
           </p>
           <h3 id="d-title">{d.title}</h3>
           <p className="d-role">{d.role}</p>
-          <div className="d-visual">
+          <button type="button" className="d-visual" onClick={() => setZoom(true)} aria-label={`View ${d.title} full size`}>
             <Poster p={d} i={i} />
-          </div>
+          </button>
           <p className="d-summary">{d.summary}</p>
           {d.facts && (
             <dl className="d-facts">
@@ -508,6 +548,7 @@ export function AiPatterns() {
   }, []);
   return (
     <section className="ai" ref={ref} aria-labelledby="h-ai">
+      <Rule label="Approach" note="How I handle model output" />
       <div className="ai-intro">
         <h2 id="h-ai">How I build the AI parts</h2>
         <p>Model output is treated like user input. It gets checked against a schema or real data before it is stored or shown.</p>
@@ -655,6 +696,7 @@ export function Toolkit() {
       <h2 id="h-tools" className="sr-only">
         Tools and reusable code
       </h2>
+      <Rule label="Tools" note="What I build with" />
       <Marquee items={skills.flatMap(([, v]) => v).slice(0, 18)} tone="outline" label="Tools I use" />
       <Marquee items={skills.flatMap(([, v]) => v).slice(18)} tone="black" reverse label="More tools I use" />
       <div className="repos">
@@ -695,6 +737,7 @@ export function Studio() {
       <p className="studio-big" aria-hidden="true">
         ARKA LABS ARKA LABS
       </p>
+      <Rule label="Arka Labs" note="Hire me directly" />
       <div className="studio-head">
         <h2 id="h-studio">Hire me through Arka Labs</h2>
         <p>
@@ -822,6 +865,7 @@ export function Contact() {
 
   return (
     <section className="contact" id="contact" ref={ref} aria-labelledby="h-contact">
+      <Rule label="Contact" note={`Reply within ${person.reply}`} />
       <h2 id="h-contact" className="cta-big" aria-label="Let's build it">
         {["Let's", "build it."].map((line) => (
           <span className="cta-line" key={line} aria-hidden="true">

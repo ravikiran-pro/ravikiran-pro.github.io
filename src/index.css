@@ -366,3 +366,31 @@ img { display: block; max-width: 100%; }
 .sect-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
 .work > .sect-bg { background: var(--white); }
 .studio > .sect-bg { background: var(--yellow); }
+
+/* Section rules: a labelled line that opens each main section. */
+.sect-rule { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding-top: 1.1rem; margin: 0 0 clamp(2.5rem, 5vw, 4rem); border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); font-size: 0.92rem; }
+.sect-label { font-weight: 800; font-stretch: 112%; letter-spacing: -0.01em; }
+.sect-note { font-weight: 500; opacity: 0.62; text-align: right; }
+
+/* Project visuals are buttons now: reset the browser button look. */
+.d-visual { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: zoom-in; }
+button.row-poster { padding: 0; border: 0; background: none; width: 100%; cursor: zoom-in; }
+
+/* Full-size project view. */
+.lightbox { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 4.5rem var(--pad) 2rem; background: #000; animation: lb-in 0.45s var(--ease) both; }
+.lb-body { width: min(100%, 1100px); aspect-ratio: 4 / 3; max-height: 100%; }
+.lb-body .poster, .lb-body img { width: 100%; height: 100%; }
+.lb-body img { object-fit: contain; background: #111; }
+.lb-close { position: absolute; top: 1.1rem; right: var(--pad); display: flex; align-items: center; gap: 0.6rem; font-weight: 700; background: var(--yellow); color: var(--black); padding: 0.6rem 1.1rem; border-radius: 99px; }
+@keyframes lb-in { from { opacity: 0; transform: scale(0.97); } }
+
+@media (max-width: 600px) {
+  /* Chapters breathe more on a phone, and their heads sit centred. */
+  .work, .ai, .studio, .toolkit, .contact { padding-block: clamp(4.5rem, 18vw, 6rem); }
+  .sect-rule { justify-content: center; text-align: center; flex-direction: column; align-items: center; gap: 0.35rem; }
+  .sect-note { text-align: center; }
+  .work-head, .studio-head, .ai-intro { text-align: center; justify-items: center; }
+  .work-head p, .studio-head p, .ai-intro p { margin-inline: auto; }
+  .work-title { justify-content: center; }
+  .lightbox { padding-top: 4.2rem; }
+}

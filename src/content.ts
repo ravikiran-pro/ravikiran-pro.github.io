@@ -39,69 +39,6 @@ export const principles = [
   { title: "Handover you can use", body: "The code lives in your repository, with setup notes and docs a new engineer can follow." },
 ];
 
-/* Facts shown under the hero. Repository counts are from the GitHub audit of 13 Dec 2026. */
-export const heroFacts = [
-  { k: "Registered studio", v: "Arka Labs, 24 Sep 2026" },
-  { k: "Public repositories", v: "47 on GitHub" },
-  { k: "Live products", v: "2 in production" },
-  { k: "Availability", v: "Two projects for Q1 2027" },
-];
-
-export const nav = [
-  { href: "#work", label: "Work" },
-  { href: "#ai", label: "AI" },
-  { href: "#services", label: "Services" },
-  { href: "#record", label: "Record" },
-  { href: "#reference", label: "Reference" },
-  { href: "#contact", label: "Contact" },
-];
-
-/* The hero demo. A scripted illustration of the checks I put around model output. */
-export type Line = { text: string; keep: boolean; note: string };
-export type Demo = { id: string; tab: string; ask: string; check: string; lines: Line[]; result: string };
-
-export const demos: Demo[] = [
-  {
-    id: "search",
-    tab: "Shop search",
-    ask: "Tailors near Adyar that are open now",
-    check: "Each shop must exist in the catalogue table and be inside the search radius.",
-    lines: [
-      { text: "Kavya Stitch House, 1.2 km", keep: true, note: "row 4812" },
-      { text: "Adyar Fashion Point, 2.0 km", keep: true, note: "row 3307" },
-      { text: "Lakshmi Tailors, 2.4 km", keep: false, note: "not in the catalogue" },
-      { text: "Gandhi Nagar Alterations, 3.1 km", keep: true, note: "row 5120" },
-    ],
-    result: "3 shops shown. The model can rank real rows, but it cannot add one.",
-  },
-  {
-    id: "course",
-    tab: "Course content",
-    ask: "Draft the module on SQL joins",
-    check: "The draft must match the module schema before it is saved.",
-    lines: [
-      { text: "title: \"Joining tables\"", keep: true, note: "string" },
-      { text: "sections: 5 items", keep: true, note: "array, 3 to 8" },
-      { text: "duration: missing", keep: false, note: "required field" },
-      { text: "retry 1, duration: 40 min", keep: true, note: "number" },
-    ],
-    result: "Saved as a draft. A person reviews it before learners see it.",
-  },
-  {
-    id: "tests",
-    tab: "Test generation",
-    ask: "User story: a guest checks out with a coupon",
-    check: "Each step must target an element that exists in the mockup.",
-    lines: [
-      { text: "fill #coupon with SAVE10", keep: true, note: "in mockup" },
-      { text: "click 'Apply coupon'", keep: true, note: "in mockup" },
-      { text: "click 'Pay with wallet'", keep: false, note: "no such button" },
-      { text: "expect total to show the discount", keep: true, note: "in mockup" },
-    ],
-    result: "3 Playwright steps written. The invented one is flagged for a person.",
-  },
-];
-
 export const aiPatterns = [
   {
     title: "Content pipelines, not chat boxes",
