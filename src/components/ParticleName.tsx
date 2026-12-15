@@ -131,15 +131,26 @@ export function ParticleName({ start }: { start: boolean }) {
       const rect = canvas!.getBoundingClientRect();
       scatter = Math.min(1, Math.max(0, -rect.top / (rect.height * 1.6)));
     };
+    // Rebuild only on a real resize. Mobile browsers fire resize when the address bar moves,
+    // and a rebuild restarts the particles from below, which reads as an empty hero.
     let resizeTimer = 0;
+    let lastW = w;
+    let lastH = h;
     const onResize = () => {
       window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(() => build().then(() => still && drawStill()), 150);
+      resizeTimer = window.setTimeout(() => {
+        const r = canvas!.getBoundingClientRect();
+        if (Math.abs(r.width - lastW) < 2 && Math.abs(r.height - lastH) < 4) return;
+        lastW = r.width;
+        lastH = r.height;
+        build().then(() => still && drawStill());
+      }, 150);
     };
 
     build().then(() => {
       if (still) drawStill();
       else raf = requestAnimationFrame(frame);
+      canvas!.dataset.ready = "1";
     });
     if (!still) {
       window.addEventListener("pointermove", onMove, { passive: true });

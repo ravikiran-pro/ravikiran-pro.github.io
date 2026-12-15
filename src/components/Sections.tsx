@@ -80,6 +80,11 @@ export function Hero({ ready }: { ready: boolean }) {
       </h1>
       <div className="hero-name">
         <ParticleName start={ready} />
+        <span className="name-fallback" aria-hidden="true">
+          RAVI
+          <br />
+          KIRAN
+        </span>
       </div>
       <div className="hero-foot">
         <p className="hero-line">
@@ -301,9 +306,14 @@ export function Work() {
       <div className="sect-bg" aria-hidden="true" />
       <header className="work-head">
         <h2 id="h-work" className="work-title" aria-label="Selected work">
-          {"Selected work".split("").map((c, i) => (
-            <span key={i} className="ch-wrap" aria-hidden="true">
-              <span className="ch">{c === " " ? " " : c}</span>
+          {"Selected work".split(" ").map((word, w, words) => (
+            <span key={w} className="word">
+              {word.split("").map((c, i) => (
+                <span key={i} className="ch-wrap" aria-hidden="true">
+                  <span className="ch">{c}</span>
+                </span>
+              ))}
+              {w < words.length - 1 ? " " : null}
             </span>
           ))}
         </h2>
