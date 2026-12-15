@@ -580,7 +580,7 @@ export function Experience() {
     const track = ref.current?.querySelector<HTMLElement>(".exp-track");
     const bar = ref.current?.querySelector<HTMLElement>(".exp-mbar span");
     if (!track || !bar) return;
-    const phone = window.matchMedia("(max-width: 899px)");
+    const phone = window.matchMedia("(max-width: 899px), (orientation: portrait)");
     let frame = 0;
     const paint = () => {
       frame = 0;
@@ -618,7 +618,8 @@ export function Experience() {
   useLayoutEffect(() => {
     if (reduced()) return;
     const mm = gsap.matchMedia();
-    mm.add("(min-width: 900px)", () => {
+    // Pin and scroll sideways only on wide landscape screens; portrait screens get the swipe carousel.
+    mm.add("(min-width: 900px) and (orientation: landscape)", () => {
       const track = ref.current!.querySelector(".exp-track") as HTMLElement;
       const dist = () => track.scrollWidth - window.innerWidth;
       const t = gsap.to(track, {

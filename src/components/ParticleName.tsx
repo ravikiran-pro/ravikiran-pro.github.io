@@ -36,9 +36,13 @@ export function ParticleName({ start }: { start: boolean }) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       await document.fonts.load('900 100px "Archivo Variable"').catch(() => undefined);
+      // Sample on a whole-pixel grid. With a fractional width (common with page zoom or
+      // "Desktop site" on phones) the row stride drifts and the name comes out sheared or off-screen.
+      const W = Math.max(1, Math.round(w));
+      const H = Math.max(1, Math.round(h));
       const off = document.createElement("canvas");
-      off.width = w;
-      off.height = h;
+      off.width = W;
+      off.height = H;
       const o = off.getContext("2d")!;
       // On narrow screens the name breaks over two lines so each letter stays big.
       const lines = w < 600 ? ["RAVI", "KIRAN"] : [WORD];
@@ -57,12 +61,12 @@ export function ParticleName({ start }: { start: boolean }) {
       const lh = size * 0.92;
       lines.forEach((l, i) => o.fillText(l, w / 2, h / 2 + (i - (lines.length - 1) / 2) * lh + size * 0.04));
 
-      const data = o.getImageData(0, 0, w, h).data;
+      const data = o.getImageData(0, 0, W, H).data;
       const gap = w < 600 ? 3 : w < 1100 ? 4 : 5;
       const next: P[] = [];
-      for (let y = 0; y < h; y += gap) {
-        for (let x = 0; x < w; x += gap) {
-          if (data[(y * w + x) * 4 + 3] > 128) {
+      for (let y = 0; y < H; y += gap) {
+        for (let x = 0; x < W; x += gap) {
+          if (data[(y * W + x) * 4 + 3] > 128) {
             next.push({
               hx: x,
               hy: y,
@@ -150,7 +154,7 @@ export function ParticleName({ start }: { start: boolean }) {
     build().then(() => {
       if (still) drawStill();
       else raf = requestAnimationFrame(frame);
-      canvas!.dataset.ready = "1";
+      if (parts.length) canvas!.dataset.ready = "1";
     });
     if (!still) {
       window.addEventListener("pointermove", onMove, { passive: true });
