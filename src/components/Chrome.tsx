@@ -110,6 +110,49 @@ const links = [
   { id: "contact", label: "Contact" },
 ];
 
+const dockLinks = [
+  { id: "work", label: "Work" },
+  { id: "experience", label: "Story" },
+  { id: "studio", label: "Studio" },
+  { id: "contact", label: "Contact" },
+];
+
+/* Phone only: a bar in thumb reach. The pill follows whichever section is in view, and it steps aside at the contact form. */
+export function Dock() {
+  const [active, setActive] = useState("work");
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          setActive(e.target.id);
+          setAway(e.target.id === "contact");
+        }
+      },
+      { rootMargin: "-45% 0px -45% 0px" },
+    );
+    dockLinks.forEach((l) => {
+      const el = document.getElementById(l.id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+  const at = Math.max(0, dockLinks.findIndex((l) => l.id === active));
+  return (
+    <nav className={`dock${away ? " is-away" : ""}`} aria-label="Quick links">
+      <div className="dock-in">
+        <span className="dock-pill" style={{ "--k": at } as React.CSSProperties} aria-hidden="true" />
+        {dockLinks.map((l) => (
+          <a key={l.id} href={`#${l.id}`} onClick={(e) => (e.preventDefault(), scrollToId(l.id))} aria-current={active === l.id ? "true" : undefined}>
+            {l.label}
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 export function Header() {
   const cta = useRef<HTMLAnchorElement>(null);
   const [hidden, setHidden] = useState(false);
@@ -145,7 +188,9 @@ export function Header() {
         </ul>
       </nav>
       <a href="#contact" className="top-cta" ref={cta} onClick={go("contact")}>
-        <i aria-hidden="true" /> {person.availability}
+        <i aria-hidden="true" />
+        <span className="av-long">{person.availability}</span>
+        <span className="av-short">2 slots, Q1 2027</span>
       </a>
     </header>
   );

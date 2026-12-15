@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Cursor, Header, Preloader } from "./components/Chrome";
+import { Cursor, Dock, Header, Preloader } from "./components/Chrome";
 import { AiPatterns, Contact, Experience, Footer, Hero, Marquee, Stats, Statement, Studio, Toolkit, Work } from "./components/Sections";
 import { clients } from "./work";
 import { ScrollTrigger, startSmoothScroll } from "./motion";
@@ -24,6 +24,7 @@ export default function App() {
       <Preloader onDone={onDone} />
       <Cursor />
       <Header />
+      <Dock />
       <main id="main">
         <Hero ready={ready} />
         <Marquee items={clients.map((c) => c.label)} label="Clients and products I have built for" />

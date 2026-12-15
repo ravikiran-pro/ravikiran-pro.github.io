@@ -504,7 +504,7 @@ export function AiPatterns() {
       </div>
       <div className="ai-cards">
         {aiPatterns.map((a, i) => (
-          <article className="ai-card" key={a.title} style={{ top: `${6 + i * 2}rem`, zIndex: i + 1 }}>
+          <article className="ai-card" key={a.title} style={{ "--i": i, zIndex: i + 1 } as React.CSSProperties}>
             <p className="ai-stack">{a.stack}</p>
             <h3>{a.title}</h3>
             <p>{a.body}</p>
@@ -524,6 +524,46 @@ export function AiPatterns() {
 
 export function Experience() {
   const ref = useRef<HTMLElement>(null);
+  // Phone: the track is a swipeable carousel. Its progress bar follows the scroll, and cards grow as they reach the centre.
+  useEffect(() => {
+    const track = ref.current?.querySelector<HTMLElement>(".exp-track");
+    const bar = ref.current?.querySelector<HTMLElement>(".exp-mbar span");
+    if (!track || !bar) return;
+    const phone = window.matchMedia("(max-width: 899px)");
+    let frame = 0;
+    const paint = () => {
+      frame = 0;
+      const items = Array.from(track.children) as HTMLElement[];
+      if (!phone.matches) {
+        items.forEach((el) => {
+          el.style.transform = "";
+          el.style.opacity = "";
+        });
+        return;
+      }
+      const max = track.scrollWidth - track.clientWidth;
+      bar.style.transform = `scaleX(${max > 0 ? track.scrollLeft / max : 0})`;
+      if (reduced()) return;
+      const mid = track.getBoundingClientRect().left + track.clientWidth / 2;
+      for (const el of items) {
+        const r = el.getBoundingClientRect();
+        const d = Math.min(Math.abs(r.left + r.width / 2 - mid) / track.clientWidth, 1);
+        el.style.transform = `scale(${1 - d * 0.06})`;
+        el.style.opacity = String(1 - d * 0.4);
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    track.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    paint();
+    return () => {
+      track.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
   useLayoutEffect(() => {
     if (reduced()) return;
     const mm = gsap.matchMedia();
@@ -588,6 +628,9 @@ export function Experience() {
             ))}
           </ul>
         </article>
+      </div>
+      <div className="exp-mbar" aria-hidden="true">
+        <span />
       </div>
     </section>
   );
