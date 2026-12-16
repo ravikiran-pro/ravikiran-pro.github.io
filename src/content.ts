@@ -104,10 +104,10 @@ export const offerings: Offering[] = [
     proof: { label: "Course-writing workflow on Mastra", href: "https://github.com/ravikiran-pro/learning-platform-mastra" },
   },
   {
-    title: "Workflow automation with n8n",
-    body: "Flows that join your CRM, inbox, sheets and WhatsApp, so leads, invoices and follow-ups move without copy and paste. Self-hosted if the data must stay with you.",
-    stack: "n8n, webhooks, cron, REST",
-    need: "Automation",
+    title: "Workflow automation",
+    body: "Flows that join your CRM, inbox, sheets, WhatsApp and AI agents, so leads, invoices and follow-ups move on their own. Low-code where your team wants to edit them, code-first where they must not fail. Self-hosted if the data must stay with you.",
+    stack: "n8n, Make, Zapier, Activepieces, Temporal, Inngest, Trigger.dev",
+    need: "Workflow automation",
   },
   {
     title: "Component libraries",
@@ -166,6 +166,6 @@ export const offerings: Offering[] = [
   },
 ];
 
-export const needs = ["Product build", "AI chat or AI tools", "Automation", "Backend, events or rules", "Component library or package", "DevOps, CDN or speed", "Codebase audit", "Full-time role", "Something else"];
+export const needs = ["Product build", "AI chat or AI tools", "Workflow automation", "Backend, events or rules", "Component library or package", "DevOps, CDN or speed", "Codebase audit", "Full-time role", "Something else"];
 export const timelines = ["This month", "In 1 to 3 months", "Later this year", "Just exploring"];
 export const budgets = ["Under ₹1 lakh", "₹1 to 5 lakh", "₹5 to 15 lakh", "Not sure yet", "Not a project (hiring)"];
