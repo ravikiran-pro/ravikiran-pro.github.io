@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import experienceData from "../data/experience.json";
 import skillsData from "../data/skills.json";
 import educationData from "../data/education.json";
 import { about, aiPatterns, budgets, engagements, hero, needs, now, offerings, person, principles, timelines } from "../content";
 import { clients, openRecord, projects, references, studioFacts, type Project } from "../work";
-import { finePointer, getLenis, gsap, magnetic, reduced, ScrollTrigger, scrollToId } from "../motion";
+import { finePointer, getLenis, gsap, holdPage, lockPage, magnetic, reduced, ScrollTrigger, scrollToId } from "../motion";
 import { ParticleName } from "./ParticleName";
 import { SunMark } from "./Chrome";
 
@@ -98,24 +98,91 @@ function Rule({ label, note }: { label: string; note: string }) {
   );
 }
 
+const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function tabbables(root: HTMLElement) {
+  return [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter((el) => !el.closest("[inert]") && el.getClientRects().length > 0);
+}
+
+function trapTab(root: HTMLElement, e: KeyboardEvent) {
+  if (e.key !== "Tab") return;
+  const nodes = tabbables(root);
+  if (nodes.length === 0) {
+    e.preventDefault();
+    return;
+  }
+  const first = nodes[0];
+  const last = nodes[nodes.length - 1];
+  const active = document.activeElement;
+  const inside = active instanceof HTMLElement && root.contains(active);
+  if (e.shiftKey && (active === first || !inside)) {
+    e.preventDefault();
+    last.focus({ preventScroll: true });
+  } else if (!e.shiftKey && (active === last || !inside)) {
+    e.preventDefault();
+    first.focus({ preventScroll: true });
+  }
+}
+
+function focusOpener(opener: HTMLElement | null) {
+  const el = opener?.isConnected ? opener : document.getElementById("work");
+  el?.focus({ preventScroll: true });
+}
+
 /* Full-size view of a project visual. Escape or a tap outside closes it. Sits above the case-study panel. */
-function Lightbox({ p, i, onClose }: { p: Project; i: number; onClose: () => void }) {
+function Lightbox({ p, i, onClose, restore }: { p: Project; i: number; onClose: () => void; restore: HTMLElement | null }) {
+  const root = useRef<HTMLDivElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const closing = useRef(false);
+  const beginClose = useCallback(() => {
+    if (closing.current) return;
+    closing.current = true;
+    onClose();
+  }, [onClose]);
+  useLayoutEffect(() => {
+    closeBtn.current?.focus({ preventScroll: true });
+  }, []);
   useEffect(() => {
+    const releaseLock = lockPage();
+    const releaseHold = holdPage();
+    return () => {
+      releaseHold();
+      releaseLock();
+      if (!closing.current) return;
+      closing.current = false;
+      focusOpener(restore);
+    };
+  }, [onClose, restore]);
+  useEffect(() => {
+    const box = root.current;
     // Capture phase, so Escape closes this view and not the case-study panel beneath it.
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.stopPropagation();
-      onClose();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        beginClose();
+        return;
+      }
+      if (box) trapTab(box, e);
     };
     window.addEventListener("keydown", key, true);
     return () => window.removeEventListener("keydown", key, true);
-  }, [onClose]);
+  }, [beginClose]);
   return createPortal(
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${p.title}, full size`} onClick={onClose}>
-      <button type="button" className="lb-close" onClick={onClose} autoFocus>
+    <div
+      className="lightbox"
+      ref={root}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${p.title}, full size`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) beginClose();
+      }}
+    >
+      <button type="button" className="lb-close" ref={closeBtn} onClick={beginClose}>
         Close <span aria-hidden="true">✕</span>
       </button>
-      <div className="lb-body" onClick={(e) => e.stopPropagation()}>
+      <div className="lb-body">
         <Poster p={p} i={i} />
       </div>
     </div>,
@@ -127,7 +194,7 @@ function Lightbox({ p, i, onClose }: { p: Project; i: number; onClose: () => voi
 
 export function Hero({ ready }: { ready: boolean }) {
   return (
-    <section className="hero" id="top" aria-labelledby="h-name">
+    <section className="hero" id="top" tabIndex={-1} aria-labelledby="h-name">
       <h1 id="h-name" className="sr-only">
         {person.name}, full-stack and AI engineer in {person.city}
       </h1>
@@ -292,10 +359,12 @@ export function Work() {
   const preview = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<number | null>(null);
   const [open, setOpen] = useState<Project | null>(null);
-  const [zoomed, setZoomed] = useState<{ p: Project; i: number } | null>(null);
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
+  const [zoomed, setZoomed] = useState<{ p: Project; i: number; opener: HTMLElement } | null>(null);
   const [all, setAll] = useState(false);
   const phone = useMedia(PHONE);
-  const opener = useRef<HTMLElement | null>(null);
+  const closeDrawer = useCallback(() => setOpen(null), []);
+  const closeZoomed = useCallback(() => setZoomed(null), []);
   useSectionReveal(ref);
   const SHOWN = 6;
   const list = phone && !all ? projects.slice(0, SHOWN) : projects;
@@ -326,12 +395,12 @@ export function Work() {
   }, []);
 
   const show = (p: Project, e: React.MouseEvent<HTMLElement>) => {
-    opener.current = e.currentTarget;
+    setOpener(e.currentTarget);
     setOpen(p);
   };
 
   return (
-    <section className="work" id="work" ref={ref} aria-labelledby="h-work">
+    <section className="work" id="work" tabIndex={-1} ref={ref} aria-labelledby="h-work">
       <div className="sect-bg" aria-hidden="true" />
       <Rule label="Work" note={`${projects.length} projects, newest first`} />
       <header className="work-head">
@@ -384,7 +453,12 @@ export function Work() {
                 ↗
               </span>
             </button>
-            <button type="button" className="row-poster" onClick={() => setZoomed({ p, i })} aria-label={`View ${p.title} full size`}>
+            <button
+              type="button"
+              className="row-poster"
+              onClick={(e) => setZoomed({ p, i, opener: e.currentTarget })}
+              aria-label={`View ${p.title} full size`}
+            >
               <Poster p={p} i={i} />
             </button>
           </li>
@@ -417,85 +491,90 @@ export function Work() {
           </div>
         </div>
       </div>, document.body)}
-      {zoomed && <Lightbox p={zoomed.p} i={zoomed.i} onClose={() => setZoomed(null)} />}
-      <Drawer
-        p={open}
-        onClose={() => {
-          setOpen(null);
-          opener.current?.focus();
-        }}
-      />
+      {zoomed && <Lightbox p={zoomed.p} i={zoomed.i} restore={zoomed.opener} onClose={closeZoomed} />}
+      <Drawer p={open} restore={opener} onClose={closeDrawer} />
     </section>
   );
 }
 
-function Drawer({ p, onClose }: { p: Project | null; onClose: () => void }) {
+function Drawer({ p, onClose, restore }: { p: Project | null; onClose: () => void; restore: HTMLElement | null }) {
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
+  const closing = useRef(false);
   const [shown, setShown] = useState<Project | null>(null);
-  const [zoom, setZoom] = useState(false);
+  const [zoom, setZoom] = useState<HTMLElement | null>(null);
+  const closeZoom = useCallback(() => setZoom(null), []);
   // Keep the last project on screen while the panel animates out.
   if (p && p !== shown) setShown(p);
+  const alive = shown !== null;
 
   useEffect(() => {
-    if (p) {
-      getLenis()?.stop();
-      document.documentElement.classList.add("locked");
-    }
-  }, [p]);
+    if (!alive) return;
+    const releaseLock = lockPage();
+    const releaseHold = holdPage();
+    return () => {
+      const shouldRestore = closing.current;
+      releaseHold();
+      releaseLock();
+      if (!shouldRestore) return;
+      closing.current = false;
+      focusOpener(restore);
+    };
+  }, [alive, restore]);
 
   useLayoutEffect(() => {
-    if (!shown || !panel.current) return;
+    const panelEl = panel.current;
+    if (!shown || !panelEl) return;
+    let stale = false;
     if (p) {
-      closeBtn.current?.focus();
+      closeBtn.current?.focus({ preventScroll: true });
       if (!reduced()) {
         gsap.fromTo(".drawer-scrim", { opacity: 0 }, { opacity: 1, duration: 0.4 });
-        gsap.fromTo(panel.current, { xPercent: 100 }, { xPercent: 0, duration: 0.8, ease: "expo.out" });
+        gsap.fromTo(panelEl, { xPercent: 100 }, { xPercent: 0, duration: 0.8, ease: "expo.out" });
         gsap.from(".drawer-body > *", { y: 40, opacity: 0, stagger: 0.05, duration: 0.7, ease: "power3.out", delay: 0.2 });
       }
     } else {
+      closing.current = true;
       const done = () => {
+        if (stale) return;
         setShown(null);
-        getLenis()?.start();
-        document.documentElement.classList.remove("locked");
       };
       if (reduced()) done();
       else {
         gsap.to(".drawer-scrim", { opacity: 0, duration: 0.4 });
-        gsap.to(panel.current, { xPercent: 100, duration: 0.6, ease: "expo.in", onComplete: done });
+        gsap.to(panelEl, { xPercent: 100, duration: 0.6, ease: "expo.in", onComplete: done });
       }
     }
+    return () => {
+      stale = true;
+      gsap.killTweensOf(panelEl);
+      gsap.killTweensOf(".drawer-scrim");
+      gsap.killTweensOf(".drawer-body > *");
+    };
   }, [p, shown]);
 
   useEffect(() => {
-    if (!p) return;
+    if (!shown || zoom) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "Tab" && panel.current) {
-        const f = panel.current.querySelectorAll<HTMLElement>("a, button");
-        const first = f[0];
-        const last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+        return;
       }
+      if (panel.current) trapTab(panel.current, e);
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [p, onClose]);
+  }, [shown, zoom, onClose]);
 
   if (!shown) return null;
   const d = shown;
   const i = projects.indexOf(d);
   return createPortal(
     <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title">
-      <div className="drawer-scrim" onClick={onClose} />
-      {zoom && <Lightbox p={d} i={i} onClose={() => setZoom(false)} />}
-      <div className="drawer-panel" ref={panel} data-lenis-prevent>
+      <div className="drawer-scrim" onClick={onClose} inert={zoom !== null} />
+      {zoom && <Lightbox p={d} i={i} restore={zoom} onClose={closeZoom} />}
+      <div className="drawer-panel" ref={panel} data-lenis-prevent inert={zoom !== null}>
         <button type="button" className="drawer-close" ref={closeBtn} onClick={onClose} data-cursor="Close">
           Close <span aria-hidden="true">✕</span>
         </button>
@@ -505,7 +584,12 @@ function Drawer({ p, onClose }: { p: Project | null; onClose: () => void }) {
           </p>
           <h3 id="d-title">{d.title}</h3>
           <p className="d-role">{d.role}</p>
-          <button type="button" className="d-visual" onClick={() => setZoom(true)} aria-label={`View ${d.title} full size`}>
+          <button
+            type="button"
+            className="d-visual"
+            onClick={(e) => setZoom(e.currentTarget)}
+            aria-label={`View ${d.title} full size`}
+          >
             <Poster p={d} i={i} />
           </button>
           <p className="d-summary">{d.summary}</p>
@@ -620,7 +704,7 @@ export function Experience() {
   }, []);
   const jobs = experienceData.experience;
   return (
-    <section className="exp" id="experience" ref={ref} aria-labelledby="h-exp">
+    <section className="exp" id="experience" tabIndex={-1} ref={ref} aria-labelledby="h-exp">
       <Rule label="Experience" note="2019 to now" />
       <div className="exp-grid">
         <div className="exp-intro">
@@ -708,7 +792,7 @@ export function Services() {
   const [open, setOpen] = useState(0);
   const skills = Object.values(skillsData as Record<string, string[]>).flat();
   return (
-    <section className="services" id="services" aria-labelledby="h-services">
+    <section className="services" id="services" tabIndex={-1} aria-labelledby="h-services">
       <Rule label="Services" note={`${offerings.length} ways to hire me`} />
       <div className="services-head">
         <h2 id="h-services">What I build for clients</h2>
@@ -765,7 +849,7 @@ export function Studio() {
     return () => ctx.revert();
   }, []);
   return (
-    <section className="studio" id="studio" ref={ref} aria-labelledby="h-studio">
+    <section className="studio" id="studio" tabIndex={-1} ref={ref} aria-labelledby="h-studio">
       <div className="sect-bg" aria-hidden="true" />
       <p className="studio-big" aria-hidden="true">
         ARKA LABS ARKA LABS
@@ -1101,7 +1185,7 @@ export function Contact() {
   );
 
   return (
-    <section className="contact" id="contact" ref={ref} aria-labelledby="h-contact">
+    <section className="contact" id="contact" tabIndex={-1} ref={ref} aria-labelledby="h-contact">
       <Rule label="Contact" note={`Reply within ${person.reply}`} />
       <h2 id="h-contact" className="cta-big" aria-label="Let's build it">
         {["Let's", "build it."].map((line) => (
@@ -1223,10 +1307,6 @@ export function Footer() {
     }, ref);
     return () => ctx.revert();
   }, []);
-  const go = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    scrollToId(id);
-  };
   return (
     <footer className="foot" ref={ref}>
       <div className="foot-horizon" aria-hidden="true">
@@ -1234,12 +1314,12 @@ export function Footer() {
       </div>
       <div className="foot-grid">
         <div className="foot-brand">
-          <a href="#top" className="foot-mark" onClick={go("top")}>
+          <a href="#top" className="foot-mark">
             <SunMark className="foot-mark-sun" />
             {person.studio}
           </a>
           <p>Product, AI and backend engineering by {person.name}, from {person.city}.</p>
-          <a href="#contact" className="foot-avail" onClick={go("contact")}>
+          <a href="#contact" className="foot-avail">
             <i aria-hidden="true" />
             {person.availability}
           </a>
@@ -1249,7 +1329,7 @@ export function Footer() {
           <ul>
             {footNav.map((l) => (
               <li key={l.id}>
-                <a href={`#${l.id}`} onClick={go(l.id)}>
+                <a href={`#${l.id}`}>
                   {l.label}
                 </a>
               </li>
@@ -1261,7 +1341,7 @@ export function Footer() {
           <ul>
             {offerings.slice(0, 6).map((o) => (
               <li key={o.title}>
-                <a href="#services" onClick={go("services")}>
+                <a href="#services">
                   {o.title}
                 </a>
               </li>
@@ -1300,7 +1380,7 @@ export function Footer() {
           {person.studio}, Udyam {person.udyam}
         </p>
         <p>{person.city}, Tamil Nadu</p>
-        <a href="#top" onClick={go("top")}>
+        <a href="#top">
           Back to top <span aria-hidden="true">↑</span>
         </a>
       </div>
