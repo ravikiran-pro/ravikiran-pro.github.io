@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { person } from "../content";
-import { finePointer, gsap, magnetic, reduced, scrollToId } from "../motion";
+import { finePointer, gsap, magnetic, reduced } from "../motion";
 
 /* A dot that follows the pointer and a ring that trails it. Over [data-cursor] the ring grows and shows a word. */
 export function Cursor() {
@@ -103,11 +103,11 @@ export function Dock() {
   }, []);
   const at = Math.max(0, dockLinks.findIndex((l) => l.id === active));
   return (
-    <nav className={`dock${away ? " is-away" : ""}`} aria-label="Quick links">
+    <nav className={`dock${away ? " is-away" : ""}`} aria-label="Quick links" inert={away}>
       <div className="dock-in">
         <span className="dock-pill" style={{ "--k": at } as React.CSSProperties} aria-hidden="true" />
         {dockLinks.map((l) => (
-          <a key={l.id} href={`#${l.id}`} onClick={(e) => (e.preventDefault(), scrollToId(l.id))} aria-current={active === l.id ? "true" : undefined}>
+          <a key={l.id} href={`#${l.id}`} aria-current={active === l.id ? "true" : undefined}>
             {l.label}
           </a>
         ))}
@@ -134,13 +134,9 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const go = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    scrollToId(id);
-  };
   return (
-    <header className={`top${hidden ? " is-hidden" : ""}${solid ? " is-solid" : ""}`}>
-      <a href="#top" className="mark" onClick={go("top")} aria-label={`${person.studio}, back to top`}>
+    <header className={`top${hidden ? " is-hidden" : ""}${solid ? " is-solid" : ""}`} inert={hidden}>
+      <a href="#top" className="mark" aria-label={`${person.studio}, back to top`}>
         <SunMark />
         <span className="mark-word" aria-hidden="true">
           Arka Labs
@@ -150,14 +146,14 @@ export function Header() {
         <ul>
           {links.map((l) => (
             <li key={l.id}>
-              <a href={`#${l.id}`} onClick={go(l.id)}>
+              <a href={`#${l.id}`}>
                 <span data-text={l.label}>{l.label}</span>
               </a>
             </li>
           ))}
         </ul>
       </nav>
-      <a href="#contact" className="top-cta" ref={cta} onClick={go("contact")}>
+      <a href="#contact" className="top-cta" ref={cta}>
         <i aria-hidden="true" />
         <span className="av-long">{person.availability}</span>
         <span className="av-short">2 slots, Q1 2027</span>
