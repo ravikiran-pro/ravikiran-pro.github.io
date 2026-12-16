@@ -58,29 +58,6 @@ export const aiPatterns = [
   },
 ];
 
-export const services = [
-  {
-    title: "Platform builds",
-    body: "A product for real users: accounts, catalogue, cart, orders and admin. One brief and one engineer, shipped in milestones you can click through.",
-    deliverables: ["a written scope", "staging every week", "handover docs"],
-  },
-  {
-    title: "AI features",
-    body: "LLM features added to a product you already have: grounded search, content pipelines, assistants that call tools. Each one with output schemas and limits.",
-    deliverables: ["OpenAI and AI SDK work", "Mastra workflows", "guarded endpoints"],
-  },
-  {
-    title: "Backend and data",
-    body: "Node and Express on PostgreSQL. Versioned migrations and parameterised SQL, with caching added only where a measured bottleneck needs it.",
-    deliverables: ["schema and migrations", "a REST API", "auth and sessions"],
-  },
-  {
-    title: "Audit and rescue",
-    body: "A codebase you inherited. I read it, write down the real risks in order of cost, then fix what blocks shipping.",
-    deliverables: ["a written audit", "CI and a test floor", "ranked fixes"],
-  },
-];
-
 export const engagements = [
   {
     title: "Milestone build",
@@ -102,5 +79,93 @@ export const engagements = [
   },
 ];
 
-export const needs = ["A product build", "An AI feature", "Backend or API work", "A codebase audit", "A full-time hire", "Something else"];
+/* Services: what clients hire for now. Proof is shown only where there is real, checkable work behind it. */
+export type Offering = { title: string; body: string; stack: string; need: string; proof?: { label: string; href?: string } };
+export const offerings: Offering[] = [
+  {
+    title: "Product builds",
+    body: "Marketplaces, portals and SaaS products, from a written scope to launch. Accounts, payments, admin and a staging link every week.",
+    stack: "React, Next.js, Node, PostgreSQL",
+    need: "Product build",
+    proof: { label: "Rquest, a marketplace in build", href: "https://github.com/ravikiran-pro/rquest" },
+  },
+  {
+    title: "AI chat and assistants",
+    body: "Chat that answers from your own documents and calls your tools, with streaming replies, history and an approval step before anything changes.",
+    stack: "OpenAI, AI SDK, retrieval, tool calling",
+    need: "AI chat or AI tools",
+    proof: { label: "Colabo, a team assistant, at Crayon'd" },
+  },
+  {
+    title: "AI tools and pipelines",
+    body: "Content drafting, data extraction and test generation that run on a schedule, with typed output, retries and a cost ceiling.",
+    stack: "Mastra, LangChain, structured output",
+    need: "AI chat or AI tools",
+    proof: { label: "Course-writing workflow on Mastra", href: "https://github.com/ravikiran-pro/learning-platform-mastra" },
+  },
+  {
+    title: "Workflow automation with n8n",
+    body: "Flows that join your CRM, inbox, sheets and WhatsApp, so leads, invoices and follow-ups move without copy and paste. Self-hosted if the data must stay with you.",
+    stack: "n8n, webhooks, cron, REST",
+    need: "Automation",
+  },
+  {
+    title: "Component libraries",
+    body: "One set of React components and design tokens that every team and product uses, documented and versioned like any other package.",
+    stack: "React, TypeScript, design tokens",
+    need: "Component library or package",
+    proof: { label: "QDM component library for AINQA" },
+  },
+  {
+    title: "Rule engines",
+    body: "Pricing, eligibility, alerts and approvals kept as rules your team can change, so a new policy doesn't wait for a release.",
+    stack: "Node, JSON rules, Kafka",
+    need: "Backend, events or rules",
+    proof: { label: "kafka-alert-rule-engine", href: "https://github.com/ravikiran-pro/kafka-alert-rule-engine" },
+  },
+  {
+    title: "Kafka and event streaming",
+    body: "Orders, payments and alerts passed between services as events, with retries and replays, so a slow service never drops a message.",
+    stack: "Kafka, AWS Lambda, Node",
+    need: "Backend, events or rules",
+    proof: { label: "CaratLane modules on Lambda and Kafka" },
+  },
+  {
+    title: "CDN and media delivery",
+    body: "Images resized on request and cached at the edge, long cache rules for static files, and small proxies on Cloudflare Workers.",
+    stack: "Cloudflare Workers, caching, image resizing",
+    need: "DevOps, CDN or speed",
+    proof: { label: "ImageCDN and simple-proxy", href: "https://github.com/ravikiran-pro/ImageCDN" },
+  },
+  {
+    title: "Plugins and npm packages",
+    body: "Editor extensions, SDKs for your API and shared internal packages, typed and published so other teams can install them.",
+    stack: "TypeScript, npm, Tiptap",
+    need: "Component library or package",
+    proof: { label: "Real-time Tiptap editor", href: "https://github.com/ravikiran-pro/docs-collab" },
+  },
+  {
+    title: "DevOps and architecture",
+    body: "Docker, CI and cloud set up so a deploy is one step and a rollback is another. Service boundaries drawn before the code makes them for you.",
+    stack: "Docker, GitHub Actions, AWS, Vercel",
+    need: "DevOps, CDN or speed",
+  },
+  {
+    title: "Backend and APIs",
+    body: "REST and GraphQL APIs on Node and PostgreSQL, with versioned migrations, sign-in, roles and rate limits.",
+    stack: "Node, Fastify, GraphQL, Prisma",
+    need: "Backend, events or rules",
+    proof: { label: "Fastify API starter", href: "https://github.com/ravikiran-pro/node-fastify-boilerplate" },
+  },
+  {
+    title: "Audit and rescue",
+    body: "A codebase you inherited, read end to end. You get the real risks ranked by cost, then the fixes that unblock shipping.",
+    stack: "Written audit, CI, test floor",
+    need: "Codebase audit",
+    proof: { label: "Rquest monorepo modernisation" },
+  },
+];
+
+export const needs = ["Product build", "AI chat or AI tools", "Automation", "Backend, events or rules", "Component library or package", "DevOps, CDN or speed", "Codebase audit", "Full-time role", "Something else"];
+export const timelines = ["This month", "In 1 to 3 months", "Later this year", "Just exploring"];
 export const budgets = ["Under ₹1 lakh", "₹1 to 5 lakh", "₹5 to 15 lakh", "Not sure yet", "Not a project (hiring)"];

@@ -241,18 +241,6 @@ const order = ["rquest", "caratlane", "clinicians", "csk", "nocode", "assistants
 export const projects: Project[] = order.map((id) => projectList.find((p) => p.id === id)!);
 
 /* Public repositories I reuse on client work. */
-export const toolkit = [
-  { name: "rquest", what: "Marketplace platform for local shops", kind: "Product", href: "https://github.com/ravikiran-pro/rquest" },
-  { name: "rquest-catalogue", what: "Catalogue extraction service", kind: "Service", href: "https://github.com/ravikiran-pro/rquest-catalogue" },
-  { name: "learning-platform", what: "AI course platform with a code runner", kind: "Product", href: "https://github.com/ravikiran-pro/learning-platform" },
-  { name: "learning-platform-mastra", what: "Mastra workflow that drafts course content", kind: "AI workflow", href: "https://github.com/ravikiran-pro/learning-platform-mastra" },
-  { name: "docs-collab", what: "Real-time Tiptap editor", kind: "App", href: "https://github.com/ravikiran-pro/docs-collab" },
-  { name: "simple-proxy", what: "CORS reverse proxy on Cloudflare Workers", kind: "Tool, MIT", href: "https://github.com/ravikiran-pro/simple-proxy" },
-  { name: "ImageCDN", what: "Serves and resizes images on request", kind: "Service", href: "https://github.com/ravikiran-pro/ImageCDN" },
-  { name: "kafka-alert-rule-engine", what: "Rule engine over Kafka event streams", kind: "Service", href: "https://github.com/ravikiran-pro/kafka-alert-rule-engine" },
-  { name: "node-fastify-boilerplate", what: "Fastify API starter with env config", kind: "Starter", href: "https://github.com/ravikiran-pro/node-fastify-boilerplate" },
-];
-
 /* The open-source record, alongside the jobs. */
 export const openRecord = [
   {

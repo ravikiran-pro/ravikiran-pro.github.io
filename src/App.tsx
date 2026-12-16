@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Cursor, Dock, Header, Preloader } from "./components/Chrome";
-import { AiPatterns, Contact, Experience, Footer, Hero, Marquee, Stats, Statement, Studio, Toolkit, Work } from "./components/Sections";
+import { AiPatterns, Contact, Experience, Footer, Hero, Marquee, Stats, Statement, Studio, Services, Work } from "./components/Sections";
 import { clients } from "./work";
 import { ScrollTrigger, startSmoothScroll } from "./motion";
 
@@ -33,7 +33,7 @@ export default function App() {
         <Work />
         <AiPatterns />
         <Experience />
-        <Toolkit />
+        <Services />
         <Studio />
         <Contact />
       </main>

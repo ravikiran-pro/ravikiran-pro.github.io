@@ -22,15 +22,15 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     });
     tl.to(counter, {
       v: 100,
-      duration: 1.3,
+      duration: 0.85,
       ease: "power2.inOut",
       onUpdate: () => {
         if (num.current) num.current.textContent = String(Math.round(counter.v)).padStart(3, "0");
       },
     })
-      .to(".pre-bar span", { scaleX: 1, duration: 1.3, ease: "power2.inOut" }, 0)
+      .to(".pre-bar span", { scaleX: 1, duration: 0.85, ease: "power2.inOut" }, 0)
       .add(onDone, "-=0.1")
-      .to(ref.current, { yPercent: -100, duration: 0.9, ease: "expo.inOut" }, "+=0.05");
+      .to(ref.current, { yPercent: -100, duration: 0.7, ease: "expo.inOut" }, "+=0.05");
     return () => {
       tl.kill();
     };
@@ -103,9 +103,21 @@ export function Cursor() {
   );
 }
 
+/* Arka means sun: a half sun rising over a line, drawn in currentColor. */
+export function SunMark({ className = "mark-sun" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 28 20" aria-hidden="true">
+      <path d="M6.5 15a7.5 7.5 0 0 1 15 0Z" fill="currentColor" />
+      <path d="M14 4.6V1.2M6.6 7.6 4.2 5.2M21.4 7.6l2.4-2.4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      <rect x="0" y="17" width="28" height="3" rx="1" fill="currentColor" />
+    </svg>
+  );
+}
+
 const links = [
   { id: "work", label: "Work" },
   { id: "experience", label: "Experience" },
+  { id: "services", label: "Services" },
   { id: "studio", label: "Arka Labs" },
   { id: "contact", label: "Contact" },
 ];
@@ -113,7 +125,7 @@ const links = [
 const dockLinks = [
   { id: "work", label: "Work" },
   { id: "experience", label: "Story" },
-  { id: "studio", label: "Studio" },
+  { id: "services", label: "Services" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -156,14 +168,18 @@ export function Dock() {
 export function Header() {
   const cta = useRef<HTMLAnchorElement>(null);
   const [hidden, setHidden] = useState(false);
+  const [solid, setSolid] = useState(false);
   useEffect(() => (cta.current ? magnetic(cta.current, 0.3) : undefined), []);
   useEffect(() => {
     let last = window.scrollY;
+    // Past the hero the bar gets its own black backing, so it never sits on top of page text when it slides back in.
     const onScroll = () => {
       const y = window.scrollY;
       setHidden(y > last && y > 300);
+      setSolid(y > 80);
       last = y;
     };
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -172,14 +188,9 @@ export function Header() {
     scrollToId(id);
   };
   return (
-    <header className={`top${hidden ? " is-hidden" : ""}`}>
+    <header className={`top${hidden ? " is-hidden" : ""}${solid ? " is-solid" : ""}`}>
       <a href="#top" className="mark" onClick={go("top")} aria-label={`${person.studio}, back to top`}>
-        {/* Arka means sun: a half sun rising over a line. Drawn in currentColor so the header's blend mode inverts it cleanly. */}
-        <svg className="mark-sun" viewBox="0 0 28 20" aria-hidden="true">
-          <path d="M6.5 15a7.5 7.5 0 0 1 15 0Z" fill="currentColor" />
-          <path d="M14 4.6V1.2M6.6 7.6 4.2 5.2M21.4 7.6l2.4-2.4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
-          <rect x="0" y="17" width="28" height="3" rx="1" fill="currentColor" />
-        </svg>
+        <SunMark />
         <span className="mark-word" aria-hidden="true">
           Arka Labs
         </span>

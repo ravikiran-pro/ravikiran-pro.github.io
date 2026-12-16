@@ -3,15 +3,16 @@ import { createPortal } from "react-dom";
 import experienceData from "../data/experience.json";
 import skillsData from "../data/skills.json";
 import educationData from "../data/education.json";
-import { about, aiPatterns, budgets, engagements, needs, now, person, principles, services } from "../content";
-import { clients, openRecord, projects, references, studioFacts, toolkit, type Project } from "../work";
+import { about, aiPatterns, budgets, engagements, needs, now, offerings, person, principles, timelines } from "../content";
+import { clients, openRecord, projects, references, studioFacts, type Project } from "../work";
 import { finePointer, getLenis, gsap, magnetic, reduced, ScrollTrigger, scrollToId } from "../motion";
 import { ParticleName } from "./ParticleName";
+import { SunMark } from "./Chrome";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 /* Projects with a real screenshot. The rest get a typographic poster. */
-const shots: Record<string, string> = { rquest: "work/rquest.jpg" };
+const shots: Record<string, string> = { rquest: "work/rquest.webp" };
 
 /* "CaratLane, digital gold and store operations" → name "CaratLane", line "digital gold and store operations". */
 const posterNames: Record<string, { name: string; line: string }> = {
@@ -232,8 +233,8 @@ export function Statement() {
 const stats = [
   { v: 7, suffix: "+", label: "years shipping production software, since 2019" },
   { v: 13, suffix: "", label: "products built or co-built, listed below" },
-  { v: 65369, suffix: "", label: "lines in the Rquest codebase, audited 13 Dec 2026" },
-  { v: 47, suffix: "", label: "public repositories on GitHub" },
+  { v: clients.length, suffix: "", label: "client brands, from CaratLane to Chennai Super Kings" },
+  { v: 4, suffix: "", label: "product teams, the latest one my own studio" },
 ];
 
 export function Stats() {
@@ -280,7 +281,7 @@ export function Stats() {
 /* ---------- Work ---------- */
 
 function Poster({ p, i }: { p: Project; i: number }) {
-  if (shots[p.id]) return <img src={shots[p.id]} alt="" loading="lazy" />;
+  if (shots[p.id]) return <img src={shots[p.id]} alt="" width={1440} height={900} loading="lazy" decoding="async" />;
   const tone = ["p-yellow", "p-black", "p-white"][i % 3];
   const { name, line } = splitTitle(p);
   const multi = name.includes(" ");
@@ -571,149 +572,130 @@ export function AiPatterns() {
   );
 }
 
-/* ---------- Experience: a horizontal reel, pinned while you scroll ---------- */
+/* ---------- Experience: a vertical timeline. A yellow line draws down as you read. ---------- */
 
 export function Experience() {
   const ref = useRef<HTMLElement>(null);
-  // Phone: the track is a swipeable carousel. Its progress bar follows the scroll, and cards grow as they reach the centre.
-  useEffect(() => {
-    const track = ref.current?.querySelector<HTMLElement>(".exp-track");
-    const bar = ref.current?.querySelector<HTMLElement>(".exp-mbar span");
-    if (!track || !bar) return;
-    const phone = window.matchMedia("(max-width: 899px), (orientation: portrait)");
-    let frame = 0;
-    const paint = () => {
-      frame = 0;
-      const items = Array.from(track.children) as HTMLElement[];
-      if (!phone.matches) {
-        items.forEach((el) => {
-          el.style.transform = "";
-          el.style.opacity = "";
-        });
-        return;
-      }
-      const max = track.scrollWidth - track.clientWidth;
-      bar.style.transform = `scaleX(${max > 0 ? track.scrollLeft / max : 0})`;
-      if (reduced()) return;
-      const mid = track.getBoundingClientRect().left + track.clientWidth / 2;
-      for (const el of items) {
-        const r = el.getBoundingClientRect();
-        const d = Math.min(Math.abs(r.left + r.width / 2 - mid) / track.clientWidth, 1);
-        el.style.transform = `scale(${1 - d * 0.06})`;
-        el.style.opacity = String(1 - d * 0.4);
-      }
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
-    track.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    paint();
-    return () => {
-      track.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, []);
   useLayoutEffect(() => {
     if (reduced()) return;
-    const mm = gsap.matchMedia();
-    // Pin and scroll sideways only on wide landscape screens; portrait screens get the swipe carousel.
-    mm.add("(min-width: 900px) and (orientation: landscape)", () => {
-      const track = ref.current!.querySelector(".exp-track") as HTMLElement;
-      const dist = () => track.scrollWidth - window.innerWidth;
-      const t = gsap.to(track, {
-        x: () => -dist(),
-        ease: "none",
-        scrollTrigger: { trigger: ref.current, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true },
+    const ctx = gsap.context(() => {
+      gsap.fromTo(".tl-fill", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".tl", start: "top 60%", end: "bottom 60%", scrub: 0.4 } });
+      gsap.utils.toArray<HTMLElement>(".tl-item").forEach((el) => {
+        ScrollTrigger.create({ trigger: el, start: "top 60%", end: "bottom 60%", toggleClass: { targets: el, className: "is-on" } });
       });
-      gsap.to(".exp-progress span", { scaleX: 1, ease: "none", scrollTrigger: { trigger: ref.current, start: "top top", end: () => `+=${dist()}`, scrub: true } });
-      return () => t.kill();
-    });
-    return () => mm.revert();
+    }, ref);
+    return () => ctx.revert();
   }, []);
   const jobs = experienceData.experience;
   return (
     <section className="exp" id="experience" ref={ref} aria-labelledby="h-exp">
-      <div className="exp-track">
+      <Rule label="Experience" note="2019 to now" />
+      <div className="exp-grid">
         <div className="exp-intro">
           <h2 id="h-exp">Seven years, four teams</h2>
-          <p>From tax and debt-collection software to enterprise AI assistants, and now my own studio. Keep scrolling.</p>
-          <div className="exp-progress" aria-hidden="true">
-            <span />
-          </div>
+          <p>From tax and debt-collection software to enterprise AI assistants, and now my own studio.</p>
+          <p className="exp-count">
+            <strong>{jobs.length}</strong> roles, <strong>{projects.length}</strong> products, <strong>{clients.length}</strong> client brands
+          </p>
         </div>
-        {jobs.map((j) => (
-          <article className="exp-card" key={j.company + j.period}>
-            <p className="exp-when">{j.period.replace(" - ", " to ")}</p>
-            <h3 style={{ "--n": Math.max(j.company.length, 8) } as React.CSSProperties}>{j.company}</h3>
-            <p className="exp-role">{j.role}</p>
-            <ul>
-              {j.responsibilities.slice(0, 5).map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-          </article>
-        ))}
-        <article className="exp-card exp-card-own">
-          <p className="exp-when">On my own time</p>
-          <h3>Open source</h3>
-          <ul>
-            {openRecord.map((r) => (
-              <li key={r.period}>
-                <a href={r.href} {...ext}>
-                  {r.period}, {r.title}
-                </a>
-                . {r.body}
-              </li>
-            ))}
-          </ul>
-        </article>
-        <article className="exp-card">
-          <p className="exp-when">Education</p>
-          <h3>Engineering, Chennai</h3>
-          <ul>
-            {educationData.education.map((e) => (
-              <li key={e.degree}>
-                {e.degree}, {e.institution}, {e.year.replace(" - ", " to ")}
-              </li>
-            ))}
-          </ul>
-        </article>
-      </div>
-      <div className="exp-mbar" aria-hidden="true">
-        <span />
+        <ol className="tl">
+          <span className="tl-line" aria-hidden="true">
+            <span className="tl-fill" />
+          </span>
+          {jobs.map((j) => (
+            <li className="tl-item" key={j.company + j.period}>
+              <p className="tl-when">{j.period.replace(" - ", " to ")}</p>
+              <div className="tl-body">
+                <h3>{j.company}</h3>
+                <p className="tl-role">{j.role}</p>
+                <ul>
+                  {j.responsibilities.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              </div>
+            </li>
+          ))}
+          <li className="tl-item tl-own">
+            <p className="tl-when">On my own time</p>
+            <div className="tl-body">
+              <h3>Open source</h3>
+              <ul>
+                {openRecord.map((r) => (
+                  <li key={r.period}>
+                    <a href={r.href} {...ext}>
+                      {r.title}, {r.period}
+                    </a>
+                    . {r.body}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+          <li className="tl-item">
+            <p className="tl-when">2015 to 2019</p>
+            <div className="tl-body">
+              <h3>Engineering, Chennai</h3>
+              <ul>
+                {educationData.education.map((e) => (
+                  <li key={e.degree}>
+                    {e.degree}, {e.institution}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
   );
 }
 
-/* ---------- Toolkit ---------- */
+/* ---------- Services: what clients hire for, with proof where it exists ---------- */
 
-export function Toolkit() {
-  const skills = Object.entries(skillsData) as [string, string[]][];
+function pickNeed(need: string) {
+  window.dispatchEvent(new CustomEvent("pick-need", { detail: need }));
+  scrollToId("contact");
+}
+
+export function Services() {
+  const skills = Object.values(skillsData as Record<string, string[]>).flat();
   return (
-    <section className="toolkit" aria-labelledby="h-tools">
-      <h2 id="h-tools" className="sr-only">
-        Tools and reusable code
-      </h2>
-      <Rule label="Tools" note="What I build with" />
-      <Marquee items={skills.flatMap(([, v]) => v).slice(0, 18)} tone="outline" label="Tools I use" />
-      <Marquee items={skills.flatMap(([, v]) => v).slice(18)} tone="black" reverse label="More tools I use" />
-      <div className="repos">
-        <h3>Code I reuse on client work</h3>
-        <ul>
-          {toolkit.map((t) => (
-            <li key={t.name}>
-              <a href={t.href} {...ext} data-cursor="GitHub">
-                <span className="repo-name">{t.name}</span>
-                <span className="repo-what">{t.what}</span>
-                <span className="repo-kind">{t.kind}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+    <section className="services" id="services" aria-labelledby="h-services">
+      <Rule label="Services" note={`${offerings.length} ways to hire me`} />
+      <div className="services-head">
+        <h2 id="h-services">What I build for clients</h2>
+        <p>
+          The work teams ask freelancers for most right now, from AI chat to Kafka pipelines. Where I've shipped it before, the proof is on the card.
+        </p>
       </div>
+      <ul className="offers">
+        {offerings.map((o) => (
+          <li className="offer" key={o.title}>
+            <h3>{o.title}</h3>
+            <p className="offer-body">{o.body}</p>
+            <p className="offer-stack">{o.stack}</p>
+            <div className="offer-foot">
+              {o.proof ? (
+                o.proof.href ? (
+                  <a className="offer-proof" href={o.proof.href} {...ext}>
+                    {o.proof.label} <span aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  <p className="offer-proof">{o.proof.label}</p>
+                )
+              ) : (
+                <span />
+              )}
+              <button type="button" className="offer-ask" onClick={() => pickNeed(o.need)} aria-label={`Ask about ${o.title}`}>
+                Ask about this
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <Marquee items={skills.slice(0, 15)} tone="outline" label="Tools I use" />
+      <Marquee items={skills.slice(15)} tone="black" reverse label="More tools I use" />
     </section>
   );
 }
@@ -722,7 +704,6 @@ export function Toolkit() {
 
 export function Studio() {
   const ref = useRef<HTMLElement>(null);
-  const [openSvc, setOpenSvc] = useState(0);
   useSectionReveal(ref);
   useLayoutEffect(() => {
     if (reduced()) return;
@@ -745,25 +726,6 @@ export function Studio() {
           {person.studio} is my registered studio in {person.city}, on the Udyam register since {person.registered}. You work with me directly, from the
           first call to the last deploy. Right now I'm {person.availability.charAt(0).toLowerCase() + person.availability.slice(1)}.
         </p>
-      </div>
-
-      <div className="svc">
-        {services.map((s, i) => (
-          <div className={`svc-row${openSvc === i ? " is-open" : ""}`} key={s.title}>
-            <h3>
-              <button type="button" aria-expanded={openSvc === i} onClick={() => setOpenSvc(openSvc === i ? -1 : i)}>
-                <span>{s.title}</span>
-                <i aria-hidden="true" />
-              </button>
-            </h3>
-            <div className="svc-body">
-              <div>
-                <p>{s.body}</p>
-                <p className="svc-get">You get {s.deliverables.join(", ")}.</p>
-              </div>
-            </div>
-          </div>
-        ))}
       </div>
 
       <h3 className="studio-sub">Ways to work together</h3>
@@ -815,17 +777,53 @@ export function Studio() {
 
 /* ---------- Contact ---------- */
 
-type Fields = { name: string; email: string; need: string; budget: string; message: string };
+type Fields = { need: string; budget: string; when: string; name: string; email: string; company: string; message: string };
 type Errors = Partial<Record<keyof Fields, string>>;
+
+/* The rupee sign sits in Archivo's latin-ext file (86 KB). Drawing it in the system font keeps that file from loading at all. */
+function rupee(text: string) {
+  const at = text.indexOf("₹");
+  if (at < 0) return text;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="rs">₹</span>
+      {text.slice(at + 1)}
+    </>
+  );
+}
+
+function Chips({ name, legend, options, value, onPick }: { name: string; legend: string; options: string[]; value: string; onPick: (v: string) => void }) {
+  return (
+    <fieldset className="chips full">
+      <legend>{legend}</legend>
+      <div>
+        {options.map((o) => (
+          <label key={o} className={value === o ? "is-on" : undefined}>
+            <input type="radio" name={name} value={o} checked={value === o} onChange={() => onPick(o)} />
+            <span>{rupee(o)}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 export function Contact() {
   const ref = useRef<HTMLElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
-  const [f, setF] = useState<Fields>({ name: "", email: "", need: needs[0], budget: budgets[3], message: "" });
+  const [f, setF] = useState<Fields>({ need: needs[0], budget: budgets[3], when: timelines[1], name: "", email: "", company: "", message: "" });
   const [errors, setErrors] = useState<Errors>({});
-  const [opened, setOpened] = useState(false);
+  const [sent, setSent] = useState<"" | "email" | "whatsapp">("");
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => (btn.current ? magnetic(btn.current, 0.4) : undefined), []);
+  useEffect(() => {
+    // A service card's "Ask about this" preselects what the visitor needs.
+    const onPick = (e: Event) => setF((x) => ({ ...x, need: (e as CustomEvent<string>).detail }));
+    window.addEventListener("pick-need", onPick);
+    return () => window.removeEventListener("pick-need", onPick);
+  }, []);
   useLayoutEffect(() => {
     if (reduced()) return;
     const ctx = gsap.context(() => {
@@ -837,25 +835,46 @@ export function Contact() {
   function set<K extends keyof Fields>(k: K, v: Fields[K]) {
     setF((x) => ({ ...x, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
-    setOpened(false);
+    setSent("");
   }
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  function check() {
     const next: Errors = {};
     if (f.name.trim().length < 2) next.name = "Add your name.";
     if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) next.email = "Add an email address I can reply to.";
     if (f.message.trim().length < 20) next.message = "Add a sentence or two about the work (20 characters or more).";
     setErrors(next);
-    if (Object.keys(next).length) {
-      const first = (["name", "email", "message"] as const).find((k) => next[k]);
-      if (first) document.getElementById(`f-${first}`)?.focus();
-      return;
+    const first = (["name", "email", "message"] as const).find((k) => next[k]);
+    if (first) document.getElementById(`f-${first}`)?.focus();
+    return !first;
+  }
+
+  const brief = () => {
+    const head = [`Name: ${f.name.trim()}`, `Email: ${f.email.trim()}`, f.company.trim() && `Company or link: ${f.company.trim()}`, `Looking for: ${f.need}`, `Budget: ${f.budget}`, `Start: ${f.when}`];
+    return `${head.filter(Boolean).join("\n")}\n\n${f.message.trim()}`;
+  };
+
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!check()) return;
+    setSent("email");
+    window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(`${f.need}: ${f.name.trim()}`)}&body=${encodeURIComponent(brief())}`;
+  }
+
+  function onWhatsApp() {
+    if (!check()) return;
+    setSent("whatsapp");
+    window.open(`https://wa.me/${person.whatsapp}?text=${encodeURIComponent(brief())}`, "_blank", "noopener,noreferrer");
+  }
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(person.email);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${person.email}`;
     }
-    const subject = `${f.need}: ${f.name.trim()}`;
-    const body = `Name: ${f.name.trim()}\nEmail: ${f.email.trim()}\nLooking for: ${f.need}\nBudget: ${f.budget}\n\n${f.message.trim()}`;
-    setOpened(true);
-    window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
   const field = (k: keyof Fields) => ({
@@ -863,6 +882,12 @@ export function Contact() {
     "aria-invalid": Boolean(errors[k]),
     "aria-describedby": errors[k] ? `e-${k}` : undefined,
   });
+  const err = (k: keyof Fields) =>
+    errors[k] && (
+      <span className="error" id={`e-${k}`}>
+        {errors[k]}
+      </span>
+    );
 
   return (
     <section className="contact" id="contact" ref={ref} aria-labelledby="h-contact">
@@ -872,7 +897,7 @@ export function Contact() {
           <span className="cta-line" key={line} aria-hidden="true">
             {line.split("").map((c, i) => (
               <span className="ch-wrap" key={i}>
-                <span className="ch">{c === " " ? " " : c}</span>
+                <span className="ch">{c === " " ? "\u00a0" : c}</span>
               </span>
             ))}
           </span>
@@ -880,15 +905,25 @@ export function Contact() {
       </h2>
       <div className="contact-grid">
         <div className="contact-side">
-          <p>
-            Tell me what you're building, or about the role. I'll tell you honestly whether I'm the right person, and I reply within {person.reply}.
-          </p>
-          <a className="big-link" href={`mailto:${person.email}`}>
-            {person.email}
-          </a>
-          <a className="big-link" href={`https://wa.me/${person.whatsapp}`} {...ext}>
-            WhatsApp {person.phone}
-          </a>
+          <p>Tell me what you're building, or about the role. I'll say honestly whether I'm the right person, and I reply within {person.reply}.</p>
+          <div className="reach">
+            <div className="reach-row">
+              <a className="big-link" href={`mailto:${person.email}`}>
+                {person.email}
+              </a>
+              <button type="button" className="copy" onClick={copyEmail}>
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+            <a className="big-link" href={`https://wa.me/${person.whatsapp}`} {...ext}>
+              WhatsApp {person.phone}
+            </a>
+          </div>
+          <ol className="next">
+            <li>You send the brief. It lands in my inbox or WhatsApp.</li>
+            <li>We talk for 30 minutes about scope, timeline and budget.</li>
+            <li>You get a written scope with milestones and a fixed price.</li>
+          </ol>
           <p className="socials">
             <a href={person.github} {...ext}>
               GitHub
@@ -899,56 +934,52 @@ export function Contact() {
           </p>
         </div>
         <form className="form" onSubmit={onSubmit} noValidate>
+          <Chips name="need" legend="What do you need?" options={needs} value={f.need} onPick={(v) => set("need", v)} />
+          <Chips name="budget" legend="Budget" options={budgets} value={f.budget} onPick={(v) => set("budget", v)} />
+          <Chips name="when" legend="When should it start?" options={timelines} value={f.when} onPick={(v) => set("when", v)} />
           <label htmlFor="f-name">
             Your name
             <input {...field("name")} value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" />
-            {errors.name && (
-              <span className="error" id="e-name">
-                {errors.name}
-              </span>
-            )}
+            {err("name")}
           </label>
           <label htmlFor="f-email">
             Your email
             <input {...field("email")} type="email" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" />
-            {errors.email && (
-              <span className="error" id="e-email">
-                {errors.email}
-              </span>
-            )}
+            {err("email")}
           </label>
-          <label htmlFor="f-need">
-            You're looking for
-            <select id="f-need" value={f.need} onChange={(e) => set("need", e.target.value)}>
-              {needs.map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-          <label htmlFor="f-budget">
-            Budget
-            <select id="f-budget" value={f.budget} onChange={(e) => set("budget", e.target.value)}>
-              {budgets.map((b) => (
-                <option key={b}>{b}</option>
-              ))}
-            </select>
+          <label htmlFor="f-company" className="full">
+            <span>
+              Company or website <span className="opt">(optional)</span>
+            </span>
+            <input id="f-company" value={f.company} onChange={(e) => set("company", e.target.value)} autoComplete="organization" />
           </label>
           <label htmlFor="f-message" className="full">
             The work, in your words
-            <textarea {...field("message")} value={f.message} onChange={(e) => set("message", e.target.value)} rows={4} />
-            {errors.message && (
-              <span className="error" id="e-message">
-                {errors.message}
-              </span>
-            )}
+            <textarea
+              {...field("message")}
+              value={f.message}
+              onChange={(e) => set("message", e.target.value)}
+              rows={5}
+              placeholder="What it should do, who uses it, and anything already built."
+            />
+            {err("message")}
           </label>
           <div className="form-foot full">
-            <button type="submit" ref={btn} data-cursor="Send">
-              <span>Write the email</span>
+            <button type="submit" className="send" ref={btn} data-cursor="Send">
+              <span>Send by email</span>
             </button>
-            <p role="status">
-              {opened ? "Your email app should now be open with the message filled in. Press send there." : "This opens your own email app. Nothing is stored here."}
-            </p>
+            <div className="form-alt">
+              <button type="button" className="send-wa" onClick={onWhatsApp}>
+                Send on WhatsApp instead
+              </button>
+              <p role="status">
+                {sent === "email"
+                  ? "Your email app should now be open with the brief filled in. Press send there."
+                  : sent === "whatsapp"
+                    ? "WhatsApp should now be open with the brief filled in. Press send there."
+                    : "Both open your own app with the brief filled in. Nothing is stored on this site."}
+              </p>
+            </div>
           </div>
         </form>
       </div>
@@ -956,37 +987,108 @@ export function Contact() {
   );
 }
 
-/* ---------- Footer: the name fills with yellow as you reach the end ---------- */
+/* ---------- Footer ---------- */
+
+const year = new Date().getFullYear();
+
+const footNav = [
+  { id: "work", label: "Selected work" },
+  { id: "experience", label: "Experience" },
+  { id: "services", label: "Services" },
+  { id: "studio", label: "Arka Labs" },
+  { id: "contact", label: "Start a project" },
+];
 
 export function Footer() {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (reduced()) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(".foot-name", { backgroundSize: "0% 100%" }, { backgroundSize: "100% 100%", ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom bottom", scrub: true } });
+      gsap.fromTo(".foot-sun", { yPercent: 70 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom bottom", scrub: true } });
     }, ref);
     return () => ctx.revert();
   }, []);
+  const go = (id: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    scrollToId(id);
+  };
   return (
     <footer className="foot" ref={ref}>
-      <div className="foot-row">
+      <div className="foot-horizon" aria-hidden="true">
+        <span className="foot-sun" />
+      </div>
+      <div className="foot-grid">
+        <div className="foot-brand">
+          <a href="#top" className="foot-mark" onClick={go("top")}>
+            <SunMark className="foot-mark-sun" />
+            {person.studio}
+          </a>
+          <p>Product, AI and backend engineering by {person.name}, from {person.city}.</p>
+          <a href="#contact" className="foot-avail" onClick={go("contact")}>
+            <i aria-hidden="true" />
+            {person.availability}
+          </a>
+        </div>
+        <nav className="foot-col" aria-label="Footer">
+          <h3>Navigate</h3>
+          <ul>
+            {footNav.map((l) => (
+              <li key={l.id}>
+                <a href={`#${l.id}`} onClick={go(l.id)}>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="foot-col">
+          <h3>Services</h3>
+          <ul>
+            {offerings.slice(0, 6).map((o) => (
+              <li key={o.title}>
+                <a href="#services" onClick={go("services")}>
+                  {o.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="foot-col">
+          <h3>Contact</h3>
+          <ul>
+            <li>
+              <a href={`mailto:${person.email}`}>{person.email}</a>
+            </li>
+            <li>
+              <a href={`https://wa.me/${person.whatsapp}`} {...ext}>
+                WhatsApp
+              </a>
+            </li>
+            <li>
+              <a href={person.github} {...ext}>
+                GitHub
+              </a>
+            </li>
+            <li>
+              <a href={person.gitlab} {...ext}>
+                GitLab
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div className="foot-bar">
         <p>
-          {person.name}, {person.studio}, {person.city}. Udyam {person.udyam}.
+          © {year} {person.name}
         </p>
-        <p>Clients include {clients.map((c) => c.label).join(", ")}.</p>
-        <a
-          href="#top"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToId("top");
-          }}
-        >
+        <p>
+          {person.studio}, Udyam {person.udyam}
+        </p>
+        <p>{person.city}, Tamil Nadu</p>
+        <a href="#top" onClick={go("top")}>
           Back to top <span aria-hidden="true">↑</span>
         </a>
       </div>
-      <p className="foot-name" aria-hidden="true">
-        RAVIKIRAN
-      </p>
     </footer>
   );
 }
