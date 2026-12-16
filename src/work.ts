@@ -20,8 +20,9 @@ export type Project = {
   highlights?: string[];
   facts?: { k: string; v: string }[];
   study?: CaseStudy;
+  featured?: { name: string; deliverable: string };
   client?: Link;
-  links?: Link[];
+  links?: (Link & { featured?: boolean })[];
 };
 
 const projectList: Project[] = [
@@ -31,6 +32,10 @@ const projectList: Project[] = [
     year: "2026",
     role: "Sole engineer",
     context: "Client engagement through Arka Labs, fixed milestones",
+    featured: {
+      name: "Rquest marketplace",
+      deliverable: "Built bulk CSV catalogue import for merchants and carried live chat quotations into checkout.",
+    },
     client: { label: "Rquest", href: "https://rquest.onrender.com" },
     open: false,
     summary:
@@ -58,7 +63,6 @@ const projectList: Project[] = [
     },
     links: [
       { label: "Open the live site", href: "https://rquest.onrender.com" },
-      { label: "Read the code on GitHub", href: "https://github.com/ravikiran-pro/rquest" },
     ],
   },
   {
@@ -67,6 +71,10 @@ const projectList: Project[] = [
     year: "2026",
     role: "Owner",
     context: "Self-built product, open source",
+    featured: {
+      name: "AI course platform",
+      deliverable: "Built a course platform with AI-drafted modules that a person reviews before publication and a code runner learners can use in the browser.",
+    },
     open: true,
     summary:
       "Structured learning tracks where AI drafts module content and a person reviews it before a learner sees it. Guest and GitHub sign-in, progress per section, and a code runner in the browser.",
@@ -81,7 +89,7 @@ const projectList: Project[] = [
     },
     links: [
       { label: "Open the live site", href: "https://learning-platform-ecru-alpha.vercel.app" },
-      { label: "Read the code on GitHub", href: "https://github.com/ravikiran-pro/learning-platform" },
+      { label: "Read the course platform source", href: "https://github.com/ravikiran-pro/learning-platform", featured: true },
       { label: "Read the Mastra workflow", href: "https://github.com/ravikiran-pro/learning-platform-mastra" },
     ],
   },
@@ -207,6 +215,10 @@ const projectList: Project[] = [
     year: "2025",
     role: "Owner",
     context: "Open source",
+    featured: {
+      name: "Collaborative editor",
+      deliverable: "Built a shared document editor with live multi-cursor presence and document version history.",
+    },
     open: true,
     summary: "Shared document editing with live multi-cursor presence, versioning and conflict-safe updates over a socket layer.",
     stack: ["Tiptap", "React", "WebSockets", "Node.js"],
@@ -216,7 +228,7 @@ const projectList: Project[] = [
       build: "Tiptap as the editor core in React, with versioning, live presence and multi-cursor updates carried over WebSockets on a Node service.",
       outcome: "Open source. It is the real-time editing pattern I reuse when collaboration is the feature.",
     },
-    links: [{ label: "Read the code on GitHub", href: "https://github.com/ravikiran-pro/docs-collab" }],
+    links: [{ label: "Read the collaborative editor source", href: "https://github.com/ravikiran-pro/docs-collab", featured: true }],
   },
   {
     id: "proxy",
