@@ -194,14 +194,14 @@ function Lightbox({ p, i, onClose, restore }: { p: Project; i: number; onClose: 
 
 /* ---------- Hero ---------- */
 
-export function Hero({ ready }: { ready: boolean }) {
+export function Hero() {
   return (
     <section className="hero" id="top" tabIndex={-1} aria-labelledby="h-name">
       <h1 id="h-name" className="sr-only">
         {person.name}, full-stack and AI engineer in {person.city}
       </h1>
       <div className="hero-name">
-        <ParticleName start={ready} />
+        <ParticleName />
         <span className="name-fallback" aria-hidden="true">
           RAVI
           <br />
@@ -228,9 +228,13 @@ export function Marquee({ items, tone = "yellow", reverse = false, label }: { it
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (reduced()) return;
-    const el = ref.current!;
-    const track = el.querySelector(".mq-track") as HTMLElement;
-    const tween = gsap.fromTo(track, { xPercent: reverse ? -50 : 0 }, { xPercent: reverse ? 0 : -50, duration: 40, ease: "none", repeat: -1 });
+    const el = ref.current;
+    if (!el) return;
+    const track = el.querySelector(".mq-track") as HTMLElement | null;
+    if (!track) return;
+    const tween = gsap.fromTo(track, { xPercent: reverse ? -50 : 0 }, { xPercent: reverse ? 0 : -50, duration: 40, ease: "none", repeat: -1, paused: true });
+    let onScreen = false;
+    const apply = () => tween.paused(document.hidden || !onScreen);
     const st = ScrollTrigger.create({
       trigger: el,
       start: "top bottom",
@@ -241,9 +245,17 @@ export function Marquee({ items, tone = "yellow", reverse = false, label }: { it
         gsap.to(tween, { timeScale: self.direction === -1 ? -1 : 1, duration: 1.2, delay: 0.2 });
       },
     });
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      apply();
+    });
+    io.observe(el);
+    document.addEventListener("visibilitychange", apply);
     return () => {
       tween.kill();
       st.kill();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", apply);
     };
   }, [reverse]);
   const row = (
@@ -297,15 +309,15 @@ const stats = [
 export function Stats() {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return;
     const ctx = gsap.context(() => {
+      if (reduced()) return;
       gsap.utils.toArray<HTMLElement>(".stat-num").forEach((el) => {
         const end = Number(el.dataset.v);
         const fmt = (n: number) => Math.round(n).toLocaleString("en-IN");
-        if (reduced()) {
-          el.textContent = fmt(end);
-          return;
-        }
         const o = { n: 0 };
+        el.textContent = fmt(0);
         gsap.to(o, {
           n: end,
           duration: 2,
@@ -314,8 +326,8 @@ export function Stats() {
           onUpdate: () => (el.textContent = fmt(o.n)),
         });
       });
-      if (!reduced()) gsap.from(".stat", { y: 60, opacity: 0, stagger: 0.12, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".stats", start: "top 80%" } });
-    }, ref);
+      gsap.from(".stat", { y: 60, opacity: 0, stagger: 0.12, duration: 1, ease: "power3.out", scrollTrigger: { trigger: root, start: "top 80%" } });
+    }, root);
     return () => ctx.revert();
   }, []);
   return (
@@ -324,7 +336,7 @@ export function Stats() {
         <div className="stat" key={s.label}>
           <p className="stat-big">
             <span className="stat-num" data-v={s.v}>
-              0
+              {s.v.toLocaleString("en-IN")}
             </span>
             {s.suffix}
           </p>
@@ -787,7 +799,6 @@ export function Experience() {
 
 function pickNeed(need: string) {
   window.dispatchEvent(new CustomEvent("pick-need", { detail: need }));
-  scrollToId("contact");
 }
 
 export function Services() {
@@ -953,8 +964,10 @@ const STEPS = 6;
 
 export function Contact() {
   const ref = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const wizard = useRef<HTMLFormElement>(null);
+  const fallbackRef = useRef<HTMLTextAreaElement>(null);
   const phone = useMedia(PHONE);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
@@ -963,18 +976,29 @@ export function Contact() {
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState<"" | "email" | "whatsapp">("");
   const [copied, setCopied] = useState(false);
+  const [copyResult, setCopyResult] = useState<{ status: "copied" | "fallback" } | null>(null);
+  const copyRequest = useRef(0);
 
   useEffect(() => (btn.current && !phone ? magnetic(btn.current, 0.4) : undefined), [phone]);
   useEffect(() => {
     // A service card's "Ask about this" preselects what the visitor needs; on a phone the brief moves on to the budget.
     const onPick = (e: Event) => {
+      copyRequest.current++;
+      setCopyResult(null);
+      setSent("");
       setF((x) => ({ ...x, need: (e as CustomEvent<string>).detail }));
       setDir(1);
-      setStep((st) => (st === 0 ? 1 : st));
+      if (phone) {
+        moved.current = true;
+        setStep((st) => (st === 0 ? 1 : st));
+      } else {
+        headingRef.current?.focus({ preventScroll: true });
+        scrollToId("contact");
+      }
     };
     window.addEventListener("pick-need", onPick);
     return () => window.removeEventListener("pick-need", onPick);
-  }, []);
+  }, [phone]);
   useLayoutEffect(() => {
     if (reduced()) return;
     const ctx = gsap.context(() => {
@@ -983,8 +1007,9 @@ export function Contact() {
     return () => ctx.revert();
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!phone || !moved.current) return;
+    moved.current = false;
     const el = wizard.current;
     if (!el) return;
     el.querySelector<HTMLElement>(".wz-q")?.focus({ preventScroll: true });
@@ -995,9 +1020,24 @@ export function Contact() {
       if (lenis) lenis.scrollTo(y, { duration: 0.6 });
       else window.scrollTo({ top: y, behavior: reduced() ? "auto" : "smooth" });
     }
-  }, [step, phone]);
+  }, [step, phone, f]);
+
+  useLayoutEffect(() => {
+    if (copyResult?.status !== "fallback") return;
+    fallbackRef.current?.focus();
+    fallbackRef.current?.select();
+  }, [copyResult]);
+
+  function clearCopy() {
+    copyRequest.current++;
+    setCopyResult(null);
+  }
 
   function go(to: number) {
+    if (step === STEPS - 1) {
+      clearCopy();
+      setSent("");
+    }
     moved.current = true;
     setDir(to > step ? 1 : -1);
     setStep(Math.max(0, Math.min(STEPS - 1, to)));
@@ -1007,6 +1047,7 @@ export function Contact() {
     setF((x) => ({ ...x, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
     setSent("");
+    clearCopy();
   }
 
   function check(keys: ("name" | "email" | "message")[] = ["name", "email", "message"]) {
@@ -1032,6 +1073,7 @@ export function Contact() {
       return;
     }
     if (!check()) return;
+    clearCopy();
     setSent("email");
     window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(`${f.need}: ${f.name.trim()}`)}&body=${encodeURIComponent(brief())}`;
   }
@@ -1044,6 +1086,7 @@ export function Contact() {
 
   function onWhatsApp() {
     if (!check()) return;
+    clearCopy();
     setSent("whatsapp");
     window.open(`https://wa.me/${person.whatsapp}?text=${encodeURIComponent(brief())}`, "_blank", "noopener,noreferrer");
   }
@@ -1057,6 +1100,44 @@ export function Contact() {
       window.location.href = `mailto:${person.email}`;
     }
   }
+
+  async function copyBrief() {
+    if (!check()) return;
+    const request = ++copyRequest.current;
+    const text = brief();
+    setSent("");
+    setCopyResult(null);
+    try {
+      await navigator.clipboard.writeText(text);
+      if (request === copyRequest.current) setCopyResult({ status: "copied" });
+    } catch {
+      if (request === copyRequest.current) setCopyResult({ status: "fallback" });
+    }
+  }
+
+  const draftNote = (
+    <p className="contact-note">The brief opens as a draft in your email or WhatsApp app. You send it from there. Nothing is stored on this site.</p>
+  );
+  const copyButton = (
+    <button type="button" className={phone ? "wz-secondary" : "copy-brief"} onClick={copyBrief}>
+      Copy brief
+    </button>
+  );
+  const fallback = copyResult?.status === "fallback" && (
+    <div className="brief-fallback">
+      <label htmlFor="brief-fallback">Select and copy your brief</label>
+      <textarea id="brief-fallback" ref={fallbackRef} readOnly value={brief()} rows={6} />
+    </div>
+  );
+  const status = sent === "email"
+    ? "Your email app should now be open with the brief filled in. Press send there."
+    : sent === "whatsapp"
+      ? "WhatsApp should now be open with the brief filled in. Press send there."
+      : copyResult?.status === "copied"
+        ? "Brief copied. Paste it into your email or message app."
+        : copyResult?.status === "fallback"
+          ? "Clipboard is unavailable here. Select and copy the brief manually."
+          : "";
 
   const field = (k: keyof Fields) => ({
     id: `f-${k}`,
@@ -1093,10 +1174,11 @@ export function Contact() {
     ["Name", f.name.trim(), 3],
     ["Email", f.email.trim(), 3],
     ["Company", f.company.trim() || "Not given", 4],
+    ["The work", f.message.trim(), 4],
   ];
   const stepped = (
     <form className="wizard" ref={wizard} onSubmit={onSubmit} noValidate aria-label="Project brief">
-      {step === 0 && <p className="wz-lead">Six quick steps. Your answers become an email or WhatsApp message that you send yourself.</p>}
+      {draftNote}
       <div className="wz-top">
         <p>
           Step {step + 1} of {STEPS}
@@ -1161,18 +1243,14 @@ export function Contact() {
               <button type="button" className="wz-secondary" onClick={onWhatsApp}>
                 Send on WhatsApp
               </button>
+              {copyButton}
             </div>
+            {fallback}
           </>
         )}
       </div>
       <p className="wz-status" role="status">
-        {sent === "email"
-          ? "Your email app should now be open with the brief filled in. Press send there."
-          : sent === "whatsapp"
-            ? "WhatsApp should now be open with the brief filled in. Press send there."
-            : step === STEPS - 1
-              ? "Both open your own app with the brief filled in. Nothing is stored on this site."
-              : ""}
+        {status}
       </p>
       <div className="wz-nav">
         <button type="button" className="wz-back" onClick={() => go(step - 1)} disabled={step === 0}>
@@ -1190,7 +1268,7 @@ export function Contact() {
   return (
     <section className="contact" id="contact" tabIndex={-1} ref={ref} aria-labelledby="h-contact">
       <Rule label="Contact" note={`Reply within ${person.reply}`} />
-      <h2 id="h-contact" className="cta-big" aria-label="Let's build it">
+      <h2 id="h-contact" ref={headingRef} tabIndex={-1} className="cta-big" aria-label="Let's build it">
         {["Let's", "build it."].map((line) => (
           <span className="cta-line" key={line} aria-hidden="true">
             {line.split("").map((c, i) => (
@@ -1217,6 +1295,7 @@ export function Contact() {
               WhatsApp {person.phone}
             </a>
           </div>
+          {!phone && draftNote}
           <ol className="next">
             <li>You send the brief. It lands in my inbox or WhatsApp.</li>
             <li>We talk for 30 minutes about scope, timeline and budget.</li>
@@ -1273,13 +1352,9 @@ export function Contact() {
               <button type="button" className="send-wa" onClick={onWhatsApp}>
                 Send on WhatsApp instead
               </button>
-              <p role="status">
-                {sent === "email"
-                  ? "Your email app should now be open with the brief filled in. Press send there."
-                  : sent === "whatsapp"
-                    ? "WhatsApp should now be open with the brief filled in. Press send there."
-                    : "Both open your own app with the brief filled in. Nothing is stored on this site."}
-              </p>
+              {copyButton}
+              {fallback}
+              <p role="status">{status}</p>
             </div>
           </div>
         </form>
