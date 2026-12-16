@@ -1,55 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { person } from "../content";
-import { finePointer, gsap, magnetic, reduced, scrollToId } from "../motion";
-
-/* A one-second count to 100, then the black panel lifts. Shown once per visit. */
-export function Preloader({ onDone }: { onDone: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const num = useRef<HTMLSpanElement>(null);
-  const [gone, setGone] = useState(() => reduced() || sessionStorage.getItem("seen") === "1");
-
-  useEffect(() => {
-    if (gone) {
-      onDone();
-      return;
-    }
-    const counter = { v: 0 };
-    const tl = gsap.timeline({
-      onComplete: () => {
-        sessionStorage.setItem("seen", "1");
-        setGone(true);
-      },
-    });
-    tl.to(counter, {
-      v: 100,
-      duration: 0.85,
-      ease: "power2.inOut",
-      onUpdate: () => {
-        if (num.current) num.current.textContent = String(Math.round(counter.v)).padStart(3, "0");
-      },
-    })
-      .to(".pre-bar span", { scaleX: 1, duration: 0.85, ease: "power2.inOut" }, 0)
-      .add(onDone, "-=0.1")
-      .to(ref.current, { yPercent: -100, duration: 0.7, ease: "expo.inOut" }, "+=0.05");
-    return () => {
-      tl.kill();
-    };
-  }, [gone, onDone]);
-
-  if (gone) return null;
-  return (
-    <div className="preloader" ref={ref} aria-hidden="true">
-      <p className="pre-name">M S Ravikiran</p>
-      <p className="pre-role">Full-stack and AI engineer, Chennai</p>
-      <div className="pre-bar">
-        <span />
-      </div>
-      <span className="pre-num" ref={num}>
-        000
-      </span>
-    </div>
-  );
-}
+import { finePointer, gsap, magnetic, reduced } from "../motion";
 
 /* A dot that follows the pointer and a ring that trails it. Over [data-cursor] the ring grows and shows a word. */
 export function Cursor() {
@@ -152,11 +103,11 @@ export function Dock() {
   }, []);
   const at = Math.max(0, dockLinks.findIndex((l) => l.id === active));
   return (
-    <nav className={`dock${away ? " is-away" : ""}`} aria-label="Quick links">
+    <nav className={`dock${away ? " is-away" : ""}`} aria-label="Quick links" inert={away}>
       <div className="dock-in">
         <span className="dock-pill" style={{ "--k": at } as React.CSSProperties} aria-hidden="true" />
         {dockLinks.map((l) => (
-          <a key={l.id} href={`#${l.id}`} onClick={(e) => (e.preventDefault(), scrollToId(l.id))} aria-current={active === l.id ? "true" : undefined}>
+          <a key={l.id} href={`#${l.id}`} aria-current={active === l.id ? "true" : undefined}>
             {l.label}
           </a>
         ))}
@@ -183,13 +134,9 @@ export function Header() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const go = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    scrollToId(id);
-  };
   return (
-    <header className={`top${hidden ? " is-hidden" : ""}${solid ? " is-solid" : ""}`}>
-      <a href="#top" className="mark" onClick={go("top")} aria-label={`${person.studio}, back to top`}>
+    <header className={`top${hidden ? " is-hidden" : ""}${solid ? " is-solid" : ""}`} inert={hidden}>
+      <a href="#top" className="mark" aria-label={`${person.studio}, back to top`}>
         <SunMark />
         <span className="mark-word" aria-hidden="true">
           Arka Labs
@@ -199,14 +146,14 @@ export function Header() {
         <ul>
           {links.map((l) => (
             <li key={l.id}>
-              <a href={`#${l.id}`} onClick={go(l.id)}>
+              <a href={`#${l.id}`}>
                 <span data-text={l.label}>{l.label}</span>
               </a>
             </li>
           ))}
         </ul>
       </nav>
-      <a href="#contact" className="top-cta" ref={cta} onClick={go("contact")}>
+      <a href="#contact" className="top-cta" ref={cta}>
         <i aria-hidden="true" />
         <span className="av-long">{person.availability}</span>
         <span className="av-short">2 slots, Q1 2027</span>

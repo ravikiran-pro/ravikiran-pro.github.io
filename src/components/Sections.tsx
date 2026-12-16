@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import experienceData from "../data/experience.json";
 import skillsData from "../data/skills.json";
 import educationData from "../data/education.json";
-import { about, aiPatterns, budgets, engagements, needs, now, offerings, person, principles, timelines } from "../content";
+import { about, aiPatterns, budgets, engagements, hero, needs, now, offerings, person, principles, timelines } from "../content";
 import { clients, openRecord, projects, references, studioFacts, type Project } from "../work";
-import { finePointer, getLenis, gsap, magnetic, reduced, ScrollTrigger, scrollToId } from "../motion";
+import { finePointer, getLenis, gsap, holdPage, lockPage, magnetic, reduced, ScrollTrigger, scrollToId } from "../motion";
 import { ParticleName } from "./ParticleName";
 import { SunMark } from "./Chrome";
 
@@ -98,24 +98,93 @@ function Rule({ label, note }: { label: string; note: string }) {
   );
 }
 
+const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function tabbables(root: HTMLElement) {
+  return [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter(
+    (el) => el.tabIndex >= 0 && !el.closest("[inert]") && el.getClientRects().length > 0,
+  );
+}
+
+function trapTab(root: HTMLElement, e: KeyboardEvent) {
+  if (e.key !== "Tab") return;
+  const nodes = tabbables(root);
+  if (nodes.length === 0) {
+    e.preventDefault();
+    return;
+  }
+  const first = nodes[0];
+  const last = nodes[nodes.length - 1];
+  const active = document.activeElement;
+  const inside = active instanceof HTMLElement && root.contains(active);
+  if (e.shiftKey && (active === first || !inside)) {
+    e.preventDefault();
+    last.focus({ preventScroll: true });
+  } else if (!e.shiftKey && (active === last || !inside)) {
+    e.preventDefault();
+    first.focus({ preventScroll: true });
+  }
+}
+
+function focusOpener(opener: HTMLElement | null) {
+  const el = opener?.isConnected ? opener : document.getElementById("work");
+  el?.focus({ preventScroll: true });
+}
+
 /* Full-size view of a project visual. Escape or a tap outside closes it. Sits above the case-study panel. */
-function Lightbox({ p, i, onClose }: { p: Project; i: number; onClose: () => void }) {
+function Lightbox({ p, i, onClose, restore }: { p: Project; i: number; onClose: () => void; restore: HTMLElement | null }) {
+  const root = useRef<HTMLDivElement>(null);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const closing = useRef(false);
+  const beginClose = useCallback(() => {
+    if (closing.current) return;
+    closing.current = true;
+    onClose();
+  }, [onClose]);
+  useLayoutEffect(() => {
+    closeBtn.current?.focus({ preventScroll: true });
+  }, []);
   useEffect(() => {
+    const releaseLock = lockPage();
+    const releaseHold = holdPage();
+    return () => {
+      releaseHold();
+      releaseLock();
+      if (!closing.current) return;
+      closing.current = false;
+      focusOpener(restore);
+    };
+  }, [restore]);
+  useEffect(() => {
+    const box = root.current;
     // Capture phase, so Escape closes this view and not the case-study panel beneath it.
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.stopPropagation();
-      onClose();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        beginClose();
+        return;
+      }
+      if (box) trapTab(box, e);
     };
     window.addEventListener("keydown", key, true);
     return () => window.removeEventListener("keydown", key, true);
-  }, [onClose]);
+  }, [beginClose]);
   return createPortal(
-    <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${p.title}, full size`} onClick={onClose}>
-      <button type="button" className="lb-close" onClick={onClose} autoFocus>
+    <div
+      className="lightbox"
+      ref={root}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${p.title}, full size`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) beginClose();
+      }}
+    >
+      <button type="button" className="lb-close" ref={closeBtn} onClick={beginClose}>
         Close <span aria-hidden="true">✕</span>
       </button>
-      <div className="lb-body" onClick={(e) => e.stopPropagation()}>
+      <div className="lb-body">
         <Poster p={p} i={i} />
       </div>
     </div>,
@@ -123,40 +192,16 @@ function Lightbox({ p, i, onClose }: { p: Project; i: number; onClose: () => voi
   );
 }
 
-/* Split text into word spans, for the reveal animations. */
-function Words({ text, className = "w" }: { text: string; className?: string }) {
-  return (
-    <>
-      {text.split(" ").map((word, i) => (
-        <span key={i} className={className}>
-          {word}{" "}
-        </span>
-      ))}
-    </>
-  );
-}
-
 /* ---------- Hero ---------- */
 
-export function Hero({ ready }: { ready: boolean }) {
-  const root = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    if (!ready || reduced()) return;
-    const ctx = gsap.context(() => {
-      gsap.from(".hero-line > span", { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.08, delay: 0.5 });
-      gsap.from(".hero-foot > *", { y: 30, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.1, delay: 0.9 });
-      gsap.to(".badge svg", { rotate: 360, duration: 18, ease: "none", repeat: -1 });
-    }, root);
-    return () => ctx.revert();
-  }, [ready]);
-
+export function Hero() {
   return (
-    <section className="hero" id="top" ref={root} aria-labelledby="h-name">
+    <section className="hero" id="top" tabIndex={-1} aria-labelledby="h-name">
       <h1 id="h-name" className="sr-only">
         {person.name}, full-stack and AI engineer in {person.city}
       </h1>
       <div className="hero-name">
-        <ParticleName start={ready} />
+        <ParticleName />
         <span className="name-fallback" aria-hidden="true">
           RAVI
           <br />
@@ -164,34 +209,14 @@ export function Hero({ ready }: { ready: boolean }) {
         </span>
       </div>
       <div className="hero-foot">
-        <p className="hero-line">
-          <span>Full-stack and AI engineer.</span>
-          <span>I build products end to end,</span>
-          <span>and the AI features inside them.</span>
-        </p>
-        <p className="hero-now">
-          <i aria-hidden="true" />
-          {now.text}
-        </p>
-        <a
-          className="badge"
-          href="#work"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToId("work");
-          }}
-          aria-label="Scroll to work"
-        >
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <defs>
-              <path id="circle" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1 -92 0" />
-            </defs>
-            <text>
-              <textPath href="#circle" textLength="284" lengthAdjust="spacing">SEE THE WORK ✦ ARKA LABS ✦ CHENNAI ✦</textPath>
-            </text>
-          </svg>
-          <span aria-hidden="true">↓</span>
-        </a>
+        <div className="hero-offer">
+          <p className="hero-line">{hero.offer}</p>
+          <p className="hero-engagement">{hero.engagement}</p>
+        </div>
+        <div className="hero-actions">
+          <a className="hero-action hero-action-primary" href="#contact">Discuss a project</a>
+          <a className="hero-action" href="#work">See selected work</a>
+        </div>
       </div>
     </section>
   );
@@ -203,9 +228,13 @@ export function Marquee({ items, tone = "yellow", reverse = false, label }: { it
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (reduced()) return;
-    const el = ref.current!;
-    const track = el.querySelector(".mq-track") as HTMLElement;
-    const tween = gsap.fromTo(track, { xPercent: reverse ? -50 : 0 }, { xPercent: reverse ? 0 : -50, duration: 40, ease: "none", repeat: -1 });
+    const el = ref.current;
+    if (!el) return;
+    const track = el.querySelector(".mq-track") as HTMLElement | null;
+    if (!track) return;
+    const tween = gsap.fromTo(track, { xPercent: reverse ? -50 : 0 }, { xPercent: reverse ? 0 : -50, duration: 40, ease: "none", repeat: -1, paused: true });
+    let onScreen = false;
+    const apply = () => tween.paused(document.hidden || !onScreen);
     const st = ScrollTrigger.create({
       trigger: el,
       start: "top bottom",
@@ -216,9 +245,17 @@ export function Marquee({ items, tone = "yellow", reverse = false, label }: { it
         gsap.to(tween, { timeScale: self.direction === -1 ? -1 : 1, duration: 1.2, delay: 0.2 });
       },
     });
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      apply();
+    });
+    io.observe(el);
+    document.addEventListener("visibilitychange", apply);
     return () => {
       tween.kill();
       st.kill();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", apply);
     };
   }, [reverse]);
   const row = (
@@ -242,29 +279,20 @@ export function Marquee({ items, tone = "yellow", reverse = false, label }: { it
   );
 }
 
-/* ---------- Statement: words light up as you scroll ---------- */
+/* ---------- Statement ---------- */
 
 export function Statement() {
-  const ref = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    if (reduced()) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".statement .w",
-        { opacity: 0.14 },
-        { opacity: 1, stagger: 0.05, ease: "none", scrollTrigger: { trigger: ".statement p", start: "top 80%", end: "bottom 45%", scrub: true } },
-      );
-    }, ref);
-    return () => ctx.revert();
-  }, []);
   return (
-    <section className="statement" id="about" ref={ref} aria-label="About">
-      <p>
-        <Words text={about[0]} />
-      </p>
-      <p className="statement-two">
-        <Words text={about[1]} />
-      </p>
+    <section className="statement" id="about" aria-labelledby="h-about">
+      <div className="statement-lead">
+        <h2 id="h-about">How I work</h2>
+        <p>{about.approach}</p>
+      </div>
+      <div className="statement-detail">
+        <p>{about.background}</p>
+        <p>{about.ai}</p>
+        <p className="statement-now">{now.text}</p>
+      </div>
     </section>
   );
 }
@@ -281,15 +309,15 @@ const stats = [
 export function Stats() {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return;
     const ctx = gsap.context(() => {
+      if (reduced()) return;
       gsap.utils.toArray<HTMLElement>(".stat-num").forEach((el) => {
         const end = Number(el.dataset.v);
         const fmt = (n: number) => Math.round(n).toLocaleString("en-IN");
-        if (reduced()) {
-          el.textContent = fmt(end);
-          return;
-        }
         const o = { n: 0 };
+        el.textContent = fmt(0);
         gsap.to(o, {
           n: end,
           duration: 2,
@@ -298,8 +326,8 @@ export function Stats() {
           onUpdate: () => (el.textContent = fmt(o.n)),
         });
       });
-      if (!reduced()) gsap.from(".stat", { y: 60, opacity: 0, stagger: 0.12, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".stats", start: "top 80%" } });
-    }, ref);
+      gsap.from(".stat", { y: 60, opacity: 0, stagger: 0.12, duration: 1, ease: "power3.out", scrollTrigger: { trigger: root, start: "top 80%" } });
+    }, root);
     return () => ctx.revert();
   }, []);
   return (
@@ -308,7 +336,7 @@ export function Stats() {
         <div className="stat" key={s.label}>
           <p className="stat-big">
             <span className="stat-num" data-v={s.v}>
-              0
+              {s.v.toLocaleString("en-IN")}
             </span>
             {s.suffix}
           </p>
@@ -345,10 +373,12 @@ export function Work() {
   const preview = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<number | null>(null);
   const [open, setOpen] = useState<Project | null>(null);
-  const [zoomed, setZoomed] = useState<{ p: Project; i: number } | null>(null);
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
+  const [zoomed, setZoomed] = useState<{ p: Project; i: number; opener: HTMLElement } | null>(null);
   const [all, setAll] = useState(false);
   const phone = useMedia(PHONE);
-  const opener = useRef<HTMLElement | null>(null);
+  const closeDrawer = useCallback(() => setOpen(null), []);
+  const closeZoomed = useCallback(() => setZoomed(null), []);
   useSectionReveal(ref);
   const SHOWN = 6;
   const list = phone && !all ? projects.slice(0, SHOWN) : projects;
@@ -379,12 +409,12 @@ export function Work() {
   }, []);
 
   const show = (p: Project, e: React.MouseEvent<HTMLElement>) => {
-    opener.current = e.currentTarget;
+    setOpener(e.currentTarget);
     setOpen(p);
   };
 
   return (
-    <section className="work" id="work" ref={ref} aria-labelledby="h-work">
+    <section className="work" id="work" tabIndex={-1} ref={ref} aria-labelledby="h-work">
       <div className="sect-bg" aria-hidden="true" />
       <Rule label="Work" note={`${projects.length} projects, newest first`} />
       <header className="work-head">
@@ -400,9 +430,32 @@ export function Work() {
           ))}
         </h2>
         <p>
-          {projects.length} products from 2019 to now, newest client work first. Open any row for the full story, the stack and the links.
+          Browse the full catalog below for all {projects.length} projects, newest client work first.
         </p>
       </header>
+      <ul className="work-featured" role="list">
+        {projects.map((p) => {
+          if (!p.featured) return null;
+          const link = p.links?.find((l) => l.featured);
+          return (
+            <li className="work-feature" key={p.id}>
+              <h3>{p.featured.name}</h3>
+              <p className="work-feature-role">{p.role}</p>
+              <p>{p.featured.deliverable}</p>
+              <div className="work-feature-actions">
+                <button type="button" onClick={(e) => show(p, e)} aria-haspopup="dialog">
+                  {p.featured.name} case study
+                </button>
+                {link && (
+                  <a href={link.href} {...ext}>
+                    {link.label} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
       <ol className="rows" onPointerLeave={() => setHover(null)}>
         {list.map((p, i) => (
           <li key={p.id} className={`row${hover === i ? " is-on" : ""}`} onPointerEnter={() => setHover(i)}>
@@ -414,7 +467,12 @@ export function Work() {
                 ↗
               </span>
             </button>
-            <button type="button" className="row-poster" onClick={() => setZoomed({ p, i })} aria-label={`View ${p.title} full size`}>
+            <button
+              type="button"
+              className="row-poster"
+              onClick={(e) => setZoomed({ p, i, opener: e.currentTarget })}
+              aria-label={`View ${p.title} full size`}
+            >
               <Poster p={p} i={i} />
             </button>
           </li>
@@ -447,85 +505,91 @@ export function Work() {
           </div>
         </div>
       </div>, document.body)}
-      {zoomed && <Lightbox p={zoomed.p} i={zoomed.i} onClose={() => setZoomed(null)} />}
-      <Drawer
-        p={open}
-        onClose={() => {
-          setOpen(null);
-          opener.current?.focus();
-        }}
-      />
+      {zoomed && <Lightbox p={zoomed.p} i={zoomed.i} restore={zoomed.opener} onClose={closeZoomed} />}
+      <Drawer p={open} restore={opener} onClose={closeDrawer} />
     </section>
   );
 }
 
-function Drawer({ p, onClose }: { p: Project | null; onClose: () => void }) {
+function Drawer({ p, onClose, restore }: { p: Project | null; onClose: () => void; restore: HTMLElement | null }) {
   const panel = useRef<HTMLDivElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
+  const closing = useRef(false);
   const [shown, setShown] = useState<Project | null>(null);
-  const [zoom, setZoom] = useState(false);
+  const [zoom, setZoom] = useState<HTMLElement | null>(null);
+  const closeZoom = useCallback(() => setZoom(null), []);
   // Keep the last project on screen while the panel animates out.
   if (p && p !== shown) setShown(p);
+  const alive = shown !== null;
 
   useEffect(() => {
-    if (p) {
-      getLenis()?.stop();
-      document.documentElement.classList.add("locked");
-    }
-  }, [p]);
+    if (!alive) return;
+    const releaseLock = lockPage();
+    const releaseHold = holdPage();
+    return () => {
+      const shouldRestore = closing.current;
+      releaseHold();
+      releaseLock();
+      if (!shouldRestore) return;
+      closing.current = false;
+      focusOpener(restore);
+    };
+  }, [alive, restore]);
 
   useLayoutEffect(() => {
-    if (!shown || !panel.current) return;
+    const panelEl = panel.current;
+    if (!shown || !panelEl) return;
+    let stale = false;
     if (p) {
-      closeBtn.current?.focus();
+      closing.current = false;
+      closeBtn.current?.focus({ preventScroll: true });
       if (!reduced()) {
         gsap.fromTo(".drawer-scrim", { opacity: 0 }, { opacity: 1, duration: 0.4 });
-        gsap.fromTo(panel.current, { xPercent: 100 }, { xPercent: 0, duration: 0.8, ease: "expo.out" });
+        gsap.fromTo(panelEl, { xPercent: 100 }, { xPercent: 0, duration: 0.8, ease: "expo.out" });
         gsap.from(".drawer-body > *", { y: 40, opacity: 0, stagger: 0.05, duration: 0.7, ease: "power3.out", delay: 0.2 });
       }
     } else {
+      closing.current = true;
       const done = () => {
+        if (stale) return;
         setShown(null);
-        getLenis()?.start();
-        document.documentElement.classList.remove("locked");
       };
       if (reduced()) done();
       else {
         gsap.to(".drawer-scrim", { opacity: 0, duration: 0.4 });
-        gsap.to(panel.current, { xPercent: 100, duration: 0.6, ease: "expo.in", onComplete: done });
+        gsap.to(panelEl, { xPercent: 100, duration: 0.6, ease: "expo.in", onComplete: done });
       }
     }
+    return () => {
+      stale = true;
+      gsap.killTweensOf(panelEl);
+      gsap.killTweensOf(".drawer-scrim");
+      gsap.killTweensOf(".drawer-body > *");
+    };
   }, [p, shown]);
 
   useEffect(() => {
-    if (!p) return;
+    if (!p || zoom) return;
     const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "Tab" && panel.current) {
-        const f = panel.current.querySelectorAll<HTMLElement>("a, button");
-        const first = f[0];
-        const last = f[f.length - 1];
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+        return;
       }
+      if (panel.current) trapTab(panel.current, e);
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [p, onClose]);
+  }, [p, zoom, onClose]);
 
   if (!shown) return null;
   const d = shown;
   const i = projects.indexOf(d);
   return createPortal(
     <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title">
-      <div className="drawer-scrim" onClick={onClose} />
-      {zoom && <Lightbox p={d} i={i} onClose={() => setZoom(false)} />}
-      <div className="drawer-panel" ref={panel} data-lenis-prevent>
+      <div className="drawer-scrim" onClick={onClose} inert={!p || zoom !== null} />
+      {zoom && <Lightbox p={d} i={i} restore={zoom} onClose={closeZoom} />}
+      <div className="drawer-panel" ref={panel} data-lenis-prevent inert={!p || zoom !== null}>
         <button type="button" className="drawer-close" ref={closeBtn} onClick={onClose} data-cursor="Close">
           Close <span aria-hidden="true">✕</span>
         </button>
@@ -535,7 +599,12 @@ function Drawer({ p, onClose }: { p: Project | null; onClose: () => void }) {
           </p>
           <h3 id="d-title">{d.title}</h3>
           <p className="d-role">{d.role}</p>
-          <button type="button" className="d-visual" onClick={() => setZoom(true)} aria-label={`View ${d.title} full size`}>
+          <button
+            type="button"
+            className="d-visual"
+            onClick={(e) => setZoom(e.currentTarget)}
+            aria-label={`View ${d.title} full size`}
+          >
             <Poster p={d} i={i} />
           </button>
           <p className="d-summary">{d.summary}</p>
@@ -650,7 +719,7 @@ export function Experience() {
   }, []);
   const jobs = experienceData.experience;
   return (
-    <section className="exp" id="experience" ref={ref} aria-labelledby="h-exp">
+    <section className="exp" id="experience" tabIndex={-1} ref={ref} aria-labelledby="h-exp">
       <Rule label="Experience" note="2019 to now" />
       <div className="exp-grid">
         <div className="exp-intro">
@@ -730,7 +799,6 @@ export function Experience() {
 
 function pickNeed(need: string) {
   window.dispatchEvent(new CustomEvent("pick-need", { detail: need }));
-  scrollToId("contact");
 }
 
 export function Services() {
@@ -738,7 +806,7 @@ export function Services() {
   const [open, setOpen] = useState(0);
   const skills = Object.values(skillsData as Record<string, string[]>).flat();
   return (
-    <section className="services" id="services" aria-labelledby="h-services">
+    <section className="services" id="services" tabIndex={-1} aria-labelledby="h-services">
       <Rule label="Services" note={`${offerings.length} ways to hire me`} />
       <div className="services-head">
         <h2 id="h-services">What I build for clients</h2>
@@ -795,7 +863,7 @@ export function Studio() {
     return () => ctx.revert();
   }, []);
   return (
-    <section className="studio" id="studio" ref={ref} aria-labelledby="h-studio">
+    <section className="studio" id="studio" tabIndex={-1} ref={ref} aria-labelledby="h-studio">
       <div className="sect-bg" aria-hidden="true" />
       <p className="studio-big" aria-hidden="true">
         ARKA LABS ARKA LABS
@@ -896,8 +964,10 @@ const STEPS = 6;
 
 export function Contact() {
   const ref = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const wizard = useRef<HTMLFormElement>(null);
+  const fallbackRef = useRef<HTMLTextAreaElement>(null);
   const phone = useMedia(PHONE);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
@@ -906,18 +976,29 @@ export function Contact() {
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState<"" | "email" | "whatsapp">("");
   const [copied, setCopied] = useState(false);
+  const [copyResult, setCopyResult] = useState<{ status: "copied" | "fallback" } | null>(null);
+  const copyRequest = useRef(0);
 
   useEffect(() => (btn.current && !phone ? magnetic(btn.current, 0.4) : undefined), [phone]);
   useEffect(() => {
     // A service card's "Ask about this" preselects what the visitor needs; on a phone the brief moves on to the budget.
     const onPick = (e: Event) => {
+      copyRequest.current++;
+      setCopyResult(null);
+      setSent("");
       setF((x) => ({ ...x, need: (e as CustomEvent<string>).detail }));
       setDir(1);
-      setStep((st) => (st === 0 ? 1 : st));
+      if (phone) {
+        moved.current = true;
+        setStep((st) => (st === 0 ? 1 : st));
+      } else {
+        headingRef.current?.focus({ preventScroll: true });
+        scrollToId("contact");
+      }
     };
     window.addEventListener("pick-need", onPick);
     return () => window.removeEventListener("pick-need", onPick);
-  }, []);
+  }, [phone]);
   useLayoutEffect(() => {
     if (reduced()) return;
     const ctx = gsap.context(() => {
@@ -926,8 +1007,9 @@ export function Contact() {
     return () => ctx.revert();
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!phone || !moved.current) return;
+    moved.current = false;
     const el = wizard.current;
     if (!el) return;
     el.querySelector<HTMLElement>(".wz-q")?.focus({ preventScroll: true });
@@ -938,9 +1020,24 @@ export function Contact() {
       if (lenis) lenis.scrollTo(y, { duration: 0.6 });
       else window.scrollTo({ top: y, behavior: reduced() ? "auto" : "smooth" });
     }
-  }, [step, phone]);
+  }, [step, phone, f]);
+
+  useLayoutEffect(() => {
+    if (copyResult?.status !== "fallback") return;
+    fallbackRef.current?.focus();
+    fallbackRef.current?.select();
+  }, [copyResult]);
+
+  function clearCopy() {
+    copyRequest.current++;
+    setCopyResult(null);
+  }
 
   function go(to: number) {
+    if (step === STEPS - 1) {
+      clearCopy();
+      setSent("");
+    }
     moved.current = true;
     setDir(to > step ? 1 : -1);
     setStep(Math.max(0, Math.min(STEPS - 1, to)));
@@ -950,6 +1047,7 @@ export function Contact() {
     setF((x) => ({ ...x, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
     setSent("");
+    clearCopy();
   }
 
   function check(keys: ("name" | "email" | "message")[] = ["name", "email", "message"]) {
@@ -975,6 +1073,7 @@ export function Contact() {
       return;
     }
     if (!check()) return;
+    clearCopy();
     setSent("email");
     window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(`${f.need}: ${f.name.trim()}`)}&body=${encodeURIComponent(brief())}`;
   }
@@ -987,6 +1086,7 @@ export function Contact() {
 
   function onWhatsApp() {
     if (!check()) return;
+    clearCopy();
     setSent("whatsapp");
     window.open(`https://wa.me/${person.whatsapp}?text=${encodeURIComponent(brief())}`, "_blank", "noopener,noreferrer");
   }
@@ -1000,6 +1100,44 @@ export function Contact() {
       window.location.href = `mailto:${person.email}`;
     }
   }
+
+  async function copyBrief() {
+    if (!check()) return;
+    const request = ++copyRequest.current;
+    const text = brief();
+    setSent("");
+    setCopyResult(null);
+    try {
+      await navigator.clipboard.writeText(text);
+      if (request === copyRequest.current) setCopyResult({ status: "copied" });
+    } catch {
+      if (request === copyRequest.current) setCopyResult({ status: "fallback" });
+    }
+  }
+
+  const draftNote = (
+    <p className="contact-note">The brief opens as a draft in your email or WhatsApp app. You send it from there. Nothing is stored on this site.</p>
+  );
+  const copyButton = (
+    <button type="button" className={phone ? "wz-secondary" : "copy-brief"} onClick={copyBrief}>
+      Copy brief
+    </button>
+  );
+  const fallback = copyResult?.status === "fallback" && (
+    <div className="brief-fallback">
+      <label htmlFor="brief-fallback">Select and copy your brief</label>
+      <textarea id="brief-fallback" ref={fallbackRef} readOnly value={brief()} rows={6} />
+    </div>
+  );
+  const status = sent === "email"
+    ? "Your email app should now be open with the brief filled in. Press send there."
+    : sent === "whatsapp"
+      ? "WhatsApp should now be open with the brief filled in. Press send there."
+      : copyResult?.status === "copied"
+        ? "Brief copied. Paste it into your email or message app."
+        : copyResult?.status === "fallback"
+          ? "Clipboard is unavailable here. Select and copy the brief manually."
+          : "";
 
   const field = (k: keyof Fields) => ({
     id: `f-${k}`,
@@ -1036,10 +1174,11 @@ export function Contact() {
     ["Name", f.name.trim(), 3],
     ["Email", f.email.trim(), 3],
     ["Company", f.company.trim() || "Not given", 4],
+    ["The work", f.message.trim(), 4],
   ];
   const stepped = (
     <form className="wizard" ref={wizard} onSubmit={onSubmit} noValidate aria-label="Project brief">
-      {step === 0 && <p className="wz-lead">Six quick steps. Your answers become an email or WhatsApp message that you send yourself.</p>}
+      {draftNote}
       <div className="wz-top">
         <p>
           Step {step + 1} of {STEPS}
@@ -1104,18 +1243,14 @@ export function Contact() {
               <button type="button" className="wz-secondary" onClick={onWhatsApp}>
                 Send on WhatsApp
               </button>
+              {copyButton}
             </div>
+            {fallback}
           </>
         )}
       </div>
       <p className="wz-status" role="status">
-        {sent === "email"
-          ? "Your email app should now be open with the brief filled in. Press send there."
-          : sent === "whatsapp"
-            ? "WhatsApp should now be open with the brief filled in. Press send there."
-            : step === STEPS - 1
-              ? "Both open your own app with the brief filled in. Nothing is stored on this site."
-              : ""}
+        {status}
       </p>
       <div className="wz-nav">
         <button type="button" className="wz-back" onClick={() => go(step - 1)} disabled={step === 0}>
@@ -1131,9 +1266,9 @@ export function Contact() {
   );
 
   return (
-    <section className="contact" id="contact" ref={ref} aria-labelledby="h-contact">
+    <section className="contact" id="contact" tabIndex={-1} ref={ref} aria-labelledby="h-contact">
       <Rule label="Contact" note={`Reply within ${person.reply}`} />
-      <h2 id="h-contact" className="cta-big" aria-label="Let's build it">
+      <h2 id="h-contact" ref={headingRef} tabIndex={-1} className="cta-big" aria-label="Let's build it">
         {["Let's", "build it."].map((line) => (
           <span className="cta-line" key={line} aria-hidden="true">
             {line.split("").map((c, i) => (
@@ -1160,6 +1295,7 @@ export function Contact() {
               WhatsApp {person.phone}
             </a>
           </div>
+          {!phone && draftNote}
           <ol className="next">
             <li>You send the brief. It lands in my inbox or WhatsApp.</li>
             <li>We talk for 30 minutes about scope, timeline and budget.</li>
@@ -1216,13 +1352,9 @@ export function Contact() {
               <button type="button" className="send-wa" onClick={onWhatsApp}>
                 Send on WhatsApp instead
               </button>
-              <p role="status">
-                {sent === "email"
-                  ? "Your email app should now be open with the brief filled in. Press send there."
-                  : sent === "whatsapp"
-                    ? "WhatsApp should now be open with the brief filled in. Press send there."
-                    : "Both open your own app with the brief filled in. Nothing is stored on this site."}
-              </p>
+              {copyButton}
+              {fallback}
+              <p role="status">{status}</p>
             </div>
           </div>
         </form>
@@ -1253,10 +1385,6 @@ export function Footer() {
     }, ref);
     return () => ctx.revert();
   }, []);
-  const go = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    scrollToId(id);
-  };
   return (
     <footer className="foot" ref={ref}>
       <div className="foot-horizon" aria-hidden="true">
@@ -1264,12 +1392,12 @@ export function Footer() {
       </div>
       <div className="foot-grid">
         <div className="foot-brand">
-          <a href="#top" className="foot-mark" onClick={go("top")}>
+          <a href="#top" className="foot-mark">
             <SunMark className="foot-mark-sun" />
             {person.studio}
           </a>
           <p>Product, AI and backend engineering by {person.name}, from {person.city}.</p>
-          <a href="#contact" className="foot-avail" onClick={go("contact")}>
+          <a href="#contact" className="foot-avail">
             <i aria-hidden="true" />
             {person.availability}
           </a>
@@ -1279,7 +1407,7 @@ export function Footer() {
           <ul>
             {footNav.map((l) => (
               <li key={l.id}>
-                <a href={`#${l.id}`} onClick={go(l.id)}>
+                <a href={`#${l.id}`}>
                   {l.label}
                 </a>
               </li>
@@ -1291,7 +1419,7 @@ export function Footer() {
           <ul>
             {offerings.slice(0, 6).map((o) => (
               <li key={o.title}>
-                <a href="#services" onClick={go("services")}>
+                <a href="#services">
                   {o.title}
                 </a>
               </li>
@@ -1330,7 +1458,7 @@ export function Footer() {
           {person.studio}, Udyam {person.udyam}
         </p>
         <p>{person.city}, Tamil Nadu</p>
-        <a href="#top" onClick={go("top")}>
+        <a href="#top">
           Back to top <span aria-hidden="true">↑</span>
         </a>
       </div>

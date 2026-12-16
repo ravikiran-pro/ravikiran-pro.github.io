@@ -10,13 +10,15 @@ type P = { x: number; y: number; hx: number; hy: number; vx: number; vy: number;
 
 const WORD = "RAVIKIRAN";
 
-export function ParticleName({ start }: { start: boolean }) {
+export function ParticleName() {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas || !start) return;
-    const ctx = canvas.getContext("2d")!;
+    if (!canvas) return;
+    const maybeCtx = canvas.getContext("2d");
+    if (!maybeCtx) return;
+    const ctx = maybeCtx;
     const still = reduced();
     let w = 0;
     let h = 0;
@@ -167,7 +169,14 @@ export function ParticleName({ start }: { start: boolean }) {
       } else wake();
     });
     io.observe(canvas);
-    const onVisibility = () => wake();
+    const onVisibility = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        return;
+      }
+      wake();
+    };
     document.addEventListener("visibilitychange", onVisibility);
     // Rebuild only on a real resize. Mobile browsers fire resize when the address bar moves,
     // and a rebuild restarts the particles from below, which reads as an empty hero.
@@ -205,7 +214,7 @@ export function ParticleName({ start }: { start: boolean }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
-  }, [start]);
+  }, []);
 
   return <canvas ref={ref} className="particle-name" aria-hidden="true" />;
 }

@@ -1,19 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
-import { Cursor, Dock, Header, Preloader } from "./components/Chrome";
+import { useEffect } from "react";
+import { Cursor, Dock, Header } from "./components/Chrome";
 import { AiPatterns, Contact, Experience, Footer, Hero, Marquee, Stats, Statement, Studio, Services, Work } from "./components/Sections";
 import { clients } from "./work";
-import { ScrollTrigger, startSmoothScroll } from "./motion";
+import { installSectionNav, ScrollTrigger, startSmoothScroll } from "./motion";
 
 export default function App() {
-  const [ready, setReady] = useState(false);
-  const onDone = useCallback(() => setReady(true), []);
-
   useEffect(() => {
     startSmoothScroll();
+    const removeNav = installSectionNav();
     const refresh = () => ScrollTrigger.refresh();
     document.fonts.ready.then(refresh);
     window.addEventListener("load", refresh);
-    return () => window.removeEventListener("load", refresh);
+    return () => {
+      removeNav();
+      window.removeEventListener("load", refresh);
+    };
   }, []);
 
   return (
@@ -21,14 +22,13 @@ export default function App() {
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <Preloader onDone={onDone} />
       <Cursor />
       <Header />
       <Dock />
-      <main id="main">
-        <Hero ready={ready} />
-        <Marquee items={clients.map((c) => c.label)} label="Clients and products I have built for" />
+      <main id="main" tabIndex={-1}>
+        <Hero />
         <Statement />
+        <Marquee items={clients.map((c) => c.label)} label="Clients and products I have built for" />
         <Stats />
         <Work />
         <AiPatterns />
