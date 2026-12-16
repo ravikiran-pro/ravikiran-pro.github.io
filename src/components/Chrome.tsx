@@ -173,8 +173,16 @@ export function Header() {
   };
   return (
     <header className={`top${hidden ? " is-hidden" : ""}`}>
-      <a href="#top" className="mark" onClick={go("top")} aria-label={`${person.name}, back to top`}>
-        MSR
+      <a href="#top" className="mark" onClick={go("top")} aria-label={`${person.studio}, back to top`}>
+        {/* Arka means sun: a half sun rising over a line. Drawn in currentColor so the header's blend mode inverts it cleanly. */}
+        <svg className="mark-sun" viewBox="0 0 28 20" aria-hidden="true">
+          <path d="M6.5 15a7.5 7.5 0 0 1 15 0Z" fill="currentColor" />
+          <path d="M14 4.6V1.2M6.6 7.6 4.2 5.2M21.4 7.6l2.4-2.4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+          <rect x="0" y="17" width="28" height="3" rx="1" fill="currentColor" />
+        </svg>
+        <span className="mark-word" aria-hidden="true">
+          Arka Labs
+        </span>
       </a>
       <nav aria-label="Sections">
         <ul>
