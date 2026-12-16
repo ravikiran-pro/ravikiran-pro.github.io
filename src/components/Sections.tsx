@@ -753,7 +753,6 @@ export function Experience() {
 
 function pickNeed(need: string) {
   window.dispatchEvent(new CustomEvent("pick-need", { detail: need }));
-  scrollToId("contact");
 }
 
 export function Services() {
@@ -931,21 +930,25 @@ export function Contact() {
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState<"" | "email" | "whatsapp">("");
   const [copied, setCopied] = useState(false);
-  const [briefCopied, setBriefCopied] = useState(false);
-  const [briefFallback, setBriefFallback] = useState(false);
+  const [copyResult, setCopyResult] = useState<{ status: "copied" | "fallback" } | null>(null);
+  const copyRequest = useRef(0);
 
   useEffect(() => (btn.current && !phone ? magnetic(btn.current, 0.4) : undefined), [phone]);
   useEffect(() => {
     // A service card's "Ask about this" preselects what the visitor needs; on a phone the brief moves on to the budget.
     const onPick = (e: Event) => {
+      copyRequest.current++;
+      setCopyResult(null);
+      setSent("");
       setF((x) => ({ ...x, need: (e as CustomEvent<string>).detail }));
       setDir(1);
-      moved.current = true;
-      setStep((st) => (st === 0 ? 1 : st));
-      window.setTimeout(() => {
-        if (phone) wizard.current?.querySelector<HTMLElement>(".wz-q")?.focus({ preventScroll: true });
-        else headingRef.current?.focus({ preventScroll: true });
-      }, 50);
+      if (phone) {
+        moved.current = true;
+        setStep((st) => (st === 0 ? 1 : st));
+      } else {
+        headingRef.current?.focus({ preventScroll: true });
+        scrollToId("contact");
+      }
     };
     window.addEventListener("pick-need", onPick);
     return () => window.removeEventListener("pick-need", onPick);
@@ -958,8 +961,9 @@ export function Contact() {
     return () => ctx.revert();
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!phone || !moved.current) return;
+    moved.current = false;
     const el = wizard.current;
     if (!el) return;
     el.querySelector<HTMLElement>(".wz-q")?.focus({ preventScroll: true });
@@ -970,9 +974,24 @@ export function Contact() {
       if (lenis) lenis.scrollTo(y, { duration: 0.6 });
       else window.scrollTo({ top: y, behavior: reduced() ? "auto" : "smooth" });
     }
-  }, [step, phone]);
+  }, [step, phone, f]);
+
+  useLayoutEffect(() => {
+    if (copyResult?.status !== "fallback") return;
+    fallbackRef.current?.focus();
+    fallbackRef.current?.select();
+  }, [copyResult]);
+
+  function clearCopy() {
+    copyRequest.current++;
+    setCopyResult(null);
+  }
 
   function go(to: number) {
+    if (step === STEPS - 1) {
+      clearCopy();
+      setSent("");
+    }
     moved.current = true;
     setDir(to > step ? 1 : -1);
     setStep(Math.max(0, Math.min(STEPS - 1, to)));
@@ -982,8 +1001,7 @@ export function Contact() {
     setF((x) => ({ ...x, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
     setSent("");
-    setBriefCopied(false);
-    setBriefFallback(false);
+    clearCopy();
   }
 
   function check(keys: ("name" | "email" | "message")[] = ["name", "email", "message"]) {
@@ -1009,6 +1027,7 @@ export function Contact() {
       return;
     }
     if (!check()) return;
+    clearCopy();
     setSent("email");
     window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(`${f.need}: ${f.name.trim()}`)}&body=${encodeURIComponent(brief())}`;
   }
@@ -1021,6 +1040,7 @@ export function Contact() {
 
   function onWhatsApp() {
     if (!check()) return;
+    clearCopy();
     setSent("whatsapp");
     window.open(`https://wa.me/${person.whatsapp}?text=${encodeURIComponent(brief())}`, "_blank", "noopener,noreferrer");
   }
@@ -1037,21 +1057,41 @@ export function Contact() {
 
   async function copyBrief() {
     if (!check()) return;
+    const request = ++copyRequest.current;
     const text = brief();
+    setSent("");
+    setCopyResult(null);
     try {
-      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
       await navigator.clipboard.writeText(text);
-      setBriefCopied(true);
-      setBriefFallback(false);
-      setSent("");
-      window.setTimeout(() => setBriefCopied(false), 2000);
+      if (request === copyRequest.current) setCopyResult({ status: "copied" });
     } catch {
-      setBriefCopied(false);
-      setBriefFallback(true);
-      setSent("");
-      window.setTimeout(() => fallbackRef.current?.select(), 0);
+      if (request === copyRequest.current) setCopyResult({ status: "fallback" });
     }
   }
+
+  const draftNote = (
+    <p className="contact-note">The brief opens as a draft in your email or WhatsApp app. You send it from there. Nothing is stored on this site.</p>
+  );
+  const copyButton = (
+    <button type="button" className={phone ? "wz-secondary" : "copy-brief"} onClick={copyBrief}>
+      Copy brief
+    </button>
+  );
+  const fallback = copyResult?.status === "fallback" && (
+    <div className="brief-fallback">
+      <label htmlFor="brief-fallback">Select and copy your brief</label>
+      <textarea id="brief-fallback" ref={fallbackRef} readOnly value={brief()} rows={6} />
+    </div>
+  );
+  const status = sent === "email"
+    ? "Your email app should now be open with the brief filled in. Press send there."
+    : sent === "whatsapp"
+      ? "WhatsApp should now be open with the brief filled in. Press send there."
+      : copyResult?.status === "copied"
+        ? "Brief copied. Paste it into your email or message app."
+        : copyResult?.status === "fallback"
+          ? "Clipboard is unavailable here. Select and copy the brief manually."
+          : "";
 
   const field = (k: keyof Fields) => ({
     id: `f-${k}`,
@@ -1092,7 +1132,7 @@ export function Contact() {
   ];
   const stepped = (
     <form className="wizard" ref={wizard} onSubmit={onSubmit} noValidate aria-label="Project brief">
-      {step === 0 && <p className="wz-lead">Six quick steps. Your answers become an email or WhatsApp message that you send yourself.</p>}
+      {draftNote}
       <div className="wz-top">
         <p>
           Step {step + 1} of {STEPS}
@@ -1157,31 +1197,14 @@ export function Contact() {
               <button type="button" className="wz-secondary" onClick={onWhatsApp}>
                 Send on WhatsApp
               </button>
-              <button type="button" className="wz-secondary" onClick={copyBrief}>
-                {briefCopied ? "Brief copied" : "Copy brief"}
-              </button>
+              {copyButton}
             </div>
-            {briefFallback && (
-              <div className="brief-fallback">
-                <label htmlFor="brief-fallback-mobile">Select and copy your brief:</label>
-                <textarea id="brief-fallback-mobile" ref={fallbackRef} readOnly value={brief()} rows={6} onFocus={(e) => e.currentTarget.select()} />
-              </div>
-            )}
+            {fallback}
           </>
         )}
       </div>
       <p className="wz-status" role="status">
-        {sent === "email"
-          ? "Your email app should now be open with the brief filled in. Press send there."
-          : sent === "whatsapp"
-            ? "WhatsApp should now be open with the brief filled in. Press send there."
-            : briefCopied
-              ? "Brief copied. Paste it into your email or message app."
-              : briefFallback
-                ? "Clipboard is unavailable here. Select and copy the brief above."
-                : step === STEPS - 1
-                  ? "Both open your own app with the brief filled in. Nothing is stored on this site."
-                  : ""}
+        {status}
       </p>
       <div className="wz-nav">
         <button type="button" className="wz-back" onClick={() => go(step - 1)} disabled={step === 0}>
@@ -1226,7 +1249,7 @@ export function Contact() {
               WhatsApp {person.phone}
             </a>
           </div>
-          <p className="contact-note">Email and WhatsApp open a draft in your own app—you send from there. Nothing is stored on this site.</p>
+          {!phone && draftNote}
           <ol className="next">
             <li>You send the brief. It lands in my inbox or WhatsApp.</li>
             <li>We talk for 30 minutes about scope, timeline and budget.</li>
@@ -1283,26 +1306,9 @@ export function Contact() {
               <button type="button" className="send-wa" onClick={onWhatsApp}>
                 Send on WhatsApp instead
               </button>
-              <button type="button" className="copy-brief" onClick={copyBrief}>
-                {briefCopied ? "Brief copied" : "Copy brief"}
-              </button>
-              <p role="status">
-                {sent === "email"
-                  ? "Your email app should now be open with the brief filled in. Press send there."
-                  : sent === "whatsapp"
-                    ? "WhatsApp should now be open with the brief filled in. Press send there."
-                    : briefCopied
-                      ? "Brief copied. Paste it into your email or message app."
-                      : briefFallback
-                        ? "Clipboard is unavailable here. Select and copy the brief below."
-                        : "Both open your own app with the brief filled in. Nothing is stored on this site."}
-              </p>
-              {briefFallback && (
-                <div className="brief-fallback full">
-                  <label htmlFor="brief-fallback-desktop">Select and copy your brief:</label>
-                  <textarea id="brief-fallback-desktop" ref={fallbackRef} readOnly value={brief()} rows={6} onFocus={(e) => e.currentTarget.select()} />
-                </div>
-              )}
+              {copyButton}
+              {fallback}
+              <p role="status">{status}</p>
             </div>
           </div>
         </form>
