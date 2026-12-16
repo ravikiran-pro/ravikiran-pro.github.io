@@ -280,7 +280,7 @@ export const references = [
   },
   {
     title: "Public engineering record",
-    body: "47 public repositories under github.com/ravikiran-pro. The Rquest codebase is 65,369 lines, with 146 commits in the 90 days to 13 Dec 2026. The audit snapshot is available on request.",
+    body: "My code is public on GitHub and GitLab under ravikiran-pro, including the open-source tools listed under Experience. Ask, and I'll walk you through a codebase I've shipped.",
   },
 ];
 

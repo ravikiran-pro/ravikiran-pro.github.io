@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import experienceData from "../data/experience.json";
 import skillsData from "../data/skills.json";
@@ -10,6 +10,47 @@ import { ParticleName } from "./ParticleName";
 import { SunMark } from "./Chrome";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+/* Phones and small tablets get their own patterns: folds instead of long lists, and a step-by-step brief. */
+const PHONE = "(max-width: 899px)";
+function useMedia(q: string) {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(q);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(q).matches,
+  );
+}
+
+/* A heading that opens its body on phones, and a plain heading with its body on larger screens. */
+function Fold({ title, children, phone, open, onToggle, level = 4, extra }: { title: string; children: ReactNode; phone: boolean; open: boolean; onToggle: () => void; level?: 3 | 4; extra?: ReactNode }) {
+  const H = level === 3 ? "h3" : "h4";
+  if (!phone)
+    return (
+      <>
+        <H>{title}</H>
+        {children}
+      </>
+    );
+  return (
+    <>
+      <H className="fold-h">
+        <button type="button" className="fold-btn" aria-expanded={open} onClick={onToggle}>
+          <span className="fold-title">
+            {title}
+            {extra}
+          </span>
+          <i aria-hidden="true" />
+        </button>
+      </H>
+      <div className={`fold-body${open ? " is-open" : ""}`} inert={!open}>
+        <div>{children}</div>
+      </div>
+    </>
+  );
+}
 
 /* Projects with a real screenshot. The rest get a typographic poster. */
 const shots: Record<string, string> = { rquest: "work/rquest.webp" };
@@ -305,8 +346,12 @@ export function Work() {
   const [hover, setHover] = useState<number | null>(null);
   const [open, setOpen] = useState<Project | null>(null);
   const [zoomed, setZoomed] = useState<{ p: Project; i: number } | null>(null);
+  const [all, setAll] = useState(false);
+  const phone = useMedia(PHONE);
   const opener = useRef<HTMLElement | null>(null);
   useSectionReveal(ref);
+  const SHOWN = 6;
+  const list = phone && !all ? projects.slice(0, SHOWN) : projects;
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -344,14 +389,13 @@ export function Work() {
       <Rule label="Work" note={`${projects.length} projects, newest first`} />
       <header className="work-head">
         <h2 id="h-work" className="work-title" aria-label="Selected work">
-          {"Selected work".split(" ").map((word, w, words) => (
+          {"Selected work".split(" ").map((word, w) => (
             <span key={w} className="word">
               {word.split("").map((c, i) => (
                 <span key={i} className="ch-wrap" aria-hidden="true">
                   <span className="ch">{c}</span>
                 </span>
               ))}
-              {w < words.length - 1 ? " " : null}
             </span>
           ))}
         </h2>
@@ -360,7 +404,7 @@ export function Work() {
         </p>
       </header>
       <ol className="rows" onPointerLeave={() => setHover(null)}>
-        {projects.map((p, i) => (
+        {list.map((p, i) => (
           <li key={p.id} className={`row${hover === i ? " is-on" : ""}`} onPointerEnter={() => setHover(i)}>
             <button type="button" className="row-btn" data-cursor="Open" onClick={(e) => show(p, e)} aria-haspopup="dialog">
               <span className="row-year">{p.year}</span>
@@ -376,6 +420,22 @@ export function Work() {
           </li>
         ))}
       </ol>
+      {phone && (
+        <div className="more-wrap">
+          <button
+            type="button"
+            className="more-btn"
+            aria-expanded={all}
+            onClick={() => {
+              setAll(!all);
+              if (all) scrollToId("work");
+              else requestAnimationFrame(() => ScrollTrigger.refresh());
+            }}
+          >
+            {all ? "Show fewer projects" : `Show all ${projects.length} projects`}
+          </button>
+        </div>
+      )}
       {createPortal(<div className="preview" ref={preview} aria-hidden="true">
         <div className={`preview-in${hover !== null ? " is-on" : ""}`}>
           <div className="preview-reel" style={{ transform: `translateY(${-(hover ?? 0) * 100}%)` }}>
@@ -576,6 +636,8 @@ export function AiPatterns() {
 
 export function Experience() {
   const ref = useRef<HTMLElement>(null);
+  const phone = useMedia(PHONE);
+  const [more, setMore] = useState<Record<string, boolean>>({});
   useLayoutEffect(() => {
     if (reduced()) return;
     const ctx = gsap.context(() => {
@@ -609,10 +671,23 @@ export function Experience() {
                 <h3>{j.company}</h3>
                 <p className="tl-role">{j.role}</p>
                 <ul>
-                  {j.responsibilities.map((r) => (
+                  {(phone && !more[j.company] && j.responsibilities.length > 4 ? j.responsibilities.slice(0, 3) : j.responsibilities).map((r) => (
                     <li key={r}>{r}</li>
                   ))}
                 </ul>
+                {phone && j.responsibilities.length > 4 && (
+                  <button
+                    type="button"
+                    className="tl-more"
+                    aria-expanded={Boolean(more[j.company])}
+                    onClick={() => {
+                      setMore((m) => ({ ...m, [j.company]: !m[j.company] }));
+                      requestAnimationFrame(() => ScrollTrigger.refresh());
+                    }}
+                  >
+                    {more[j.company] ? "Show less" : `Show ${j.responsibilities.length - 3} more`}
+                  </button>
+                )}
               </div>
             </li>
           ))}
@@ -659,6 +734,8 @@ function pickNeed(need: string) {
 }
 
 export function Services() {
+  const phone = useMedia(PHONE);
+  const [open, setOpen] = useState(0);
   const skills = Object.values(skillsData as Record<string, string[]>).flat();
   return (
     <section className="services" id="services" aria-labelledby="h-services">
@@ -670,27 +747,28 @@ export function Services() {
         </p>
       </div>
       <ul className="offers">
-        {offerings.map((o) => (
-          <li className="offer" key={o.title}>
-            <h3>{o.title}</h3>
-            <p className="offer-body">{o.body}</p>
-            <p className="offer-stack">{o.stack}</p>
-            <div className="offer-foot">
-              {o.proof ? (
-                o.proof.href ? (
-                  <a className="offer-proof" href={o.proof.href} {...ext}>
-                    {o.proof.label} <span aria-hidden="true">↗</span>
-                  </a>
+        {offerings.map((o, i) => (
+          <li className={`offer${phone && open === i ? " is-open" : ""}`} key={o.title}>
+            <Fold title={o.title} level={3} phone={phone} open={open === i} onToggle={() => setOpen(open === i ? -1 : i)} extra={phone ? <span className="offer-sub">{o.stack}</span> : undefined}>
+              <p className="offer-body">{o.body}</p>
+              {!phone && <p className="offer-stack">{o.stack}</p>}
+              <div className="offer-foot">
+                {o.proof ? (
+                  o.proof.href ? (
+                    <a className="offer-proof" href={o.proof.href} {...ext}>
+                      {o.proof.label} <span aria-hidden="true">↗</span>
+                    </a>
+                  ) : (
+                    <p className="offer-proof">{o.proof.label}</p>
+                  )
                 ) : (
-                  <p className="offer-proof">{o.proof.label}</p>
-                )
-              ) : (
-                <span />
-              )}
-              <button type="button" className="offer-ask" onClick={() => pickNeed(o.need)} aria-label={`Ask about ${o.title}`}>
-                Ask about this
-              </button>
-            </div>
+                  <span />
+                )}
+                <button type="button" className="offer-ask" onClick={() => pickNeed(o.need)} aria-label={`Ask about ${o.title}`}>
+                  Ask about this
+                </button>
+              </div>
+            </Fold>
           </li>
         ))}
       </ul>
@@ -704,6 +782,9 @@ export function Services() {
 
 export function Studio() {
   const ref = useRef<HTMLElement>(null);
+  const phone = useMedia(PHONE);
+  const [openP, setOpenP] = useState(-1);
+  const [openR, setOpenR] = useState(-1);
   useSectionReveal(ref);
   useLayoutEffect(() => {
     if (reduced()) return;
@@ -746,20 +827,22 @@ export function Studio() {
 
       <h3 className="studio-sub">How I work</h3>
       <div className="principles">
-        {principles.map((p) => (
+        {principles.map((p, i) => (
           <div key={p.title}>
-            <h4>{p.title}</h4>
-            <p>{p.body}</p>
+            <Fold title={p.title} phone={phone} open={openP === i} onToggle={() => setOpenP(openP === i ? -1 : i)}>
+              <p>{p.body}</p>
+            </Fold>
           </div>
         ))}
       </div>
 
       <h3 className="studio-sub">Records you can check</h3>
       <div className="records">
-        {references.map((r) => (
+        {references.map((r, i) => (
           <div key={r.title}>
-            <h4>{r.title}</h4>
-            <p>{r.body}</p>
+            <Fold title={r.title} phone={phone} open={openR === i} onToggle={() => setOpenR(openR === i ? -1 : i)}>
+              <p>{r.body}</p>
+            </Fold>
           </div>
         ))}
       </div>
@@ -809,18 +892,29 @@ function Chips({ name, legend, options, value, onPick }: { name: string; legend:
   );
 }
 
+const STEPS = 6;
+
 export function Contact() {
   const ref = useRef<HTMLElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
+  const wizard = useRef<HTMLFormElement>(null);
+  const phone = useMedia(PHONE);
+  const [step, setStep] = useState(0);
+  const [dir, setDir] = useState(1);
+  const moved = useRef(false);
   const [f, setF] = useState<Fields>({ need: needs[0], budget: budgets[3], when: timelines[1], name: "", email: "", company: "", message: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState<"" | "email" | "whatsapp">("");
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => (btn.current ? magnetic(btn.current, 0.4) : undefined), []);
+  useEffect(() => (btn.current && !phone ? magnetic(btn.current, 0.4) : undefined), [phone]);
   useEffect(() => {
-    // A service card's "Ask about this" preselects what the visitor needs.
-    const onPick = (e: Event) => setF((x) => ({ ...x, need: (e as CustomEvent<string>).detail }));
+    // A service card's "Ask about this" preselects what the visitor needs; on a phone the brief moves on to the budget.
+    const onPick = (e: Event) => {
+      setF((x) => ({ ...x, need: (e as CustomEvent<string>).detail }));
+      setDir(1);
+      setStep((st) => (st === 0 ? 1 : st));
+    };
     window.addEventListener("pick-need", onPick);
     return () => window.removeEventListener("pick-need", onPick);
   }, []);
@@ -832,19 +926,39 @@ export function Contact() {
     return () => ctx.revert();
   }, []);
 
+  useEffect(() => {
+    if (!phone || !moved.current) return;
+    const el = wizard.current;
+    if (!el) return;
+    el.querySelector<HTMLElement>(".wz-q")?.focus({ preventScroll: true });
+    const top = el.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight * 0.4) {
+      const lenis = getLenis();
+      const y = window.scrollY + top - 80;
+      if (lenis) lenis.scrollTo(y, { duration: 0.6 });
+      else window.scrollTo({ top: y, behavior: reduced() ? "auto" : "smooth" });
+    }
+  }, [step, phone]);
+
+  function go(to: number) {
+    moved.current = true;
+    setDir(to > step ? 1 : -1);
+    setStep(Math.max(0, Math.min(STEPS - 1, to)));
+  }
+
   function set<K extends keyof Fields>(k: K, v: Fields[K]) {
     setF((x) => ({ ...x, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
     setSent("");
   }
 
-  function check() {
+  function check(keys: ("name" | "email" | "message")[] = ["name", "email", "message"]) {
     const next: Errors = {};
-    if (f.name.trim().length < 2) next.name = "Add your name.";
-    if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) next.email = "Add an email address I can reply to.";
-    if (f.message.trim().length < 20) next.message = "Add a sentence or two about the work (20 characters or more).";
+    if (keys.includes("name") && f.name.trim().length < 2) next.name = "Add your name.";
+    if (keys.includes("email") && !/^\S+@\S+\.\S+$/.test(f.email.trim())) next.email = "Add an email address I can reply to.";
+    if (keys.includes("message") && f.message.trim().length < 20) next.message = "Add a sentence or two about the work (20 characters or more).";
     setErrors(next);
-    const first = (["name", "email", "message"] as const).find((k) => next[k]);
+    const first = keys.find((k) => next[k]);
     if (first) document.getElementById(`f-${first}`)?.focus();
     return !first;
   }
@@ -856,9 +970,19 @@ export function Contact() {
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (phone && step < STEPS - 1) {
+      next();
+      return;
+    }
     if (!check()) return;
     setSent("email");
     window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(`${f.need}: ${f.name.trim()}`)}&body=${encodeURIComponent(brief())}`;
+  }
+
+  function next() {
+    if (step === 3 && !check(["name", "email"])) return;
+    if (step === 4 && !check(["message"])) return;
+    go(step + 1);
   }
 
   function onWhatsApp() {
@@ -888,6 +1012,123 @@ export function Contact() {
         {errors[k]}
       </span>
     );
+
+
+  const choose = (k: "need" | "budget" | "when", v: string) => {
+    set(k, v);
+    window.setTimeout(() => go(step + 1), reduced() ? 0 : 220);
+  };
+  const options = (k: "need" | "budget" | "when", list: string[]) => (
+    <div className="wz-opts" role="group" aria-labelledby={`wz-q-${step}`}>
+      {list.map((o) => (
+        <button type="button" key={o} className="wz-opt" aria-pressed={f[k] === o} onClick={() => choose(k, o)}>
+          <span>{rupee(o)}</span>
+          <i aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  );
+  const questions = ["What do you need?", "What's the budget?", "When should it start?", "Who should I reply to?", "Tell me about the work", "Ready to send"];
+  const review: [string, string, number][] = [
+    ["Looking for", f.need, 0],
+    ["Budget", f.budget, 1],
+    ["Start", f.when, 2],
+    ["Name", f.name.trim(), 3],
+    ["Email", f.email.trim(), 3],
+    ["Company", f.company.trim() || "Not given", 4],
+  ];
+  const stepped = (
+    <form className="wizard" ref={wizard} onSubmit={onSubmit} noValidate aria-label="Project brief">
+      {step === 0 && <p className="wz-lead">Six quick steps. Your answers become an email or WhatsApp message that you send yourself.</p>}
+      <div className="wz-top">
+        <p>
+          Step {step + 1} of {STEPS}
+        </p>
+        <div className="wz-bar" aria-hidden="true">
+          <span style={{ transform: `scaleX(${(step + 1) / STEPS})` }} />
+        </div>
+      </div>
+      <div className="wz-step" key={step} style={{ "--from": `${dir * 28}px` } as React.CSSProperties}>
+        <h3 className="wz-q" id={`wz-q-${step}`} tabIndex={-1}>
+          {questions[step]}
+        </h3>
+        {step === 0 && options("need", needs)}
+        {step === 1 && options("budget", budgets)}
+        {step === 2 && options("when", timelines)}
+        {step === 3 && (
+          <div className="wz-fields">
+            <label htmlFor="f-name">
+              Your name
+              <input {...field("name")} value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" enterKeyHint="next" />
+              {err("name")}
+            </label>
+            <label htmlFor="f-email">
+              Your email
+              <input {...field("email")} type="email" inputMode="email" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" enterKeyHint="next" />
+              {err("email")}
+            </label>
+          </div>
+        )}
+        {step === 4 && (
+          <div className="wz-fields">
+            <label htmlFor="f-company">
+              <span>
+                Company or website <span className="opt">(optional)</span>
+              </span>
+              <input id="f-company" value={f.company} onChange={(e) => set("company", e.target.value)} autoComplete="organization" />
+            </label>
+            <label htmlFor="f-message">
+              The work, in your words
+              <textarea {...field("message")} value={f.message} onChange={(e) => set("message", e.target.value)} rows={5} placeholder="What it should do, who uses it, and anything already built." />
+              {err("message")}
+            </label>
+          </div>
+        )}
+        {step === 5 && (
+          <>
+            <dl className="wz-review">
+              {review.map(([k, v, to]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{rupee(v)}</dd>
+                  <button type="button" onClick={() => go(to)} aria-label={`Change ${k.toLowerCase()}`}>
+                    Change
+                  </button>
+                </div>
+              ))}
+            </dl>
+            <div className="wz-send">
+              <button type="submit" className="wz-primary">
+                Send by email
+              </button>
+              <button type="button" className="wz-secondary" onClick={onWhatsApp}>
+                Send on WhatsApp
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+      <p className="wz-status" role="status">
+        {sent === "email"
+          ? "Your email app should now be open with the brief filled in. Press send there."
+          : sent === "whatsapp"
+            ? "WhatsApp should now be open with the brief filled in. Press send there."
+            : step === STEPS - 1
+              ? "Both open your own app with the brief filled in. Nothing is stored on this site."
+              : ""}
+      </p>
+      <div className="wz-nav">
+        <button type="button" className="wz-back" onClick={() => go(step - 1)} disabled={step === 0}>
+          Back
+        </button>
+        {step < STEPS - 1 && (
+          <button type="submit" className="wz-next">
+            Next
+          </button>
+        )}
+      </div>
+    </form>
+  );
 
   return (
     <section className="contact" id="contact" ref={ref} aria-labelledby="h-contact">
@@ -933,6 +1174,9 @@ export function Contact() {
             </a>
           </p>
         </div>
+        {phone ? (
+          stepped
+        ) : (
         <form className="form" onSubmit={onSubmit} noValidate>
           <Chips name="need" legend="What do you need?" options={needs} value={f.need} onPick={(v) => set("need", v)} />
           <Chips name="budget" legend="Budget" options={budgets} value={f.budget} onPick={(v) => set("budget", v)} />
@@ -982,6 +1226,7 @@ export function Contact() {
             </div>
           </div>
         </form>
+        )}
       </div>
     </section>
   );
