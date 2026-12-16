@@ -248,9 +248,14 @@ img { display: block; max-width: 100%; }
 .send { height: 3.6rem; padding: 0 2.2rem; flex: none; border-radius: 99px; background: var(--yellow); color: var(--black); font-weight: 900; font-stretch: 112%; font-size: 1.05rem; transition: background-color 0.3s; }
 .send:hover { background: var(--white); }
 .form-alt { display: contents; }
-.send-wa { height: 3.6rem; padding: 0 1.6rem; color: var(--white); border: 1.5px solid #3a3a3a; border-radius: 99px; font-weight: 700; font-size: 1rem; transition: border-color 0.3s, background-color 0.3s, color 0.3s; }
-.send-wa:hover { background: var(--white); border-color: var(--white); color: var(--black); }
+.send-wa, .copy-brief { height: 3.6rem; padding: 0 1.6rem; color: var(--white); border: 1.5px solid #3a3a3a; border-radius: 99px; font-weight: 700; font-size: 1rem; transition: border-color 0.3s, background-color 0.3s, color 0.3s; }
+.send-wa:hover, .copy-brief:hover { background: var(--white); border-color: var(--white); color: var(--black); }
 .form-alt p { flex-basis: 100%; color: var(--grey); font-size: 0.9rem; }
+.contact-note { color: var(--grey); font-size: 0.95rem; max-width: 40ch; }
+.brief-fallback { display: grid; gap: 0.5rem; width: 100%; margin-top: 0.4rem; }
+.brief-fallback label { font-size: 0.9rem; font-weight: 700; color: var(--yellow); }
+.brief-fallback textarea { width: 100%; padding: 0.85rem 1rem; border-radius: 12px; border: 1.5px solid #3a3a3a; background: #141414; color: var(--white); font-family: inherit; font-size: 0.9rem; line-height: 1.5; resize: vertical; }
+.cta-big:focus { outline: 2px solid var(--yellow); outline-offset: 6px; border-radius: 8px; }
 .reach { display: grid; gap: 0.9rem; }
 .reach-row { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
 .copy { font-size: 0.85rem; font-weight: 700; color: var(--black); background: var(--white); border-radius: 99px; padding: 0.4rem 0.85rem; transition: background-color 0.3s; }
@@ -502,13 +507,13 @@ button.row-poster { padding: 0; border: 0; background: none; width: 100%; cursor
   .contact-grid { gap: 3rem; }
   .contact-side { order: 2; position: static; }
   .wizard { display: grid; gap: 1.2rem; background: #0f0f0f; border: 1px solid var(--line-d); border-radius: 18px; padding: 1.4rem 1.2rem 1.2rem; min-height: min(78svh, 40rem); grid-template-rows: auto auto 1fr auto auto; scroll-margin-top: 5rem; }
-  .wz-lead { color: #bdbdbd; font-size: 1rem; }
   .wz-top { display: grid; gap: 0.6rem; }
   .wz-top p { font-size: 0.9rem; font-weight: 700; color: var(--yellow); }
   .wz-bar { height: 4px; border-radius: 4px; background: #2a2a2a; overflow: hidden; }
   .wz-bar span { display: block; height: 100%; background: var(--yellow); transform-origin: left; transition: transform 0.5s var(--ease); }
   .wz-step { display: grid; align-content: start; gap: 1.3rem; animation: wz-in 0.45s var(--ease) both; }
   .wz-q { font-stretch: 118%; font-weight: 900; font-size: clamp(1.8rem, 8vw, 2.4rem); line-height: 1; letter-spacing: -0.03em; outline: none; }
+  .wz-q:focus { outline: 2px solid var(--yellow); outline-offset: 6px; border-radius: 6px; }
   .wz-opts { display: grid; gap: 0.6rem; }
   .wz-opt { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 56px; padding: 0.9rem 1.1rem; border: 1.5px solid #333; border-radius: 14px; font-weight: 700; font-size: 1.08rem; text-align: left; color: var(--white); transition: background-color 0.25s, border-color 0.25s, color 0.25s, transform 0.2s; }
   .wz-opt:active { transform: scale(0.98); }
@@ -526,14 +531,13 @@ button.row-poster { padding: 0; border: 0; background: none; width: 100%; cursor
   .wz-review { display: grid; border-top: 1px solid var(--line-d); }
   .wz-review > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 1rem; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid var(--line-d); }
   .wz-review dt { font-size: 0.85rem; color: var(--grey); font-weight: 600; }
-  .wz-review dd { grid-column: 1; font-weight: 700; overflow-wrap: anywhere; }
+  .wz-review dd { grid-column: 1; font-weight: 700; overflow-wrap: anywhere; white-space: pre-wrap; }
   .wz-review button { grid-column: 2; grid-row: 1 / span 2; font-size: 0.9rem; font-weight: 700; color: var(--yellow); min-height: 44px; padding: 0 0.3rem; }
   .wz-send { display: grid; gap: 0.7rem; }
   .wz-primary, .wz-secondary { min-height: 56px; border-radius: 99px; font-weight: 900; font-stretch: 110%; font-size: 1.1rem; }
   .wz-primary { background: var(--yellow); color: var(--black); }
   .wz-secondary { border: 1.5px solid #444; color: var(--white); }
   .wz-status { color: var(--grey); font-size: 0.9rem; }
-  .wz-status:empty { display: none; }
   .wz-nav { display: flex; justify-content: space-between; gap: 0.8rem; padding-top: 0.4rem; border-top: 1px solid var(--line-d); }
   .wz-back, .wz-next { min-height: 52px; border-radius: 99px; padding: 0 1.5rem; font-weight: 800; font-size: 1.05rem; }
   .wz-back { color: var(--white); border: 1.5px solid #333; }
