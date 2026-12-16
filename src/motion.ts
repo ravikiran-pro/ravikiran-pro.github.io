@@ -99,12 +99,12 @@ export function installSectionNav() {
     scrollToId(id);
     focusTarget(id);
   };
-  document.addEventListener("click", onClick, true);
+  document.addEventListener("click", onClick);
   window.addEventListener("popstate", onPop);
   const frame = location.hash ? requestAnimationFrame(() => onPop()) : 0;
   return () => {
     cancelAnimationFrame(frame);
-    document.removeEventListener("click", onClick, true);
+    document.removeEventListener("click", onClick);
     window.removeEventListener("popstate", onPop);
   };
 }

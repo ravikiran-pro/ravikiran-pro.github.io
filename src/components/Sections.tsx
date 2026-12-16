@@ -101,7 +101,9 @@ function Rule({ label, note }: { label: string; note: string }) {
 const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 function tabbables(root: HTMLElement) {
-  return [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter((el) => !el.closest("[inert]") && el.getClientRects().length > 0);
+  return [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter(
+    (el) => el.tabIndex >= 0 && !el.closest("[inert]") && el.getClientRects().length > 0,
+  );
 }
 
 function trapTab(root: HTMLElement, e: KeyboardEvent) {
@@ -152,7 +154,7 @@ function Lightbox({ p, i, onClose, restore }: { p: Project; i: number; onClose: 
       closing.current = false;
       focusOpener(restore);
     };
-  }, [onClose, restore]);
+  }, [restore]);
   useEffect(() => {
     const box = root.current;
     // Capture phase, so Escape closes this view and not the case-study panel beneath it.
@@ -527,6 +529,7 @@ function Drawer({ p, onClose, restore }: { p: Project | null; onClose: () => voi
     if (!shown || !panelEl) return;
     let stale = false;
     if (p) {
+      closing.current = false;
       closeBtn.current?.focus({ preventScroll: true });
       if (!reduced()) {
         gsap.fromTo(".drawer-scrim", { opacity: 0 }, { opacity: 1, duration: 0.4 });
@@ -554,7 +557,7 @@ function Drawer({ p, onClose, restore }: { p: Project | null; onClose: () => voi
   }, [p, shown]);
 
   useEffect(() => {
-    if (!shown || zoom) return;
+    if (!p || zoom) return;
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
@@ -565,16 +568,16 @@ function Drawer({ p, onClose, restore }: { p: Project | null; onClose: () => voi
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [shown, zoom, onClose]);
+  }, [p, zoom, onClose]);
 
   if (!shown) return null;
   const d = shown;
   const i = projects.indexOf(d);
   return createPortal(
     <div className="drawer" role="dialog" aria-modal="true" aria-labelledby="d-title">
-      <div className="drawer-scrim" onClick={onClose} inert={zoom !== null} />
+      <div className="drawer-scrim" onClick={onClose} inert={!p || zoom !== null} />
       {zoom && <Lightbox p={d} i={i} restore={zoom} onClose={closeZoom} />}
-      <div className="drawer-panel" ref={panel} data-lenis-prevent inert={zoom !== null}>
+      <div className="drawer-panel" ref={panel} data-lenis-prevent inert={!p || zoom !== null}>
         <button type="button" className="drawer-close" ref={closeBtn} onClick={onClose} data-cursor="Close">
           Close <span aria-hidden="true">✕</span>
         </button>
