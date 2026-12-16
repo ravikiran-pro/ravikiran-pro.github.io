@@ -33,14 +33,6 @@ img { display: block; max-width: 100%; }
 .skip { position: fixed; left: 1rem; top: -4rem; z-index: 100; background: var(--yellow); color: var(--black); padding: 0.6rem 1rem; font-weight: 700; }
 .skip:focus { top: 1rem; }
 
-/* ---------- preloader ---------- */
-.preloader { position: fixed; inset: 0; z-index: 90; background: var(--black); color: var(--white); padding: var(--pad); display: grid; grid-template-rows: auto auto 1fr auto; }
-.pre-name { font-stretch: 125%; font-weight: 900; font-size: clamp(1.6rem, 4vw, 3rem); letter-spacing: -0.02em; text-transform: uppercase; }
-.pre-role { color: var(--grey); margin-top: 0.4rem; }
-.pre-bar { align-self: end; height: 2px; background: var(--line-d); margin-bottom: 1rem; }
-.pre-bar span { display: block; height: 100%; background: var(--yellow); transform: scaleX(0); transform-origin: left; }
-.pre-num { justify-self: end; font-stretch: 125%; font-weight: 900; font-size: clamp(5rem, 18vw, 16rem); line-height: 0.8; color: var(--yellow); font-variant-numeric: tabular-nums; }
-
 /* ---------- cursor ---------- */
 .has-cursor, .has-cursor * { cursor: none !important; }
 .cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 95; }
@@ -74,9 +66,8 @@ img { display: block; max-width: 100%; }
 /* ---------- hero ---------- */
 .hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: 1fr auto; padding: 5rem var(--pad) clamp(1.75rem, 5svh, 3.5rem); }
 .hero-name { position: relative; min-height: clamp(8rem, 34svh, 25rem); }
-.name-fallback { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-stretch: 125%; font-weight: 900; font-size: min(15vw, 15vh); line-height: 0.9; letter-spacing: -0.04em; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.7); opacity: 0; animation: name-fallback-in 0.6s 2.5s forwards; pointer-events: none; }
-.particle-name[data-ready] + .name-fallback { animation: none; opacity: 0; }
-@keyframes name-fallback-in { to { opacity: 1; } }
+.name-fallback { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-stretch: 125%; font-weight: 900; font-size: min(15vw, 15vh); line-height: 0.9; letter-spacing: -0.04em; color: transparent; -webkit-text-stroke: 1px rgba(255, 255, 255, 0.7); opacity: 1; pointer-events: none; }
+.particle-name[data-ready] + .name-fallback { opacity: 0; }
 .word { display: inline-block; white-space: nowrap; }
 
 .particle-name { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }

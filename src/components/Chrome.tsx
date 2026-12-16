@@ -2,55 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { person } from "../content";
 import { finePointer, gsap, magnetic, reduced, scrollToId } from "../motion";
 
-/* A one-second count to 100, then the black panel lifts. Shown once per visit. */
-export function Preloader({ onDone }: { onDone: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const num = useRef<HTMLSpanElement>(null);
-  const [gone, setGone] = useState(() => reduced() || sessionStorage.getItem("seen") === "1");
-
-  useEffect(() => {
-    if (gone) {
-      onDone();
-      return;
-    }
-    const counter = { v: 0 };
-    const tl = gsap.timeline({
-      onComplete: () => {
-        sessionStorage.setItem("seen", "1");
-        setGone(true);
-      },
-    });
-    tl.to(counter, {
-      v: 100,
-      duration: 0.85,
-      ease: "power2.inOut",
-      onUpdate: () => {
-        if (num.current) num.current.textContent = String(Math.round(counter.v)).padStart(3, "0");
-      },
-    })
-      .to(".pre-bar span", { scaleX: 1, duration: 0.85, ease: "power2.inOut" }, 0)
-      .add(onDone, "-=0.1")
-      .to(ref.current, { yPercent: -100, duration: 0.7, ease: "expo.inOut" }, "+=0.05");
-    return () => {
-      tl.kill();
-    };
-  }, [gone, onDone]);
-
-  if (gone) return null;
-  return (
-    <div className="preloader" ref={ref} aria-hidden="true">
-      <p className="pre-name">M S Ravikiran</p>
-      <p className="pre-role">Full-stack and AI engineer, Chennai</p>
-      <div className="pre-bar">
-        <span />
-      </div>
-      <span className="pre-num" ref={num}>
-        000
-      </span>
-    </div>
-  );
-}
-
 /* A dot that follows the pointer and a ring that trails it. Over [data-cursor] the ring grows and shows a word. */
 export function Cursor() {
   const dot = useRef<HTMLDivElement>(null);
