@@ -400,9 +400,32 @@ export function Work() {
           ))}
         </h2>
         <p>
-          {projects.length} products from 2019 to now, newest client work first. Open any row for the full story, the stack and the links.
+          Browse the full catalog below for all {projects.length} projects, newest client work first.
         </p>
       </header>
+      <ul className="work-featured" role="list">
+        {projects.map((p) => {
+          if (!p.featured) return null;
+          const link = p.links?.find((l) => l.featured);
+          return (
+            <li className="work-feature" key={p.id}>
+              <h3>{p.featured.name}</h3>
+              <p className="work-feature-role">{p.role}</p>
+              <p>{p.featured.deliverable}</p>
+              <div className="work-feature-actions">
+                <button type="button" onClick={(e) => show(p, e)} aria-haspopup="dialog">
+                  {p.featured.name} case study
+                </button>
+                {link && (
+                  <a href={link.href} {...ext}>
+                    {link.label} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
       <ol className="rows" onPointerLeave={() => setHover(null)}>
         {list.map((p, i) => (
           <li key={p.id} className={`row${hover === i ? " is-on" : ""}`} onPointerEnter={() => setHover(i)}>
