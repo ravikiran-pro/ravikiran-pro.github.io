@@ -125,14 +125,14 @@ function Lightbox({ p, i, onClose }: { p: Project; i: number; onClose: () => voi
 
 /* ---------- Hero ---------- */
 
-export function Hero({ ready }: { ready: boolean }) {
+export function Hero() {
   return (
     <section className="hero" id="top" aria-labelledby="h-name">
       <h1 id="h-name" className="sr-only">
         {person.name}, full-stack and AI engineer in {person.city}
       </h1>
       <div className="hero-name">
-        <ParticleName start={ready} />
+        <ParticleName />
         <span className="name-fallback" aria-hidden="true">
           RAVI
           <br />
@@ -159,9 +159,13 @@ export function Marquee({ items, tone = "yellow", reverse = false, label }: { it
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (reduced()) return;
-    const el = ref.current!;
-    const track = el.querySelector(".mq-track") as HTMLElement;
-    const tween = gsap.fromTo(track, { xPercent: reverse ? -50 : 0 }, { xPercent: reverse ? 0 : -50, duration: 40, ease: "none", repeat: -1 });
+    const el = ref.current;
+    if (!el) return;
+    const track = el.querySelector(".mq-track") as HTMLElement | null;
+    if (!track) return;
+    const tween = gsap.fromTo(track, { xPercent: reverse ? -50 : 0 }, { xPercent: reverse ? 0 : -50, duration: 40, ease: "none", repeat: -1, paused: true });
+    let onScreen = false;
+    const apply = () => tween.paused(document.hidden || !onScreen);
     const st = ScrollTrigger.create({
       trigger: el,
       start: "top bottom",
@@ -172,9 +176,17 @@ export function Marquee({ items, tone = "yellow", reverse = false, label }: { it
         gsap.to(tween, { timeScale: self.direction === -1 ? -1 : 1, duration: 1.2, delay: 0.2 });
       },
     });
+    const io = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      apply();
+    });
+    io.observe(el);
+    document.addEventListener("visibilitychange", apply);
     return () => {
       tween.kill();
       st.kill();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", apply);
     };
   }, [reverse]);
   const row = (
@@ -228,15 +240,15 @@ const stats = [
 export function Stats() {
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
+    const root = ref.current;
+    if (!root) return;
     const ctx = gsap.context(() => {
+      if (reduced()) return;
       gsap.utils.toArray<HTMLElement>(".stat-num").forEach((el) => {
         const end = Number(el.dataset.v);
         const fmt = (n: number) => Math.round(n).toLocaleString("en-IN");
-        if (reduced()) {
-          el.textContent = fmt(end);
-          return;
-        }
         const o = { n: 0 };
+        el.textContent = fmt(0);
         gsap.to(o, {
           n: end,
           duration: 2,
@@ -245,8 +257,8 @@ export function Stats() {
           onUpdate: () => (el.textContent = fmt(o.n)),
         });
       });
-      if (!reduced()) gsap.from(".stat", { y: 60, opacity: 0, stagger: 0.12, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".stats", start: "top 80%" } });
-    }, ref);
+      gsap.from(".stat", { y: 60, opacity: 0, stagger: 0.12, duration: 1, ease: "power3.out", scrollTrigger: { trigger: root, start: "top 80%" } });
+    }, root);
     return () => ctx.revert();
   }, []);
   return (
@@ -255,7 +267,7 @@ export function Stats() {
         <div className="stat" key={s.label}>
           <p className="stat-big">
             <span className="stat-num" data-v={s.v}>
-              0
+              {s.v.toLocaleString("en-IN")}
             </span>
             {s.suffix}
           </p>
