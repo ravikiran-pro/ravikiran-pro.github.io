@@ -919,8 +919,10 @@ const STEPS = 6;
 
 export function Contact() {
   const ref = useRef<HTMLElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const wizard = useRef<HTMLFormElement>(null);
+  const fallbackRef = useRef<HTMLTextAreaElement>(null);
   const phone = useMedia(PHONE);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
@@ -929,6 +931,8 @@ export function Contact() {
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState<"" | "email" | "whatsapp">("");
   const [copied, setCopied] = useState(false);
+  const [briefCopied, setBriefCopied] = useState(false);
+  const [briefFallback, setBriefFallback] = useState(false);
 
   useEffect(() => (btn.current && !phone ? magnetic(btn.current, 0.4) : undefined), [phone]);
   useEffect(() => {
@@ -936,11 +940,16 @@ export function Contact() {
     const onPick = (e: Event) => {
       setF((x) => ({ ...x, need: (e as CustomEvent<string>).detail }));
       setDir(1);
+      moved.current = true;
       setStep((st) => (st === 0 ? 1 : st));
+      window.setTimeout(() => {
+        if (phone) wizard.current?.querySelector<HTMLElement>(".wz-q")?.focus({ preventScroll: true });
+        else headingRef.current?.focus({ preventScroll: true });
+      }, 50);
     };
     window.addEventListener("pick-need", onPick);
     return () => window.removeEventListener("pick-need", onPick);
-  }, []);
+  }, [phone]);
   useLayoutEffect(() => {
     if (reduced()) return;
     const ctx = gsap.context(() => {
@@ -973,6 +982,8 @@ export function Contact() {
     setF((x) => ({ ...x, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
     setSent("");
+    setBriefCopied(false);
+    setBriefFallback(false);
   }
 
   function check(keys: ("name" | "email" | "message")[] = ["name", "email", "message"]) {
@@ -1024,6 +1035,24 @@ export function Contact() {
     }
   }
 
+  async function copyBrief() {
+    if (!check()) return;
+    const text = brief();
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable");
+      await navigator.clipboard.writeText(text);
+      setBriefCopied(true);
+      setBriefFallback(false);
+      setSent("");
+      window.setTimeout(() => setBriefCopied(false), 2000);
+    } catch {
+      setBriefCopied(false);
+      setBriefFallback(true);
+      setSent("");
+      window.setTimeout(() => fallbackRef.current?.select(), 0);
+    }
+  }
+
   const field = (k: keyof Fields) => ({
     id: `f-${k}`,
     "aria-invalid": Boolean(errors[k]),
@@ -1059,6 +1088,7 @@ export function Contact() {
     ["Name", f.name.trim(), 3],
     ["Email", f.email.trim(), 3],
     ["Company", f.company.trim() || "Not given", 4],
+    ["The work", f.message.trim(), 4],
   ];
   const stepped = (
     <form className="wizard" ref={wizard} onSubmit={onSubmit} noValidate aria-label="Project brief">
@@ -1127,7 +1157,16 @@ export function Contact() {
               <button type="button" className="wz-secondary" onClick={onWhatsApp}>
                 Send on WhatsApp
               </button>
+              <button type="button" className="wz-secondary" onClick={copyBrief}>
+                {briefCopied ? "Brief copied" : "Copy brief"}
+              </button>
             </div>
+            {briefFallback && (
+              <div className="brief-fallback">
+                <label htmlFor="brief-fallback-mobile">Select and copy your brief:</label>
+                <textarea id="brief-fallback-mobile" ref={fallbackRef} readOnly value={brief()} rows={6} onFocus={(e) => e.currentTarget.select()} />
+              </div>
+            )}
           </>
         )}
       </div>
@@ -1136,9 +1175,13 @@ export function Contact() {
           ? "Your email app should now be open with the brief filled in. Press send there."
           : sent === "whatsapp"
             ? "WhatsApp should now be open with the brief filled in. Press send there."
-            : step === STEPS - 1
-              ? "Both open your own app with the brief filled in. Nothing is stored on this site."
-              : ""}
+            : briefCopied
+              ? "Brief copied. Paste it into your email or message app."
+              : briefFallback
+                ? "Clipboard is unavailable here. Select and copy the brief above."
+                : step === STEPS - 1
+                  ? "Both open your own app with the brief filled in. Nothing is stored on this site."
+                  : ""}
       </p>
       <div className="wz-nav">
         <button type="button" className="wz-back" onClick={() => go(step - 1)} disabled={step === 0}>
@@ -1156,7 +1199,7 @@ export function Contact() {
   return (
     <section className="contact" id="contact" ref={ref} aria-labelledby="h-contact">
       <Rule label="Contact" note={`Reply within ${person.reply}`} />
-      <h2 id="h-contact" className="cta-big" aria-label="Let's build it">
+      <h2 id="h-contact" ref={headingRef} tabIndex={-1} className="cta-big" aria-label="Let's build it">
         {["Let's", "build it."].map((line) => (
           <span className="cta-line" key={line} aria-hidden="true">
             {line.split("").map((c, i) => (
@@ -1183,6 +1226,7 @@ export function Contact() {
               WhatsApp {person.phone}
             </a>
           </div>
+          <p className="contact-note">Email and WhatsApp open a draft in your own app—you send from there. Nothing is stored on this site.</p>
           <ol className="next">
             <li>You send the brief. It lands in my inbox or WhatsApp.</li>
             <li>We talk for 30 minutes about scope, timeline and budget.</li>
@@ -1239,13 +1283,26 @@ export function Contact() {
               <button type="button" className="send-wa" onClick={onWhatsApp}>
                 Send on WhatsApp instead
               </button>
+              <button type="button" className="copy-brief" onClick={copyBrief}>
+                {briefCopied ? "Brief copied" : "Copy brief"}
+              </button>
               <p role="status">
                 {sent === "email"
                   ? "Your email app should now be open with the brief filled in. Press send there."
                   : sent === "whatsapp"
                     ? "WhatsApp should now be open with the brief filled in. Press send there."
-                    : "Both open your own app with the brief filled in. Nothing is stored on this site."}
+                    : briefCopied
+                      ? "Brief copied. Paste it into your email or message app."
+                      : briefFallback
+                        ? "Clipboard is unavailable here. Select and copy the brief below."
+                        : "Both open your own app with the brief filled in. Nothing is stored on this site."}
               </p>
+              {briefFallback && (
+                <div className="brief-fallback full">
+                  <label htmlFor="brief-fallback-desktop">Select and copy your brief:</label>
+                  <textarea id="brief-fallback-desktop" ref={fallbackRef} readOnly value={brief()} rows={6} onFocus={(e) => e.currentTarget.select()} />
+                </div>
+              )}
             </div>
           </div>
         </form>
