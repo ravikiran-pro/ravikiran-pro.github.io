@@ -26,11 +26,16 @@ export const now = {
   updated: "14 Dec 2026",
 };
 
-export const about = [
-  "I started in 2019 as a developer on tax and debt-collection software, then spent five years at Crayon'd, a Chennai product studio, on products for AINQA, CaratLane, Chennai Super Kings and others. That is where I learned to own a feature from the database to the screen.",
-  "In the last few years most of my work has had a model somewhere inside it: assistants that call tools, test generators, content pipelines. I treat model output like user input. It gets checked against a schema or real data before it is stored or shown.",
-  "In 2026 I registered Arka Labs so clients can hire me directly. I work best with small teams that want one engineer who can take a product from a written scope to a deployed handover.",
-];
+export const hero = {
+  offer: "I build full-stack products, AI features and workflow automation.",
+  engagement: `Through ${person.studio}, I take on remote software contracts and freelance projects for clients across India.`,
+};
+
+export const about = {
+  approach: "I agree on a written scope and milestones with you, then share working software on staging each week.",
+  background: "I started on tax and debt-collection software in 2019, then spent five years at Crayon'd building products for teams such as AINQA, CaratLane and Chennai Super Kings.",
+  ai: "I build assistants, test generators and content pipelines, and check model output against a schema or real data before it is stored or shown.",
+};
 
 export const principles = [
   { title: "Written scope first", body: "Before any code, you get a short written scope with milestones you can check. Changes are written down too." },

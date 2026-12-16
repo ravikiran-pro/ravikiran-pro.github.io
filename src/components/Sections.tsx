@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import experienceData from "../data/experience.json";
 import skillsData from "../data/skills.json";
 import educationData from "../data/education.json";
-import { about, aiPatterns, budgets, engagements, needs, now, offerings, person, principles, timelines } from "../content";
+import { about, aiPatterns, budgets, engagements, hero, needs, now, offerings, person, principles, timelines } from "../content";
 import { clients, openRecord, projects, references, studioFacts, type Project } from "../work";
 import { finePointer, getLenis, gsap, magnetic, reduced, ScrollTrigger, scrollToId } from "../motion";
 import { ParticleName } from "./ParticleName";
@@ -123,35 +123,11 @@ function Lightbox({ p, i, onClose }: { p: Project; i: number; onClose: () => voi
   );
 }
 
-/* Split text into word spans, for the reveal animations. */
-function Words({ text, className = "w" }: { text: string; className?: string }) {
-  return (
-    <>
-      {text.split(" ").map((word, i) => (
-        <span key={i} className={className}>
-          {word}{" "}
-        </span>
-      ))}
-    </>
-  );
-}
-
 /* ---------- Hero ---------- */
 
 export function Hero({ ready }: { ready: boolean }) {
-  const root = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    if (!ready || reduced()) return;
-    const ctx = gsap.context(() => {
-      gsap.from(".hero-line > span", { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.08, delay: 0.5 });
-      gsap.from(".hero-foot > *", { y: 30, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.1, delay: 0.9 });
-      gsap.to(".badge svg", { rotate: 360, duration: 18, ease: "none", repeat: -1 });
-    }, root);
-    return () => ctx.revert();
-  }, [ready]);
-
   return (
-    <section className="hero" id="top" ref={root} aria-labelledby="h-name">
+    <section className="hero" id="top" aria-labelledby="h-name">
       <h1 id="h-name" className="sr-only">
         {person.name}, full-stack and AI engineer in {person.city}
       </h1>
@@ -164,34 +140,14 @@ export function Hero({ ready }: { ready: boolean }) {
         </span>
       </div>
       <div className="hero-foot">
-        <p className="hero-line">
-          <span>Full-stack and AI engineer.</span>
-          <span>I build products end to end,</span>
-          <span>and the AI features inside them.</span>
-        </p>
-        <p className="hero-now">
-          <i aria-hidden="true" />
-          {now.text}
-        </p>
-        <a
-          className="badge"
-          href="#work"
-          onClick={(e) => {
-            e.preventDefault();
-            scrollToId("work");
-          }}
-          aria-label="Scroll to work"
-        >
-          <svg viewBox="0 0 120 120" aria-hidden="true">
-            <defs>
-              <path id="circle" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1 -92 0" />
-            </defs>
-            <text>
-              <textPath href="#circle" textLength="284" lengthAdjust="spacing">SEE THE WORK ✦ ARKA LABS ✦ CHENNAI ✦</textPath>
-            </text>
-          </svg>
-          <span aria-hidden="true">↓</span>
-        </a>
+        <div className="hero-offer">
+          <p className="hero-line">{hero.offer}</p>
+          <p className="hero-engagement">{hero.engagement}</p>
+        </div>
+        <div className="hero-actions">
+          <a className="hero-action hero-action-primary" href="#contact">Discuss a project</a>
+          <a className="hero-action" href="#work">See selected work</a>
+        </div>
       </div>
     </section>
   );
@@ -242,29 +198,20 @@ export function Marquee({ items, tone = "yellow", reverse = false, label }: { it
   );
 }
 
-/* ---------- Statement: words light up as you scroll ---------- */
+/* ---------- Statement ---------- */
 
 export function Statement() {
-  const ref = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    if (reduced()) return;
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".statement .w",
-        { opacity: 0.14 },
-        { opacity: 1, stagger: 0.05, ease: "none", scrollTrigger: { trigger: ".statement p", start: "top 80%", end: "bottom 45%", scrub: true } },
-      );
-    }, ref);
-    return () => ctx.revert();
-  }, []);
   return (
-    <section className="statement" id="about" ref={ref} aria-label="About">
-      <p>
-        <Words text={about[0]} />
-      </p>
-      <p className="statement-two">
-        <Words text={about[1]} />
-      </p>
+    <section className="statement" id="about" aria-labelledby="h-about">
+      <div className="statement-lead">
+        <h2 id="h-about">How I work</h2>
+        <p>{about.approach}</p>
+      </div>
+      <div className="statement-detail">
+        <p>{about.background}</p>
+        <p>{about.ai}</p>
+        <p className="statement-now">{now.text}</p>
+      </div>
     </section>
   );
 }

@@ -27,8 +27,8 @@ export default function App() {
       <Dock />
       <main id="main">
         <Hero ready={ready} />
-        <Marquee items={clients.map((c) => c.label)} label="Clients and products I have built for" />
         <Statement />
+        <Marquee items={clients.map((c) => c.label)} label="Clients and products I have built for" />
         <Stats />
         <Work />
         <AiPatterns />
