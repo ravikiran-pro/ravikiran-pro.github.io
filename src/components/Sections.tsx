@@ -413,7 +413,7 @@ export function Work() {
   return (
     <section className="work" id="work" tabIndex={-1} ref={ref} aria-labelledby="h-work">
       <div className="sect-bg" aria-hidden="true" />
-      <Rule label="Work" note={`${projects.length} projects, newest first`} />
+      <Rule label="Work" note="Client and open-source" />
       <header className="work-head">
         <h2 id="h-work" className="work-title" aria-label="Selected work">
           {"Selected work".split(" ").map((word, w) => (
@@ -427,7 +427,7 @@ export function Work() {
           ))}
         </h2>
         <p>
-          Browse the full catalog below for all {projects.length} projects, newest client work first.
+          Three highlights, then all {projects.length} projects.
         </p>
       </header>
       <ul className="work-featured" role="list">
@@ -662,10 +662,10 @@ export function AiPatterns() {
   }, []);
   return (
     <section className="ai" ref={ref} aria-labelledby="h-ai">
-      <Rule label="Approach" note="How I handle model output" />
+      <Rule label="Approach" note="Three patterns" />
       <div className="ai-intro">
         <h2 id="h-ai">How I build the AI parts</h2>
-        <p>Model output is treated like user input. It gets checked against a schema or real data before it is stored or shown.</p>
+        <p>I treat model output like user input: it is checked against a schema or real data before it is stored or shown.</p>
       </div>
       <div className="ai-cards">
         {aiPatterns.map((a, i) => (
@@ -795,7 +795,7 @@ export function Services() {
       <div className="services-head">
         <h2 id="h-services">What I build for clients</h2>
         <p>
-          The work teams ask freelancers for most right now, from AI chat to Kafka pipelines. Where I've shipped it before, the proof is on the card.
+          From AI chat to Kafka pipelines. Where I have shipped the work before, the card names the project.
         </p>
       </div>
       <ul className="offers">
@@ -1286,7 +1286,7 @@ export function Contact() {
       </h2>
       <div className="contact-grid">
         <div className="contact-side">
-          <p>Tell me what you're building, or about the role. I'll say honestly whether I'm the right person, and I reply within {person.reply}.</p>
+          <p>Tell me what you're building, or about the role. I'll tell you whether I'm the right person, and I reply within {person.reply}.</p>
           <div className="reach">
             <div className="reach-row">
               <a className="big-link" href={`mailto:${person.email}`}>

@@ -1,6 +1,6 @@
 /*
  * Every line on the site lives here or in src/data/*.json.
- * Rule: client names, agreement numbers and invoice numbers never appear.
+ * Rule: agreement numbers, invoice numbers and client contact names never appear.
  */
 
 export const person = {
@@ -39,14 +39,14 @@ export const about = {
 
 export const principles = [
   { title: "Written scope first", body: "Before any code, you get a short written scope with milestones you can check. Changes are written down too." },
-  { title: "Staging every week", body: "You see working software on a staging link each week, not a status report." },
-  { title: "Honest estimates", body: "If something is not a good fit for me, I say so and, where I can, point you to someone better suited." },
+  { title: "Staging every week", body: "Each week you get a staging link to working software you can click through." },
+  { title: "A straight answer on fit", body: "If the work is not a good fit for me, I say so and, where I can, point you to someone better suited." },
   { title: "Handover you can use", body: "The code lives in your repository, with setup notes and docs a new engineer can follow." },
 ];
 
 export const aiPatterns = [
   {
-    title: "Content pipelines, not chat boxes",
+    title: "Content pipelines with a review step",
     body: "On a course platform, a workflow drafts module content into a typed database field. Schema checks and retries live in the workflow, and a person reviews the draft before a learner sees it.",
     stack: "Mastra, OpenAI, Prisma, PostgreSQL",
     href: "https://github.com/ravikiran-pro/learning-platform-mastra",
@@ -79,7 +79,7 @@ export const engagements = [
   {
     title: "Audit and rescue",
     price: "One week, fixed price",
-    body: "A codebase you inherited. I read it, write down the real risks in cost order, and quote each fix separately.",
+    body: "A codebase you inherited. I read it, list the risks in order of cost, and quote each fix separately.",
     terms: ["Written audit", "CI and a test floor", "Ranked fix list", "No lock-in"],
   },
 ];
@@ -110,7 +110,7 @@ export const offerings: Offering[] = [
   },
   {
     title: "Workflow automation",
-    body: "Flows that join your CRM, inbox, sheets, WhatsApp and AI agents, so leads, invoices and follow-ups move on their own. Low-code where your team wants to edit them, code-first where they must not fail. Self-hosted if the data must stay with you.",
+    body: "Flows that join your CRM, inbox, sheets, WhatsApp and AI agents, so leads, invoices and follow-ups move on their own. Low-code tools for flows your team will edit, code-first tools for flows that must not fail. Self-hosted if the data must stay with you.",
     stack: "n8n, Make, Zapier, Activepieces, Temporal, Inngest, Trigger.dev",
     need: "Workflow automation",
   },
@@ -130,7 +130,7 @@ export const offerings: Offering[] = [
   },
   {
     title: "Kafka and event streaming",
-    body: "Orders, payments and alerts passed between services as events, with retries and replays, so a slow service never drops a message.",
+    body: "Orders, payments and alerts passed between services as events, with retries and replays when a service is slow or down.",
     stack: "Kafka, AWS Lambda, Node",
     need: "Backend, events or rules",
     proof: { label: "CaratLane modules on Lambda and Kafka" },
@@ -151,7 +151,7 @@ export const offerings: Offering[] = [
   },
   {
     title: "DevOps and architecture",
-    body: "Docker, CI and cloud set up so a deploy is one step and a rollback is another. Service boundaries drawn before the code makes them for you.",
+    body: "Docker, CI and cloud set up so a deploy is one step and a rollback is another, with service boundaries planned before the code grows.",
     stack: "Docker, GitHub Actions, AWS, Vercel",
     need: "DevOps, CDN or speed",
   },
@@ -164,7 +164,7 @@ export const offerings: Offering[] = [
   },
   {
     title: "Audit and rescue",
-    body: "A codebase you inherited, read end to end. You get the real risks ranked by cost, then the fixes that unblock shipping.",
+    body: "A codebase you inherited, read end to end. You get the risks ranked by cost, then the fixes that unblock shipping.",
     stack: "Written audit, CI, test floor",
     need: "Codebase audit",
     proof: { label: "Rquest monorepo modernisation" },

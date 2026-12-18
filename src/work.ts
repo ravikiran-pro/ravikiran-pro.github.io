@@ -85,7 +85,7 @@ const projectList: Project[] = [
       build:
         "Next.js App Router in TypeScript on Prisma. A Mastra workflow, kept in its own repository, chains OpenAI drafting with schema checks and storage.",
       outcome:
-        "Deployed on Vercel and open source. It is also where I prove out the AI pattern I offer clients: a content pipeline, not a chatbot.",
+        "Deployed on Vercel and open source. I use it to test the AI pattern I offer clients: a content pipeline with a person reviewing the output.",
     },
     links: [
       { label: "Open the live site", href: "https://learning-platform-ecru-alpha.vercel.app" },
@@ -224,9 +224,9 @@ const projectList: Project[] = [
     stack: ["Tiptap", "React", "WebSockets", "Node.js"],
     study: {
       challenge:
-        "Shared drafts are where most in-house editors fail: two people typing in one document, and the last save wins. The goal was a versioned document with presence and conflict-safe updates.",
+        "When two people type in one document, a plain editor keeps whichever save lands last. The goal was a versioned document with presence and conflict-safe updates.",
       build: "Tiptap as the editor core in React, with versioning, live presence and multi-cursor updates carried over WebSockets on a Node service.",
-      outcome: "Open source. It is the real-time editing pattern I reuse when collaboration is the feature.",
+      outcome: "Open source. I reuse it on client work that needs live shared editing.",
     },
     links: [{ label: "Read the collaborative editor source", href: "https://github.com/ravikiran-pro/docs-collab", featured: true }],
   },
@@ -252,7 +252,6 @@ const projectList: Project[] = [
 const order = ["rquest", "caratlane", "clinicians", "csk", "nocode", "assistants", "learning", "lending", "testgen", "creditnirvana", "emtax", "docs", "proxy"];
 export const projects: Project[] = order.map((id) => projectList.find((p) => p.id === id)!);
 
-/* Public repositories I reuse on client work. */
 /* The open-source record, alongside the jobs. */
 export const openRecord = [
   {
@@ -264,7 +263,7 @@ export const openRecord = [
   {
     period: "2025",
     title: "Real-time and tooling",
-    body: "A Tiptap collaboration editor, an edge CORS proxy with Turnstile, and a Fastify API starter with structured routes and env config. Each one later shortened client work.",
+    body: "A Tiptap collaboration editor, an edge CORS proxy with Turnstile, and a Fastify API starter with structured routes and env config. I have reused each of them on client work.",
     href: "https://github.com/ravikiran-pro/docs-collab",
   },
   {
