@@ -402,9 +402,10 @@ a.offer-proof:hover { text-decoration: underline; text-underline-offset: 3px; }
   .stat-label { font-size: 1rem; }
   .stat-big { font-size: clamp(2.1rem, 10vw, 2.7rem); }
   .row-btn { grid-template-columns: minmax(0, 1fr) 1.6rem; gap: 0.5rem 1rem; padding-top: 1.5rem; padding-bottom: 1.3rem; }
-  .row-title { font-size: 1.75rem; }
+  .row-title { font-size: 1.4rem; line-height: 1.1; }
   .row-year { grid-column: 1 / -1; font-size: 1rem; }
-  .row-poster { aspect-ratio: 4 / 3; margin: 0 calc(var(--pad) * -1) 2rem; border-radius: 0; }
+  .row-poster { aspect-ratio: 16 / 10; margin: 0 0 1.8rem; border-radius: 0; }
+  .row-poster img { object-fit: cover; object-position: center; }
   .ai-card h3 { font-size: clamp(2.1rem, 9.5vw, 2.8rem); }
   .ai-card p { font-size: 1.05rem; }
   .principles, .facts { grid-template-columns: minmax(0, 1fr); }
@@ -449,13 +450,10 @@ button.row-poster { padding: 0; border: 0; background: none; width: 100%; cursor
 @keyframes lb-in { from { opacity: 0; transform: scale(0.97); } }
 
 @media (max-width: 600px) {
-  /* Chapters breathe more on a phone, and their heads sit centred. */
-  .work, .ai, .studio, .services, .exp, .contact { padding-block: clamp(4.5rem, 18vw, 6rem); }
-  .sect-rule { justify-content: center; text-align: center; flex-direction: column; align-items: center; gap: 0.35rem; }
-  .sect-note { text-align: center; }
-  .work-head, .studio-head, .ai-intro, .services-head, .exp-intro { text-align: center; justify-items: center; }
-  .work-head p, .studio-head p, .ai-intro p, .services-head p, .exp-intro p { margin-inline: auto; }
-  .work-title { justify-content: center; }
+  /* Chapters breathe more on a phone; everything sits on one left edge. */
+  .work, .ai, .studio, .services, .exp { padding-block: clamp(4rem, 16vw, 5.5rem); }
+  .contact { padding-block: clamp(4rem, 16vw, 5.5rem) 2.5rem; }
+  .sect-rule { gap: 1rem; }
   .lightbox { padding-top: 4.2rem; }
 }
 
@@ -550,3 +548,44 @@ button.row-poster { padding: 0; border: 0; background: none; width: 100%; cursor
   .wz-step { animation: none; }
   .fold-body, .wz-bar span { transition: none; }
 }
+
+.row-stack { display: none; }
+.sb-2 { display: inline; }
+@media (max-width: 899px) {
+  .row-stack { display: block; grid-column: 1 / -1; font-size: 0.9rem; font-weight: 600; color: #666; }
+  .row-meta { display: block; grid-column: 1 / -1; font-size: 0.95rem; color: #444; margin-top: -0.2rem; }
+  .row-btn { row-gap: 0.45rem; }
+  .row-arrow { grid-row: 2; grid-column: 2; font-size: 1.4rem; }
+  .studio-big { font-size: 11.2vw; margin-inline: 0; line-height: 0.9; }
+  .sb-2 { display: none; }
+  .foot-horizon { height: 4.5rem; }
+  .foot-sun { width: 8rem; }
+
+  /* Contact on phones: a short invitation in the page, the brief itself opens full screen. */
+  .brief-cta { display: grid; gap: 1.2rem; padding: 1.4rem; border: 1px solid var(--line-d); border-radius: 18px; background: #0f0f0f; }
+  .brief-cta p { color: #d6d6d6; font-size: 1.05rem; }
+  .brief-open { min-height: 58px; border-radius: 99px; background: var(--yellow); color: var(--black); font-weight: 900; font-stretch: 112%; font-size: 1.15rem; }
+  .contact-side > p:first-child { display: none; }
+  .sheet { position: fixed; inset: 0; z-index: 130; background: #0b0b0b; animation: sheet-in 0.4s var(--ease) both; }
+  .sheet .wizard { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 0; background: none; border: 0; border-radius: 0; padding: 0; min-height: 0; }
+  .wz-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem var(--pad); border-bottom: 1px solid var(--line-d); }
+  .wz-brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 900; font-stretch: 118%; font-size: 1.05rem; }
+  .wz-sun { width: 1.6rem; height: auto; color: var(--yellow); }
+  .wz-close { min-height: 44px; padding: 0 1.1rem; border-radius: 99px; border: 1.5px solid #333; font-weight: 700; }
+  .sheet .wz-top { padding: 1rem var(--pad) 0; }
+  .sheet .wz-step { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 1.2rem var(--pad) 1.5rem; gap: 1.2rem; }
+  .sheet .wz-q { font-size: clamp(1.7rem, 7.5vw, 2.2rem); }
+  .sheet .wz-opt { min-height: 50px; padding: 0.75rem 1rem; font-size: 1.02rem; }
+  .sheet .wz-opts { gap: 0.5rem; }
+  .sheet .wz-status { padding: 0 var(--pad); }
+  .sheet .wz-nav { padding: 0.8rem var(--pad) calc(0.8rem + env(safe-area-inset-bottom)); background: #0b0b0b; }
+}
+@media (max-width: 899px) {
+  .sheet .wz-nav.is-last { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.6rem; }
+  .sheet .wz-nav.is-last .wz-primary { grid-column: 1 / -1; }
+  .sheet .wz-nav.is-last .wz-secondary { min-height: 52px; font-size: 1rem; }
+}
+@keyframes sheet-in { from { transform: translateY(6%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+
+.wz-q:focus, .wz-q:focus-visible { outline: none; }

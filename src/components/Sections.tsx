@@ -375,13 +375,10 @@ export function Work() {
   const [open, setOpen] = useState<Project | null>(null);
   const [opener, setOpener] = useState<HTMLElement | null>(null);
   const [zoomed, setZoomed] = useState<{ p: Project; i: number; opener: HTMLElement } | null>(null);
-  const [all, setAll] = useState(false);
   const phone = useMedia(PHONE);
   const closeDrawer = useCallback(() => setOpen(null), []);
   const closeZoomed = useCallback(() => setZoomed(null), []);
   useSectionReveal(ref);
-  const SHOWN = 6;
-  const list = phone && !all ? projects.slice(0, SHOWN) : projects;
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -457,43 +454,30 @@ export function Work() {
         })}
       </ul>
       <ol className="rows" onPointerLeave={() => setHover(null)}>
-        {list.map((p, i) => (
+        {projects.map((p, i) => (
           <li key={p.id} className={`row${hover === i ? " is-on" : ""}`} onPointerEnter={() => setHover(i)}>
             <button type="button" className="row-btn" data-cursor="Open" onClick={(e) => show(p, e)} aria-haspopup="dialog">
               <span className="row-year">{p.year}</span>
               <span className="row-title">{p.title}</span>
               <span className="row-meta">{p.role}</span>
+              <span className="row-stack">{p.stack.slice(0, 4).join(", ")}</span>
               <span className="row-arrow" aria-hidden="true">
                 ↗
               </span>
             </button>
-            <button
-              type="button"
-              className="row-poster"
-              onClick={(e) => setZoomed({ p, i, opener: e.currentTarget })}
-              aria-label={`View ${p.title} full size`}
-            >
-              <Poster p={p} i={i} />
-            </button>
+            {phone && shots[p.id] && (
+              <button
+                type="button"
+                className="row-poster"
+                onClick={(e) => setZoomed({ p, i, opener: e.currentTarget })}
+                aria-label={`View ${p.title} full size`}
+              >
+                <Poster p={p} i={i} />
+              </button>
+            )}
           </li>
         ))}
       </ol>
-      {phone && (
-        <div className="more-wrap">
-          <button
-            type="button"
-            className="more-btn"
-            aria-expanded={all}
-            onClick={() => {
-              setAll(!all);
-              if (all) scrollToId("work");
-              else requestAnimationFrame(() => ScrollTrigger.refresh());
-            }}
-          >
-            {all ? "Show fewer projects" : `Show all ${projects.length} projects`}
-          </button>
-        </div>
-      )}
       {createPortal(<div className="preview" ref={preview} aria-hidden="true">
         <div className={`preview-in${hover !== null ? " is-on" : ""}`}>
           <div className="preview-reel" style={{ transform: `translateY(${-(hover ?? 0) * 100}%)` }}>
@@ -857,7 +841,7 @@ export function Studio() {
   useLayoutEffect(() => {
     if (reduced()) return;
     const ctx = gsap.context(() => {
-      gsap.fromTo(".studio-big", { xPercent: 8 }, { xPercent: -18, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: true } });
+      if (!window.matchMedia(PHONE).matches) gsap.fromTo(".studio-big", { xPercent: 8 }, { xPercent: -18, ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: true } });
       gsap.from(".eng", { y: 80, opacity: 0, stagger: 0.12, duration: 1, ease: "power3.out", scrollTrigger: { trigger: ".engs", start: "top 80%" } });
     }, ref);
     return () => ctx.revert();
@@ -866,7 +850,7 @@ export function Studio() {
     <section className="studio" id="studio" tabIndex={-1} ref={ref} aria-labelledby="h-studio">
       <div className="sect-bg" aria-hidden="true" />
       <p className="studio-big" aria-hidden="true">
-        ARKA LABS ARKA LABS
+        ARKA LABS<span className="sb-2"> ARKA LABS</span>
       </p>
       <Rule label="Arka Labs" note="Hire me directly" />
       <div className="studio-head">
@@ -971,7 +955,9 @@ export function Contact() {
   const phone = useMedia(PHONE);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
-  const moved = useRef(false);
+  const [sheetWanted, setSheet] = useState(false);
+  const sheet = sheetWanted && phone;
+  const opener = useRef<HTMLButtonElement>(null);
   const [f, setF] = useState<Fields>({ need: needs[0], budget: budgets[3], when: timelines[1], name: "", email: "", company: "", message: "" });
   const [errors, setErrors] = useState<Errors>({});
   const [sent, setSent] = useState<"" | "email" | "whatsapp">("");
@@ -989,8 +975,8 @@ export function Contact() {
       setF((x) => ({ ...x, need: (e as CustomEvent<string>).detail }));
       setDir(1);
       if (phone) {
-        moved.current = true;
         setStep((st) => (st === 0 ? 1 : st));
+        setSheet(true);
       } else {
         headingRef.current?.focus({ preventScroll: true });
         scrollToId("contact");
@@ -1007,20 +993,30 @@ export function Contact() {
     return () => ctx.revert();
   }, []);
 
-  useLayoutEffect(() => {
-    if (!phone || !moved.current) return;
-    moved.current = false;
-    const el = wizard.current;
-    if (!el) return;
-    el.querySelector<HTMLElement>(".wz-q")?.focus({ preventScroll: true });
-    const top = el.getBoundingClientRect().top;
-    if (top < 0 || top > window.innerHeight * 0.4) {
-      const lenis = getLenis();
-      const y = window.scrollY + top - 80;
-      if (lenis) lenis.scrollTo(y, { duration: 0.6 });
-      else window.scrollTo({ top: y, behavior: reduced() ? "auto" : "smooth" });
-    }
-  }, [step, phone, f]);
+  // The full-screen brief: the page behind it stops scrolling, Escape closes it, and focus goes to each new question.
+  useEffect(() => {
+    if (!sheet) return;
+    const lenis = getLenis();
+    lenis?.stop();
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSheet(false);
+    };
+    window.addEventListener("keydown", onKey);
+    const back = opener.current;
+    return () => {
+      lenis?.start();
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+      back?.focus({ preventScroll: true });
+    };
+  }, [sheet]);
+  useEffect(() => {
+    if (!sheet) return;
+    wizard.current?.querySelector<HTMLElement>(".wz-q")?.focus({ preventScroll: true });
+    wizard.current?.querySelector(".wz-step")?.scrollTo(0, 0);
+  }, [step, sheet]);
 
   useLayoutEffect(() => {
     if (copyResult?.status !== "fallback") return;
@@ -1038,7 +1034,6 @@ export function Contact() {
       clearCopy();
       setSent("");
     }
-    moved.current = true;
     setDir(to > step ? 1 : -1);
     setStep(Math.max(0, Math.min(STEPS - 1, to)));
   }
@@ -1177,8 +1172,16 @@ export function Contact() {
     ["The work", f.message.trim(), 4],
   ];
   const stepped = (
-    <form className="wizard" ref={wizard} onSubmit={onSubmit} noValidate aria-label="Project brief">
-      {draftNote}
+    <form className="wizard" ref={wizard} onSubmit={onSubmit} noValidate role="dialog" aria-modal="true" aria-label="Project brief">
+      <div className="wz-head">
+        <p className="wz-brand">
+          <SunMark className="wz-sun" />
+          Your brief
+        </p>
+        <button type="button" className="wz-close" onClick={() => setSheet(false)}>
+          Close
+        </button>
+      </div>
       <div className="wz-top">
         <p>
           Step {step + 1} of {STEPS}
@@ -1236,15 +1239,8 @@ export function Contact() {
                 </div>
               ))}
             </dl>
-            <div className="wz-send">
-              <button type="submit" className="wz-primary">
-                Send by email
-              </button>
-              <button type="button" className="wz-secondary" onClick={onWhatsApp}>
-                Send on WhatsApp
-              </button>
-              {copyButton}
-            </div>
+            {draftNote}
+            <div className="wz-extra">{copyButton}</div>
             {fallback}
           </>
         )}
@@ -1252,13 +1248,22 @@ export function Contact() {
       <p className="wz-status" role="status">
         {status}
       </p>
-      <div className="wz-nav">
+      <div className={`wz-nav${step === STEPS - 1 ? " is-last" : ""}`}>
+        {step === STEPS - 1 && (
+          <button type="submit" className="wz-primary">
+            Send by email
+          </button>
+        )}
         <button type="button" className="wz-back" onClick={() => go(step - 1)} disabled={step === 0}>
           Back
         </button>
-        {step < STEPS - 1 && (
+        {step < STEPS - 1 ? (
           <button type="submit" className="wz-next">
             Next
+          </button>
+        ) : (
+          <button type="button" className="wz-secondary" onClick={onWhatsApp}>
+            Send on WhatsApp
           </button>
         )}
       </div>
@@ -1311,7 +1316,20 @@ export function Contact() {
           </p>
         </div>
         {phone ? (
-          stepped
+          <div className="brief-cta">
+            <p>Six quick questions, about two minutes. Your answers become an email or WhatsApp message that you send yourself.</p>
+            <button
+              type="button"
+              className="brief-open"
+              ref={opener}
+              onClick={() => {
+                setSheet(true);
+              }}
+            >
+              {step > 0 ? "Continue your brief" : "Start your brief"}
+            </button>
+            {sheet && createPortal(<div className="sheet">{stepped}</div>, document.body)}
+          </div>
         ) : (
         <form className="form" onSubmit={onSubmit} noValidate>
           <Chips name="need" legend="What do you need?" options={needs} value={f.need} onPick={(v) => set("need", v)} />
