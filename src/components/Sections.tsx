@@ -1328,7 +1328,7 @@ export function Contact() {
             >
               {step > 0 ? "Continue your brief" : "Start your brief"}
             </button>
-            {sheet && createPortal(<div className="sheet">{stepped}</div>, document.body)}
+            {sheet && createPortal(<div className="sheet" data-lenis-prevent>{stepped}</div>, document.body)}
           </div>
         ) : (
         <form className="form" onSubmit={onSubmit} noValidate>
