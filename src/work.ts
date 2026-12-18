@@ -300,7 +300,7 @@ export const studioFacts = [
   { k: "Udyam number", v: "UDYAM-TN-34-0125177" },
   { k: "Classification", v: "MSME, Micro, computer programming (NIC 62011)" },
   { k: "Based in", v: "Chennai, Tamil Nadu" },
-  { k: "Works with", v: "Clients across India remotely, and on site in Chennai on request" },
+  { k: "Works with", v: "Clients worldwide, remotely, and on site in Chennai on request" },
 ];
 
 /* Products and brands I have built for. Linked where there is a public site. */

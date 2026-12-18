@@ -28,7 +28,9 @@ export function ParticleName() {
     let scatter = 0;
     const mouse = { x: -9999, y: -9999, on: false };
 
-    async function build() {
+    // fly: particles come in from below on first load. A rebuild after a resize puts them
+    // straight into place, so a resized window or a full-page screenshot never shows a scattered name.
+    async function build(fly: boolean) {
       const rect = canvas!.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = rect.width;
@@ -73,8 +75,9 @@ export function ParticleName() {
             next.push({
               hx: x,
               hy: y,
-              x: still ? x : Math.random() * w,
-              y: still ? y : h + Math.random() * h * 0.6,
+              // Start close to home (within a third of the hero) so the name is legible after a few frames.
+              x: still || !fly ? x : x + (Math.random() - 0.5) * w * 0.35,
+              y: still || !fly ? y : y + h * (0.25 + Math.random() * 0.35),
               vx: 0,
               vy: 0,
               s: gap * (0.42 + Math.random() * 0.22),
@@ -190,14 +193,22 @@ export function ParticleName() {
         if (Math.abs(r.width - lastW) < 2 && Math.abs(r.height - lastH) < 4) return;
         lastW = r.width;
         lastH = r.height;
-        build().then(() => (still ? drawStill() : wake()));
+        build(false).then(() => (still ? drawStill() : wake()));
       }, 150);
     };
 
-    build().then(() => {
+    let settleTimer = 0;
+    build(true).then(() => {
       if (still) drawStill();
       else wake();
       if (parts.length) canvas!.dataset.ready = "1";
+      // If frames are throttled (background tab, screenshot tools, slow devices), finish the
+      // intro by time: after 1.4 s any particle still flying is placed at home.
+      if (!still) settleTimer = window.setTimeout(() => {
+        if (mouse.on || scatter > 0) return;
+        for (const p of parts) { p.x = p.hx; p.y = p.hy; p.vx = 0; p.vy = 0; }
+        if (!raf) drawStill();
+      }, 1400);
     });
     if (!still) {
       window.addEventListener("pointermove", onMove, { passive: true });
@@ -207,6 +218,7 @@ export function ParticleName() {
     window.addEventListener("resize", onResize);
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(settleTimer);
       io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", onMove);

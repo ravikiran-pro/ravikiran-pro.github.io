@@ -22,13 +22,13 @@ export const person = {
 
 /* The "Now" line. Update the date whenever the line changes. */
 export const now = {
-  text: "Building the next Rquest milestone through Arka Labs, and working as a senior developer at Programming.com.",
-  updated: "14 Dec 2026",
+  text: "Building the next Rquest milestone through Arka Labs.",
+  updated: "18 Dec 2026",
 };
 
 export const hero = {
   offer: "I build full-stack products, AI features and workflow automation.",
-  engagement: `Through ${person.studio}, I take on remote software contracts and freelance projects for clients across India.`,
+  engagement: `Through ${person.studio}, I take on remote software contracts and freelance projects for clients worldwide.`,
 };
 
 export const about = {
@@ -84,83 +84,42 @@ export const engagements = [
   },
 ];
 
-/* Services: what clients hire for now. Proof is shown only where there is real, checkable work behind it. */
+/* Services: six offers, led by the contracts I want most. Proof is shown only where there is real, checkable work behind it. */
 export type Offering = { title: string; body: string; stack: string; need: string; proof?: { label: string; href?: string } };
 export const offerings: Offering[] = [
   {
-    title: "Product builds",
-    body: "Marketplaces, portals and SaaS products, from a written scope to launch. Accounts, payments, admin and a staging link every week.",
-    stack: "React, Next.js, Node, PostgreSQL",
-    need: "Product build",
-    proof: { label: "Rquest, a marketplace in build", href: "https://github.com/ravikiran-pro/rquest" },
+    title: "SaaS development",
+    body: "Multi-tenant products with sign-in, roles, subscriptions and an admin dashboard, from a written scope to launch, with a staging link every week.",
+    stack: "React, Next.js, Node, PostgreSQL, Prisma",
+    need: "SaaS product",
+    proof: { label: "Audio Digest, a multi-tenant CME platform", href: "https://www.audio-digest.org" },
   },
   {
-    title: "AI chat and assistants",
-    body: "Chat that answers from your own documents and calls your tools, with streaming replies, history and an approval step before anything changes.",
-    stack: "OpenAI, AI SDK, retrieval, tool calling",
-    need: "AI chat or AI tools",
-    proof: { label: "Colabo, a team assistant, at Crayon'd" },
+    title: "Marketplaces",
+    body: "Buyer and seller apps with catalogues, bulk import, search by location, chat that turns into quotes, checkout and a merchant dashboard.",
+    stack: "React, Express, PostgreSQL, Socket.IO",
+    need: "Marketplace",
+    proof: { label: "Rquest, live in production", href: "https://rquest.onrender.com" },
   },
   {
-    title: "AI tools and pipelines",
-    body: "Content drafting, data extraction and test generation that run on a schedule, with typed output, retries and a cost ceiling.",
-    stack: "Mastra, LangChain, structured output",
-    need: "AI chat or AI tools",
-    proof: { label: "Course-writing workflow on Mastra", href: "https://github.com/ravikiran-pro/learning-platform-mastra" },
+    title: "APIs and backend",
+    body: "REST and GraphQL APIs on Node and PostgreSQL, with migrations, sign-in, roles and rate limits. Kafka events and rule engines where several services have to agree.",
+    stack: "Node, Fastify, GraphQL, Kafka, Prisma",
+    need: "API or backend",
+    proof: { label: "CaratLane modules on Lambda and Kafka" },
+  },
+  {
+    title: "AI integrations",
+    body: "Chat that answers from your documents and calls your tools, and pipelines for drafting, extraction and test generation. Model output is checked against a schema before it is stored or shown, and actions wait for approval.",
+    stack: "OpenAI, AI SDK, Mastra, LangChain",
+    need: "AI integration",
+    proof: { label: "Colabo, a team assistant", href: "https://gitlab.com/Ravikiran412/colabo-ia" },
   },
   {
     title: "Workflow automation",
     body: "Flows that join your CRM, inbox, sheets, WhatsApp and AI agents, so leads, invoices and follow-ups move on their own. Low-code tools for flows your team will edit, code-first tools for flows that must not fail. Self-hosted if the data must stay with you.",
     stack: "n8n, Make, Zapier, Activepieces, Temporal, Inngest, Trigger.dev",
     need: "Workflow automation",
-  },
-  {
-    title: "Component libraries",
-    body: "One set of React components and design tokens that every team and product uses, documented and versioned like any other package.",
-    stack: "React, TypeScript, design tokens",
-    need: "Component library or package",
-    proof: { label: "QDM component library for AINQA" },
-  },
-  {
-    title: "Rule engines",
-    body: "Pricing, eligibility, alerts and approvals kept as rules your team can change, so a new policy doesn't wait for a release.",
-    stack: "Node, JSON rules, Kafka",
-    need: "Backend, events or rules",
-    proof: { label: "kafka-alert-rule-engine", href: "https://github.com/ravikiran-pro/kafka-alert-rule-engine" },
-  },
-  {
-    title: "Kafka and event streaming",
-    body: "Orders, payments and alerts passed between services as events, with retries and replays when a service is slow or down.",
-    stack: "Kafka, AWS Lambda, Node",
-    need: "Backend, events or rules",
-    proof: { label: "CaratLane modules on Lambda and Kafka" },
-  },
-  {
-    title: "CDN and media delivery",
-    body: "Images resized on request and cached at the edge, long cache rules for static files, and small proxies on Cloudflare Workers.",
-    stack: "Cloudflare Workers, caching, image resizing",
-    need: "DevOps, CDN or speed",
-    proof: { label: "ImageCDN and simple-proxy", href: "https://github.com/ravikiran-pro/ImageCDN" },
-  },
-  {
-    title: "Plugins and npm packages",
-    body: "Editor extensions, SDKs for your API and shared internal packages, typed and published so other teams can install them.",
-    stack: "TypeScript, npm, Tiptap",
-    need: "Component library or package",
-    proof: { label: "Real-time Tiptap editor", href: "https://github.com/ravikiran-pro/docs-collab" },
-  },
-  {
-    title: "DevOps and architecture",
-    body: "Docker, CI and cloud set up so a deploy is one step and a rollback is another, with service boundaries planned before the code grows.",
-    stack: "Docker, GitHub Actions, AWS, Vercel",
-    need: "DevOps, CDN or speed",
-  },
-  {
-    title: "Backend and APIs",
-    body: "REST and GraphQL APIs on Node and PostgreSQL, with versioned migrations, sign-in, roles and rate limits.",
-    stack: "Node, Fastify, GraphQL, Prisma",
-    need: "Backend, events or rules",
-    proof: { label: "Fastify API starter", href: "https://github.com/ravikiran-pro/node-fastify-boilerplate" },
   },
   {
     title: "Audit and rescue",
@@ -171,6 +130,6 @@ export const offerings: Offering[] = [
   },
 ];
 
-export const needs = ["Product build", "AI chat or AI tools", "Workflow automation", "Backend, events or rules", "Component library or package", "DevOps, CDN or speed", "Codebase audit", "Full-time role", "Something else"];
+export const needs = ["SaaS product", "Marketplace", "API or backend", "AI integration", "Workflow automation", "Codebase audit", "Full-time role", "Something else"];
 export const timelines = ["This month", "In 1 to 3 months", "Later this year", "Just exploring"];
-export const budgets = ["Under ₹1 lakh", "₹1 to 5 lakh", "₹5 to 15 lakh", "Not sure yet", "Not a project (hiring)"];
+export const budgets = ["Under ₹1 lakh / $1k", "₹1 to 5 lakh / $1k to 6k", "₹5 to 15 lakh / $6k to 18k", "Not sure yet", "Not a project (hiring)"];

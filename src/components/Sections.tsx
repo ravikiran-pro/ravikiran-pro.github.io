@@ -795,7 +795,7 @@ export function Services() {
       <div className="services-head">
         <h2 id="h-services">What I build for clients</h2>
         <p>
-          From AI chat to Kafka pipelines. Where I have shipped the work before, the card names the project.
+          SaaS products, marketplaces, APIs and AI integrations first, then automation and audits. Where I have shipped the work before, the card names the project.
         </p>
       </div>
       <ul className="offers">
