@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { person } from "../content";
 import { finePointer, gsap, magnetic, reduced } from "../motion";
+
+const noop = () => () => {};
 
 /* A dot that follows the pointer and a ring that trails it. Over [data-cursor] the ring grows and shows a word. */
 export function Cursor() {
   const dot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const [label, setLabel] = useState("");
-  const [on] = useState(() => finePointer() && !reduced());
+  // Off in the build-time render and during hydration, then on for a fine pointer without reduced motion.
+  const on = useSyncExternalStore(noop, () => finePointer() && !reduced(), () => false);
 
   useEffect(() => {
     if (!on) return;

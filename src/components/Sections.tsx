@@ -5,11 +5,19 @@ import skillsData from "../data/skills.json";
 import educationData from "../data/education.json";
 import { about, aiPatterns, budgets, engagements, hero, needs, now, offerings, person, principles, timelines } from "../content";
 import { clients, openRecord, projects, references, studioFacts, type Project } from "../work";
+import { casePath, caseStudies } from "../seo";
 import { finePointer, getLenis, gsap, holdPage, lockPage, magnetic, reduced, ScrollTrigger, scrollToId } from "../motion";
 import { ParticleName } from "./ParticleName";
 import { SunMark } from "./Chrome";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+/* False in the build-time render and during hydration, true once the page is live in the browser.
+   Portals into document.body wait for it, because the prerendered HTML has nothing to match them. */
+const noop = () => () => {};
+function useClient() {
+  return useSyncExternalStore(noop, () => true, () => false);
+}
 
 /* Phones and small tablets get their own patterns: folds instead of long lists, and a step-by-step brief. */
 const PHONE = "(max-width: 899px)";
@@ -21,6 +29,8 @@ function useMedia(q: string) {
       return () => m.removeEventListener("change", cb);
     },
     () => window.matchMedia(q).matches,
+    // The build-time render uses the desktop layout; phones switch on first render in the browser.
+    () => false,
   );
 }
 
@@ -350,7 +360,19 @@ export function Stats() {
 /* ---------- Work ---------- */
 
 function Poster({ p, i }: { p: Project; i: number }) {
-  if (shots[p.id]) return <img src={shots[p.id]} alt="" width={1440} height={900} loading="lazy" decoding="async" />;
+  if (shots[p.id])
+    return (
+      <img
+        src={shots[p.id]}
+        srcSet={`${shots[p.id].replace(".webp", "-720.webp")} 720w, ${shots[p.id]} 1440w`}
+        sizes="(max-width: 899px) 100vw, 50vw"
+        alt=""
+        width={1440}
+        height={900}
+        loading="lazy"
+        decoding="async"
+      />
+    );
   const tone = ["p-yellow", "p-black", "p-white"][i % 3];
   const { name, line } = splitTitle(p);
   const multi = name.includes(" ");
@@ -376,6 +398,7 @@ export function Work() {
   const [opener, setOpener] = useState<HTMLElement | null>(null);
   const [zoomed, setZoomed] = useState<{ p: Project; i: number; opener: HTMLElement } | null>(null);
   const phone = useMedia(PHONE);
+  const client = useClient();
   const closeDrawer = useCallback(() => setOpen(null), []);
   const closeZoomed = useCallback(() => setZoomed(null), []);
   useSectionReveal(ref);
@@ -478,7 +501,7 @@ export function Work() {
           </li>
         ))}
       </ol>
-      {createPortal(<div className="preview" ref={preview} aria-hidden="true">
+      {client && createPortal(<div className="preview" ref={preview} aria-hidden="true">
         <div className={`preview-in${hover !== null ? " is-on" : ""}`}>
           <div className="preview-reel" style={{ transform: `translateY(${-(hover ?? 0) * 100}%)` }}>
             {projects.map((p, i) => (
@@ -624,9 +647,10 @@ function Drawer({ p, onClose, restore }: { p: Project | null; onClose: () => voi
               <li key={s}>{s}</li>
             ))}
           </ul>
-          {d.links && (
+          {(d.links || caseStudies.includes(d)) && (
             <p className="d-links">
-              {d.links.map((l) => (
+              {caseStudies.includes(d) && <a href={casePath(d).slice(1)}>Open the case study page</a>}
+              {d.links?.map((l) => (
                 <a key={l.href} href={l.href} {...ext}>
                   {l.label} <span aria-hidden="true">↗</span>
                 </a>
@@ -816,8 +840,8 @@ export function Services() {
                 ) : (
                   <span />
                 )}
-                <button type="button" className="offer-ask" onClick={() => pickNeed(o.need)} aria-label={`Ask about ${o.title}`}>
-                  Ask about this
+                <button type="button" className="offer-ask" onClick={() => pickNeed(o.need)}>
+                  Ask about this<span className="sr-only">: {o.title}</span>
                 </button>
               </div>
             </Fold>
@@ -1444,6 +1468,16 @@ export function Footer() {
             ))}
           </ul>
         </div>
+        <nav className="foot-col" aria-label="Case studies">
+          <h3>Case studies</h3>
+          <ul>
+            {caseStudies.slice(0, 6).map((p) => (
+              <li key={p.id}>
+                <a href={casePath(p).slice(1)}>{splitTitle(p).name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div className="foot-col">
           <h3>Contact</h3>
           <ul>

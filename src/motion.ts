@@ -6,8 +6,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 export { gsap, ScrollTrigger };
 
-export const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-export const finePointer = () => window.matchMedia("(pointer: fine)").matches;
+// Both read false during the build-time render, where there is no window.
+export const reduced = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const finePointer = () => typeof window !== "undefined" && window.matchMedia("(pointer: fine)").matches;
 
 let lenis: Lenis | null = null;
 
