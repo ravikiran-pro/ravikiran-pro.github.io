@@ -986,7 +986,6 @@ export function Contact() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const wizard = useRef<HTMLFormElement>(null);
-  const fallbackRef = useRef<HTMLTextAreaElement>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
   const phone = useMedia(PHONE);
   const [step, setStep] = useState(0);
@@ -996,20 +995,16 @@ export function Contact() {
   const opener = useRef<HTMLButtonElement>(null);
   const [f, setF] = useState<Fields>({ need: needs[0], budget: budgets[3], when: timelines[1], name: "", email: "", company: "", message: "" });
   const [errors, setErrors] = useState<Errors>({});
-  const [sent, setSent] = useState<"" | "sending" | "sent" | "failed" | "email" | "whatsapp">("");
+  const [sent, setSent] = useState<"" | "sending" | "sent" | "failed">("");
   const [sendError, setSendError] = useState("");
   const [trap, setTrap] = useState("");
   const warmed = useRef(false);
   const [copied, setCopied] = useState(false);
-  const [copyResult, setCopyResult] = useState<{ status: "copied" | "fallback" } | null>(null);
-  const copyRequest = useRef(0);
 
   useEffect(() => (btn.current && !phone ? magnetic(btn.current, 0.4) : undefined), [phone]);
   useEffect(() => {
     // A service card's "Ask about this" preselects what the visitor needs; on a phone the brief moves on to the budget.
     const onPick = (e: Event) => {
-      copyRequest.current++;
-      setCopyResult(null);
       setSent("");
       setF((x) => ({ ...x, need: (e as CustomEvent<string>).detail }));
       setDir(1);
@@ -1061,20 +1056,8 @@ export function Contact() {
   useEffect(() => {
     if (sent === "sent") doneRef.current?.focus({ preventScroll: true });
   }, [sent]);
-  useLayoutEffect(() => {
-    if (copyResult?.status !== "fallback") return;
-    fallbackRef.current?.focus();
-    fallbackRef.current?.select();
-  }, [copyResult]);
-
-  function clearCopy() {
-    copyRequest.current++;
-    setCopyResult(null);
-  }
-
   function go(to: number) {
     if (step === STEPS - 1) {
-      clearCopy();
       setSent("");
     }
     setDir(to > step ? 1 : -1);
@@ -1085,7 +1068,6 @@ export function Contact() {
     setF((x) => ({ ...x, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
     setSent("");
-    clearCopy();
   }
 
   function check(keys: ("name" | "email" | "message")[] = ["name", "email", "message"]) {
@@ -1099,11 +1081,6 @@ export function Contact() {
     return !first;
   }
 
-  const brief = () => {
-    const head = [`Name: ${f.name.trim()}`, `Email: ${f.email.trim()}`, f.company.trim() && `Company or link: ${f.company.trim()}`, `Looking for: ${f.need}`, `Budget: ${f.budget}`, `Start: ${f.when}`];
-    return `${head.filter(Boolean).join("\n")}\n\n${f.message.trim()}`;
-  };
-
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (phone && step < STEPS - 1) {
@@ -1111,7 +1088,6 @@ export function Contact() {
       return;
     }
     if (sent === "sending" || !check()) return;
-    clearCopy();
     void sendBrief();
   }
 
@@ -1144,13 +1120,6 @@ export function Contact() {
     }
   }
 
-  function onEmail() {
-    if (!check()) return;
-    clearCopy();
-    setSent("email");
-    window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(`${f.need}: ${f.name.trim()}`)}&body=${encodeURIComponent(brief())}`;
-  }
-
   function startOver() {
     setF((x) => ({ ...x, message: "", company: "" }));
     setSent("");
@@ -1165,13 +1134,6 @@ export function Contact() {
     go(step + 1);
   }
 
-  function onWhatsApp() {
-    if (!check()) return;
-    clearCopy();
-    setSent("whatsapp");
-    window.open(`https://wa.me/${person.whatsapp}?text=${encodeURIComponent(brief())}`, "_blank", "noopener,noreferrer");
-  }
-
   async function copyEmail() {
     try {
       await navigator.clipboard.writeText(person.email);
@@ -1182,23 +1144,6 @@ export function Contact() {
     }
   }
 
-  async function copyBrief() {
-    if (!check()) return;
-    const request = ++copyRequest.current;
-    const text = brief();
-    setSent("");
-    setCopyResult(null);
-    try {
-      await navigator.clipboard.writeText(text);
-      if (request === copyRequest.current) setCopyResult({ status: "copied" });
-    } catch {
-      if (request === copyRequest.current) setCopyResult({ status: "fallback" });
-    }
-  }
-
-  const draftNote = (
-    <p className="contact-note">Your brief comes straight to my inbox and I reply to the email you give. Nothing is stored on this site.</p>
-  );
   const trapField = (
     <label className="hp" aria-hidden="true">
       Leave this empty
@@ -1206,16 +1151,6 @@ export function Contact() {
     </label>
   );
   const sending = sent === "sending";
-  const failActions = sent === "failed" && (
-    <div className="send-fallback">
-      <button type="button" className={phone ? "wz-secondary" : "send-wa"} onClick={onEmail}>
-        Send by email
-      </button>
-      <button type="button" className={phone ? "wz-secondary" : "send-wa"} onClick={onWhatsApp}>
-        {phone ? "WhatsApp" : "Send on WhatsApp"}
-      </button>
-    </div>
-  );
   const done = (
     <div className="brief-done">
       <h3 tabIndex={-1} ref={doneRef}>Brief sent</h3>
@@ -1224,32 +1159,11 @@ export function Contact() {
       </p>
     </div>
   );
-  const copyButton = (
-    <button type="button" className={phone ? "wz-secondary" : "copy-brief"} onClick={copyBrief}>
-      Copy brief
-    </button>
-  );
-  const fallback = copyResult?.status === "fallback" && (
-    <div className="brief-fallback">
-      <label htmlFor="brief-fallback">Select and copy your brief</label>
-      <textarea id="brief-fallback" ref={fallbackRef} readOnly value={brief()} rows={6} />
-    </div>
-  );
   const status = sending
     ? "Sending your brief…"
-    : sent === "sent"
-      ? `Brief sent. I'll reply within ${person.reply}.`
-      : sent === "failed"
-        ? `${sendError || "The brief could not be sent from here."} Send it by email or WhatsApp instead, with your answers filled in.`
-        : sent === "email"
-    ? "Your email app should now be open with the brief filled in. Press send there."
-    : sent === "whatsapp"
-      ? "WhatsApp should now be open with the brief filled in. Press send there."
-      : copyResult?.status === "copied"
-        ? "Brief copied. Paste it into your email or message app."
-        : copyResult?.status === "fallback"
-          ? "Clipboard is unavailable here. Select and copy the brief manually."
-          : "";
+    : sent === "failed"
+      ? `${sendError || "Your brief didn't send."} Please try again in a moment.`
+      : "";
 
   const field = (k: keyof Fields) => ({
     id: `f-${k}`,
@@ -1371,16 +1285,12 @@ export function Contact() {
                   </div>
                 ))}
               </dl>
-              {draftNote}
-              {failActions && <div className="wz-extra">{copyButton}</div>}
-              {fallback}
             </>
           )}
         </div>
         <p className="wz-status" role="status">
           {status}
         </p>
-        {phone && failActions}
         <div className={`wz-nav${step === STEPS - 1 ? " is-last" : ""}`}>
           {step === STEPS - 1 && (
             <button type="submit" className="wz-primary" disabled={sending} aria-busy={sending}>
@@ -1431,12 +1341,6 @@ export function Contact() {
               WhatsApp {person.phone}
             </a>
           </div>
-          {!phone && draftNote}
-          <ol className="next">
-            <li>You send the brief from this page. It comes straight to my inbox.</li>
-            <li>We talk for 30 minutes about scope, timeline and budget.</li>
-            <li>You get a written scope with milestones and a fixed price.</li>
-          </ol>
           <p className="socials">
             <a href={person.github} {...ext}>
               GitHub
@@ -1507,9 +1411,6 @@ export function Contact() {
               <span>{sending ? "Sending…" : sent === "failed" ? "Try again" : "Send brief"}</span>
             </button>
             <div className="form-alt">
-              {failActions}
-              {failActions && copyButton}
-              {fallback}
               <p role="status">{status}</p>
             </div>
           </div>

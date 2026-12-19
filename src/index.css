@@ -631,8 +631,6 @@ button.row-poster { padding: 0; border: 0; background: none; width: 100%; cursor
 .svc-work h3 a { color: var(--white); text-decoration-color: var(--yellow); text-underline-offset: 0.2em; }
 .svc-work-meta { color: #a9a9a9; font-size: 0.95rem; margin-bottom: 0.5rem; }
 .svc-work p:not(.svc-work-meta) { max-width: 62ch; color: #dcdcdc; line-height: 1.6; }
-.svc-steps { display: grid; gap: 0.8rem; list-style: decimal; padding-left: 1.4rem; max-width: 62ch; color: #dcdcdc; font-size: 1.1rem; line-height: 1.5; }
-.svc-steps li::marker { color: var(--yellow); font-weight: 800; }
 .svc-faq { display: grid; gap: 1.6rem; }
 .svc-faq h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.45rem; }
 .svc-faq p { max-width: 62ch; color: #dcdcdc; font-size: 1.05rem; line-height: 1.6; }
@@ -651,9 +649,6 @@ button.row-poster { padding: 0; border: 0; background: none; width: 100%; cursor
 /* Brief sending */
 .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 .send:disabled, .wz-primary:disabled { opacity: 0.7; cursor: progress; }
-.send-fallback { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; }
 .brief-done h3 { font-stretch: 112%; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.02em; margin-bottom: 0.6rem; outline: none; }
 .brief-done p { max-width: 44ch; font-size: 1.1rem; line-height: 1.5; }
 .form-sent { display: grid; align-content: start; gap: 1.6rem; }
-.sheet .send-fallback { padding: 0.6rem var(--pad) 0; }
-.sheet .send-fallback button { flex: 1; }

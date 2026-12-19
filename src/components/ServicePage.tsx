@@ -4,12 +4,6 @@ import { servicePages, servicePath, type ServicePage as Service } from "../servi
 import { projects } from "../work";
 import { Crumbs, Cta, ext, PageFoot, PageTop, to } from "./StaticPage";
 
-const steps = [
-  "You send a short brief from the contact form. It comes straight to my inbox.",
-  "We talk for 30 minutes about scope, timeline and budget.",
-  "You get a written scope with milestones and a fixed price.",
-];
-
 export function ServicePageView({ s, root }: { s: Service; root: string }) {
   const work = s.projects.map((id) => projects.find((p) => p.id === id)!).filter(Boolean);
   const others = servicePages.filter((o) => o.slug !== s.slug);
@@ -71,15 +65,6 @@ export function ServicePageView({ s, root }: { s: Service; root: string }) {
               <li key={t}>{t}</li>
             ))}
           </ul>
-        </section>
-
-        <section className="case-part" aria-labelledby="s-how">
-          <h2 id="s-how">How a project starts</h2>
-          <ol className="svc-steps">
-            {steps.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ol>
         </section>
 
         <section className="case-part" aria-labelledby="s-faq">
