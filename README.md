@@ -52,7 +52,6 @@ On Render this is one web service: build `npm ci && npm run build`, start `npm s
 
 | Variable | Value |
 |---|---|
-| `NODE_ENV` | `production` |
 | `EMAIL_PROVIDER` | `brevo` or `resend` |
 | `EMAIL_FROM` | a sender the provider has verified, e.g. `Arka Labs <sender@domain>` |
 | `BREVO_API_KEY` or `RESEND_API_KEY` | the provider key |

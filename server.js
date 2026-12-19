@@ -22,7 +22,7 @@ const PROVIDER = (process.env.EMAIL_PROVIDER || "brevo").toLowerCase();
 const EMAIL_FROM = process.env.EMAIL_FROM || "";
 const BRIEF_TO = process.env.BRIEF_TO || "proraviki@gmail.com";
 const ORIGINS = new Set(["https://arkalabs.xyz", "https://www.arkalabs.xyz"]);
-const DEV = process.env.NODE_ENV !== "production";
+const DEV = process.env.NODE_ENV === "development";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
