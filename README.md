@@ -42,6 +42,26 @@ npm run check:links
 
 `npm run check:links` checks the HTTP status of every external link (pass a URL, such as `https://arkalabs.xyz`, to check a deployed site).
 
+## Server and the brief form
+
+`server.js` runs the whole site as one Node process (no dependencies): it serves the prerendered
+pages in `dist/` with cache headers and compression, and `POST /api/brief` emails the contact form
+to `BRIEF_TO`. Build with `npm run build`, then `npm start`.
+
+On Render this is one web service: build `npm ci && npm run build`, start `npm start`.
+
+| Variable | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `EMAIL_PROVIDER` | `brevo` or `resend` |
+| `EMAIL_FROM` | a sender the provider has verified, e.g. `Arka Labs <sender@domain>` |
+| `BREVO_API_KEY` or `RESEND_API_KEY` | the provider key |
+| `BRIEF_TO` | optional, defaults to proraviki@gmail.com |
+
+The endpoint only ever mails `BRIEF_TO`, sets Reply-To to the visitor, accepts same-site requests,
+limits each address to 5 briefs per 10 minutes and drops anything that fills the hidden field. If
+sending fails, the form offers email and WhatsApp with the brief filled in.
+
 ## Old addresses
 
 Pages served from `ravikiran-portfolio.onrender.com` or `ravikiran-pro.github.io` move visitors to the same path on https://arkalabs.xyz, but only once `https://arkalabs.xyz/redirect-probe.svg` loads, so nothing redirects before the domain serves this site. Every page also names the arkalabs.xyz address as canonical.

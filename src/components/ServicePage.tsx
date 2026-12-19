@@ -5,7 +5,7 @@ import { projects } from "../work";
 import { Crumbs, Cta, ext, PageFoot, PageTop, to } from "./StaticPage";
 
 const steps = [
-  "You send a short brief by email or WhatsApp.",
+  "You send a short brief from the contact form. It comes straight to my inbox.",
   "We talk for 30 minutes about scope, timeline and budget.",
   "You get a written scope with milestones and a fixed price.",
 ];

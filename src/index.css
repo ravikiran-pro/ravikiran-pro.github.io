@@ -647,3 +647,13 @@ button.row-poster { padding: 0; border: 0; background: none; width: 100%; cursor
 .offer h3 a { color: inherit; text-decoration: none; background: linear-gradient(currentColor, currentColor) left bottom / 0% 2px no-repeat; transition: background-size 0.4s var(--ease); }
 .offer h3 a:hover, .offer h3 a:focus-visible { background-size: 100% 2px; }
 .offer-more { display: inline-block; margin: 0.2rem 0 0.8rem; font-weight: 700; color: inherit; text-decoration-color: var(--yellow); text-underline-offset: 0.2em; }
+
+/* Brief sending */
+.hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.send:disabled, .wz-primary:disabled { opacity: 0.7; cursor: progress; }
+.send-fallback { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; }
+.brief-done h3 { font-stretch: 112%; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.02em; margin-bottom: 0.6rem; outline: none; }
+.brief-done p { max-width: 44ch; font-size: 1.1rem; line-height: 1.5; }
+.form-sent { display: grid; align-content: start; gap: 1.6rem; }
+.sheet .send-fallback { padding: 0.6rem var(--pad) 0; }
+.sheet .send-fallback button { flex: 1; }

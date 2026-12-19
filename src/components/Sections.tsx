@@ -987,6 +987,7 @@ export function Contact() {
   const btn = useRef<HTMLButtonElement>(null);
   const wizard = useRef<HTMLFormElement>(null);
   const fallbackRef = useRef<HTMLTextAreaElement>(null);
+  const doneRef = useRef<HTMLHeadingElement>(null);
   const phone = useMedia(PHONE);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
@@ -995,7 +996,10 @@ export function Contact() {
   const opener = useRef<HTMLButtonElement>(null);
   const [f, setF] = useState<Fields>({ need: needs[0], budget: budgets[3], when: timelines[1], name: "", email: "", company: "", message: "" });
   const [errors, setErrors] = useState<Errors>({});
-  const [sent, setSent] = useState<"" | "email" | "whatsapp">("");
+  const [sent, setSent] = useState<"" | "sending" | "sent" | "failed" | "email" | "whatsapp">("");
+  const [sendError, setSendError] = useState("");
+  const [trap, setTrap] = useState("");
+  const warmed = useRef(false);
   const [copied, setCopied] = useState(false);
   const [copyResult, setCopyResult] = useState<{ status: "copied" | "fallback" } | null>(null);
   const copyRequest = useRef(0);
@@ -1031,6 +1035,7 @@ export function Contact() {
   // The full-screen brief: the page behind it stops scrolling, Escape closes it, and focus goes to each new question.
   useEffect(() => {
     if (!sheet) return;
+    warm();
     const lenis = getLenis();
     lenis?.stop();
     const prev = document.body.style.overflow;
@@ -1053,6 +1058,9 @@ export function Contact() {
     wizard.current?.querySelector(".wz-step")?.scrollTo(0, 0);
   }, [step, sheet]);
 
+  useEffect(() => {
+    if (sent === "sent") doneRef.current?.focus({ preventScroll: true });
+  }, [sent]);
   useLayoutEffect(() => {
     if (copyResult?.status !== "fallback") return;
     fallbackRef.current?.focus();
@@ -1102,10 +1110,53 @@ export function Contact() {
       next();
       return;
     }
+    if (sent === "sending" || !check()) return;
+    clearCopy();
+    void sendBrief();
+  }
+
+  // Wakes the server before the visitor reaches Send, so a sleeping instance is ready in time.
+  function warm() {
+    if (warmed.current) return;
+    warmed.current = true;
+    fetch("/api/health", { cache: "no-store" }).catch(() => {});
+  }
+
+  async function sendBrief() {
+    setSent("sending");
+    setSendError("");
+    try {
+      const r = await fetch("/api/brief", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...f, name: f.name.trim(), email: f.email.trim(), company: f.company.trim(), message: f.message.trim(), website: trap, page: window.location.pathname }),
+        signal: AbortSignal.timeout(90_000),
+      });
+      const data = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (!r.ok || !data.ok) {
+        setSendError(data.error ?? "");
+        setSent("failed");
+        return;
+      }
+      setSent("sent");
+    } catch {
+      setSent("failed");
+    }
+  }
+
+  function onEmail() {
     if (!check()) return;
     clearCopy();
     setSent("email");
     window.location.href = `mailto:${person.email}?subject=${encodeURIComponent(`${f.need}: ${f.name.trim()}`)}&body=${encodeURIComponent(brief())}`;
+  }
+
+  function startOver() {
+    setF((x) => ({ ...x, message: "", company: "" }));
+    setSent("");
+    setSendError("");
+    setDir(-1);
+    setStep(0);
   }
 
   function next() {
@@ -1146,7 +1197,32 @@ export function Contact() {
   }
 
   const draftNote = (
-    <p className="contact-note">The brief opens as a draft in your email or WhatsApp app. You send it from there. Nothing is stored on this site.</p>
+    <p className="contact-note">Your brief comes straight to my inbox and I reply to the email you give. Nothing is stored on this site.</p>
+  );
+  const trapField = (
+    <label className="hp" aria-hidden="true">
+      Leave this empty
+      <input tabIndex={-1} autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} />
+    </label>
+  );
+  const sending = sent === "sending";
+  const failActions = sent === "failed" && (
+    <div className="send-fallback">
+      <button type="button" className={phone ? "wz-secondary" : "send-wa"} onClick={onEmail}>
+        Send by email
+      </button>
+      <button type="button" className={phone ? "wz-secondary" : "send-wa"} onClick={onWhatsApp}>
+        {phone ? "WhatsApp" : "Send on WhatsApp"}
+      </button>
+    </div>
+  );
+  const done = (
+    <div className="brief-done">
+      <h3 tabIndex={-1} ref={doneRef}>Brief sent</h3>
+      <p>
+        Thanks, {f.name.trim().split(" ")[0]}. It's in my inbox now. I'll reply to {f.email.trim()} within {person.reply}.
+      </p>
+    </div>
   );
   const copyButton = (
     <button type="button" className={phone ? "wz-secondary" : "copy-brief"} onClick={copyBrief}>
@@ -1159,7 +1235,13 @@ export function Contact() {
       <textarea id="brief-fallback" ref={fallbackRef} readOnly value={brief()} rows={6} />
     </div>
   );
-  const status = sent === "email"
+  const status = sending
+    ? "Sending your brief…"
+    : sent === "sent"
+      ? `Brief sent. I'll reply within ${person.reply}.`
+      : sent === "failed"
+        ? `${sendError || "The brief could not be sent from here."} Send it by email or WhatsApp instead, with your answers filled in.`
+        : sent === "email"
     ? "Your email app should now be open with the brief filled in. Press send there."
     : sent === "whatsapp"
       ? "WhatsApp should now be open with the brief filled in. Press send there."
@@ -1217,91 +1299,105 @@ export function Contact() {
           Close
         </button>
       </div>
-      <div className="wz-top">
-        <p>
-          Step {step + 1} of {STEPS}
-        </p>
-        <div className="wz-bar" aria-hidden="true">
-          <span style={{ transform: `scaleX(${(step + 1) / STEPS})` }} />
+      {trapField}
+      {sent === "sent" ? (
+        <>
+          <div className="wz-step">{done}</div>
+          <div className="wz-nav is-last">
+            <button type="button" className="wz-primary" onClick={() => setSheet(false)}>
+              Close
+            </button>
+            <button type="button" className="wz-back" onClick={startOver}>
+              Send another brief
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+        <div className="wz-top">
+          <p>
+            Step {step + 1} of {STEPS}
+          </p>
+          <div className="wz-bar" aria-hidden="true">
+            <span style={{ transform: `scaleX(${(step + 1) / STEPS})` }} />
+          </div>
         </div>
-      </div>
-      <div className="wz-step" key={step} style={{ "--from": `${dir * 28}px` } as React.CSSProperties}>
-        <h3 className="wz-q" id={`wz-q-${step}`} tabIndex={-1}>
-          {questions[step]}
-        </h3>
-        {step === 0 && options("need", needs)}
-        {step === 1 && options("budget", budgets)}
-        {step === 2 && options("when", timelines)}
-        {step === 3 && (
-          <div className="wz-fields">
-            <label htmlFor="f-name">
-              Your name
-              <input {...field("name")} value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" enterKeyHint="next" />
-              {err("name")}
-            </label>
-            <label htmlFor="f-email">
-              Your email
-              <input {...field("email")} type="email" inputMode="email" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" enterKeyHint="next" />
-              {err("email")}
-            </label>
-          </div>
-        )}
-        {step === 4 && (
-          <div className="wz-fields">
-            <label htmlFor="f-company">
-              <span>
-                Company or website <span className="opt">(optional)</span>
-              </span>
-              <input id="f-company" value={f.company} onChange={(e) => set("company", e.target.value)} autoComplete="organization" />
-            </label>
-            <label htmlFor="f-message">
-              The work, in your words
-              <textarea {...field("message")} value={f.message} onChange={(e) => set("message", e.target.value)} rows={5} placeholder="What it should do, who uses it, and anything already built." />
-              {err("message")}
-            </label>
-          </div>
-        )}
-        {step === 5 && (
-          <>
-            <dl className="wz-review">
-              {review.map(([k, v, to]) => (
-                <div key={k}>
-                  <dt>{k}</dt>
-                  <dd>{rupee(v)}</dd>
-                  <button type="button" onClick={() => go(to)} aria-label={`Change ${k.toLowerCase()}`}>
-                    Change
-                  </button>
-                </div>
-              ))}
-            </dl>
-            {draftNote}
-            <div className="wz-extra">{copyButton}</div>
-            {fallback}
-          </>
-        )}
-      </div>
-      <p className="wz-status" role="status">
-        {status}
-      </p>
-      <div className={`wz-nav${step === STEPS - 1 ? " is-last" : ""}`}>
-        {step === STEPS - 1 && (
-          <button type="submit" className="wz-primary">
-            Send by email
+        <div className="wz-step" key={step} style={{ "--from": `${dir * 28}px` } as React.CSSProperties}>
+          <h3 className="wz-q" id={`wz-q-${step}`} tabIndex={-1}>
+            {questions[step]}
+          </h3>
+          {step === 0 && options("need", needs)}
+          {step === 1 && options("budget", budgets)}
+          {step === 2 && options("when", timelines)}
+          {step === 3 && (
+            <div className="wz-fields">
+              <label htmlFor="f-name">
+                Your name
+                <input {...field("name")} value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="name" enterKeyHint="next" />
+                {err("name")}
+              </label>
+              <label htmlFor="f-email">
+                Your email
+                <input {...field("email")} type="email" inputMode="email" value={f.email} onChange={(e) => set("email", e.target.value)} autoComplete="email" enterKeyHint="next" />
+                {err("email")}
+              </label>
+            </div>
+          )}
+          {step === 4 && (
+            <div className="wz-fields">
+              <label htmlFor="f-company">
+                <span>
+                  Company or website <span className="opt">(optional)</span>
+                </span>
+                <input id="f-company" value={f.company} onChange={(e) => set("company", e.target.value)} autoComplete="organization" />
+              </label>
+              <label htmlFor="f-message">
+                The work, in your words
+                <textarea {...field("message")} value={f.message} onChange={(e) => set("message", e.target.value)} rows={5} placeholder="What it should do, who uses it, and anything already built." />
+                {err("message")}
+              </label>
+            </div>
+          )}
+          {step === 5 && (
+            <>
+              <dl className="wz-review">
+                {review.map(([k, v, to]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{rupee(v)}</dd>
+                    <button type="button" onClick={() => go(to)} aria-label={`Change ${k.toLowerCase()}`}>
+                      Change
+                    </button>
+                  </div>
+                ))}
+              </dl>
+              {draftNote}
+              {failActions && <div className="wz-extra">{copyButton}</div>}
+              {fallback}
+            </>
+          )}
+        </div>
+        <p className="wz-status" role="status">
+          {status}
+        </p>
+        {phone && failActions}
+        <div className={`wz-nav${step === STEPS - 1 ? " is-last" : ""}`}>
+          {step === STEPS - 1 && (
+            <button type="submit" className="wz-primary" disabled={sending} aria-busy={sending}>
+              {sending ? "Sending…" : sent === "failed" ? "Try again" : "Send brief"}
+            </button>
+          )}
+          <button type="button" className="wz-back" onClick={() => go(step - 1)} disabled={step === 0 || sending}>
+            Back
           </button>
-        )}
-        <button type="button" className="wz-back" onClick={() => go(step - 1)} disabled={step === 0}>
-          Back
-        </button>
-        {step < STEPS - 1 ? (
-          <button type="submit" className="wz-next">
-            Next
-          </button>
-        ) : (
-          <button type="button" className="wz-secondary" onClick={onWhatsApp}>
-            Send on WhatsApp
-          </button>
-        )}
-      </div>
+          {step < STEPS - 1 && (
+            <button type="submit" className="wz-next">
+              Next
+            </button>
+          )}
+        </div>
+        </>
+      )}
     </form>
   );
 
@@ -1337,7 +1433,7 @@ export function Contact() {
           </div>
           {!phone && draftNote}
           <ol className="next">
-            <li>You send the brief. It lands in my inbox or WhatsApp.</li>
+            <li>You send the brief from this page. It comes straight to my inbox.</li>
             <li>We talk for 30 minutes about scope, timeline and budget.</li>
             <li>You get a written scope with milestones and a fixed price.</li>
           </ol>
@@ -1352,7 +1448,7 @@ export function Contact() {
         </div>
         {phone ? (
           <div className="brief-cta">
-            <p>Six quick questions, about two minutes. Your answers become an email or WhatsApp message that you send yourself.</p>
+            <p>Six quick questions, about two minutes. Your brief comes straight to my inbox, no email app needed.</p>
             <button
               type="button"
               className="brief-open"
@@ -1366,7 +1462,16 @@ export function Contact() {
             {sheet && createPortal(<div className="sheet" data-lenis-prevent>{stepped}</div>, document.body)}
           </div>
         ) : (
-        <form className="form" onSubmit={onSubmit} noValidate>
+        sent === "sent" ? (
+          <div className="form form-sent">
+            {done}
+            <button type="button" className="send-wa" onClick={startOver}>
+              Send another brief
+            </button>
+          </div>
+        ) : (
+        <form className="form" onSubmit={onSubmit} onFocusCapture={warm} noValidate>
+          {trapField}
           <Chips name="need" legend="What do you need?" options={needs} value={f.need} onPick={(v) => set("need", v)} />
           <Chips name="budget" legend="Budget" options={budgets} value={f.budget} onPick={(v) => set("budget", v)} />
           <Chips name="when" legend="When should it start?" options={timelines} value={f.when} onPick={(v) => set("when", v)} />
@@ -1398,19 +1503,18 @@ export function Contact() {
             {err("message")}
           </label>
           <div className="form-foot full">
-            <button type="submit" className="send" ref={btn} data-cursor="Send">
-              <span>Send by email</span>
+            <button type="submit" className="send" ref={btn} data-cursor="Send" disabled={sending} aria-busy={sending}>
+              <span>{sending ? "Sending…" : sent === "failed" ? "Try again" : "Send brief"}</span>
             </button>
             <div className="form-alt">
-              <button type="button" className="send-wa" onClick={onWhatsApp}>
-                Send on WhatsApp instead
-              </button>
-              {copyButton}
+              {failActions}
+              {failActions && copyButton}
               {fallback}
               <p role="status">{status}</p>
             </div>
           </div>
         </form>
+        )
         )}
       </div>
     </section>
