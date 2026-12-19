@@ -27,9 +27,9 @@ const template = font
   : builtHtml;
 if (!template.includes('<div id="root"></div>')) throw new Error("dist/index.html has no empty #root: run vite build first");
 
-/* Visits on the old hosts move to the domain, but only once the domain serves this build (the probe file loads).
-   Until then nothing happens, so the old hosts keep working. */
-const redirectScript = `<script>(function(){var o=${JSON.stringify(ssr.OLD_HOSTS)};if(o.indexOf(location.hostname)<0)return;var i=new Image();i.onload=function(){location.replace(${JSON.stringify(SITE)}+location.pathname+location.search+location.hash)};i.src=${JSON.stringify(SITE + "/redirect-probe.svg")}+"?"+Date.now()})();</script>`;
+/* The old-host redirect lives in index.html. A build for another origin points it there instead. */
+if (!template.includes('i.src="https://arkalabs.xyz/redirect-probe.svg')) throw new Error("index.html lost the old-host redirect script");
+const retarget = (html) => (SITE === "https://arkalabs.xyz" ? html : html.split('"https://arkalabs.xyz').join(JSON.stringify(SITE).slice(0, -1)));
 
 function head({ title, description, path, ogTitle, ogDescription, type, jsonLd, noindex }) {
   const url = SITE + path;
@@ -56,7 +56,6 @@ function head({ title, description, path, ogTitle, ogDescription, type, jsonLd, 
     `<meta name="twitter:description" content="${esc(ogDescription || description)}" />`,
     `<meta name="twitter:image" content="${esc(image)}" />`,
     jsonLd ? `<script type="application/ld+json">${ssr.jsonForScript(jsonLd)}</script>` : "",
-    redirectScript,
   ]
     .filter(Boolean)
     .map((l) => `    ${l}`)
@@ -82,7 +81,7 @@ const homeHtml = withHead(
   template,
   head({ ...ssr.home, path: "/", type: "profile", jsonLd: ssr.homeJsonLd(SITE) }),
 ).replace('<div id="root"></div>', `<div id="root">${ssr.render()}</div>`);
-writeFileSync(join(dist, "index.html"), homeHtml);
+writeFileSync(join(dist, "index.html"), retarget(homeHtml));
 
 // Case studies
 rmSync(join(dist, "work"), { recursive: true, force: true });
@@ -94,7 +93,18 @@ for (const c of ssr.cases) {
     root,
   ).replace('<div id="root"></div>', `<div id="root" class="case-root">${ssr.renderCase(c.id, root)}</div>`);
   mkdirSync(join(dist, c.path), { recursive: true });
-  writeFileSync(join(dist, c.path, "index.html"), page);
+  writeFileSync(join(dist, c.path, "index.html"), retarget(page));
+}
+// Services
+rmSync(join(dist, "services"), { recursive: true, force: true });
+for (const sv of ssr.services) {
+  const root = "../../";
+  const page = staticShell(
+    withHead(template, head({ title: sv.title, description: sv.description, path: sv.path, type: "website", jsonLd: ssr.serviceJsonLd(sv.page, SITE) })),
+    root,
+  ).replace('<div id="root"></div>', `<div id="root" class="case-root">${ssr.renderService(sv.slug, root)}</div>`);
+  mkdirSync(join(dist, sv.path), { recursive: true });
+  writeFileSync(join(dist, sv.path, "index.html"), retarget(page));
 }
 // The product screenshot lives in public/work, which the clean above removed.
 mkdirSync(join(dist, "work"), { recursive: true });
@@ -108,10 +118,10 @@ const notFound = staticShell(
   '<div id="root"></div>',
   `<div id="root"><main id="main" class="case"><p class="case-kicker">404</p><h1 class="case-title">This page does not exist</h1><p class="case-summary">The link may be old. Everything on the site starts from the home page.</p><p class="case-cta-actions" style="margin-top:2rem"><a class="hero-action hero-action-primary" href="/">Go to the home page</a><a class="hero-action" href="/#contact">Write a brief</a></p></main></div>`,
 );
-writeFileSync(join(dist, "404.html"), notFound);
+writeFileSync(join(dist, "404.html"), retarget(notFound));
 
 // Sitemap and robots
-const urls = [{ loc: "/", priority: "1.0" }, ...ssr.cases.map((c) => ({ loc: c.path, priority: "0.7" }))];
+const urls = [{ loc: "/", priority: "1.0" }, ...ssr.services.map((sv) => ({ loc: sv.path, priority: "0.9" })), ...ssr.cases.map((c) => ({ loc: c.path, priority: "0.7" }))];
 writeFileSync(
   join(dist, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
@@ -120,5 +130,28 @@ writeFileSync(
 );
 writeFileSync(join(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 
+// llms.txt: a plain summary with links, for AI search tools that read it (https://llmstxt.org).
+const line = (title, path, text) => `- [${title}](${SITE}${path}): ${text}`;
+writeFileSync(
+  join(dist, "llms.txt"),
+  [
+    "# Arka Labs",
+    "",
+    `> ${ssr.home.description}`,
+    "",
+    "Arka Labs is the registered software studio (Udyam, Chennai) of M S Ravikiran, a full-stack and AI developer with seven years of production work since 2019. Clients include CaratLane, Audio Digest, AINQA and Chennai Super Kings. Work is remote for clients worldwide, on fixed-price milestones or a 40-hour monthly retainer.",
+    "",
+    "## Services",
+    ...ssr.services.map((sv) => line(sv.page.h1, sv.path, sv.description)),
+    "",
+    "## Case studies",
+    ...ssr.cases.map((c) => line(c.project.title, c.path, c.description)),
+    "",
+    "## Contact",
+    `- [Write a brief](${SITE}/#contact): reply within 1 business day`,
+    "",
+  ].join("\n"),
+);
+
 rmSync(ssrDir, { recursive: true, force: true });
-console.log(`prerendered: home, ${ssr.cases.length} case studies, 404, sitemap (${urls.length} URLs), robots.txt for ${SITE}`);
+console.log(`prerendered: home, ${ssr.services.length} services, ${ssr.cases.length} case studies, 404, sitemap (${urls.length} URLs), robots.txt for ${SITE}`);

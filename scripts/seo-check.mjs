@@ -52,6 +52,7 @@ for (const page of pages) {
   ok(/<html lang="en">/.test(html), name, "html element needs lang");
   ok(/<meta name="viewport"/.test(html), name, "missing viewport meta");
   ok(/<link rel="icon"/.test(html), name, "missing favicon link");
+  ok((html.match(/redirect-probe\.svg/g) || []).length === 1, name, "needs the old-host redirect script exactly once");
 
   const titleTags = html.match(/<title>[\s\S]*?<\/title>/g) || [];
   ok(titleTags.length === 1, name, `expected 1 <title>, found ${titleTags.length}`);
@@ -110,7 +111,20 @@ for (const page of pages) {
     }
     ok(data["@context"] === "https://schema.org", name, "JSON-LD needs @context https://schema.org");
     const types = (data["@graph"] || [data]).flatMap((n) => [].concat(n["@type"] || []));
-    const want = name === "/" ? ["WebSite", "Organization", "Person", "ProfilePage"] : ["CreativeWork", "BreadcrumbList", "Person"];
+    const want =
+      name === "/" ? ["WebSite", "Organization", "Person", "ProfilePage"]
+      : name.startsWith("/services/") ? ["Service", "FAQPage", "BreadcrumbList", "WebPage"]
+      : ["CreativeWork", "BreadcrumbList", "Person"];
+    // Structured data may only describe what the reader can see: every FAQ question and answer must be on the page.
+    const visible = text(html);
+    for (const n of data["@graph"] || []) {
+      if (n["@type"] !== "FAQPage") continue;
+      ok(n.mainEntity.length >= 3, name, "FAQPage needs at least 3 questions");
+      for (const q of n.mainEntity) {
+        ok(visible.includes(q.name), name, `FAQ question not visible on the page: ${q.name}`);
+        ok(visible.includes(q.acceptedAnswer.text), name, `FAQ answer not visible on the page: ${q.name}`);
+      }
+    }
     for (const t of want) ok(types.includes(t), name, `JSON-LD is missing ${t}`);
     const ids = JSON.stringify(data).match(/"@id":"([^"]+)"/g) || [];
     ok(ids.every((i) => i.includes(SITE)), name, "every JSON-LD @id should sit on the site URL");
@@ -144,12 +158,14 @@ for (const page of pages) {
       ok(body.toLowerCase().includes(phrase.toLowerCase()), name, `prerendered text is missing "${phrase}"`);
     ok(body.length > 8000, name, `prerendered text is thin (${body.length} chars)`);
     ok(/<a [^>]*href="work\/[a-z]+\/"/.test(html), name, "home page should link to case study pages");
+    ok(/<a [^>]*href="services\/[a-z-]+\/"/.test(html), name, "home page should link to service pages");
   }
 }
 
 // sitemap.xml and robots.txt
 const sitemap = existsSync(join(dist, "sitemap.xml")) ? readFileSync(join(dist, "sitemap.xml"), "utf8") : "";
 ok(sitemap.startsWith("<?xml") && sitemap.includes("http://www.sitemaps.org/schemas/sitemap/0.9"), "sitemap.xml", "missing or not a sitemap");
+ok(sitemap.includes("/services/"), "sitemap.xml", "lists no service pages");
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 ok(locs.length >= 2, "sitemap.xml", "lists fewer than 2 URLs");
 for (const loc of locs) {
@@ -166,6 +182,7 @@ ok(robots.includes(`Sitemap: ${SITE}/sitemap.xml`), "robots.txt", "must point at
 // Share image size
 const png = existsSync(join(dist, "og.png")) ? readFileSync(join(dist, "og.png")) : Buffer.alloc(0);
 ok(png.length > 24 && png.readUInt32BE(16) === 1200 && png.readUInt32BE(20) === 630, "og.png", "must be a 1200 x 630 PNG");
+ok(existsSync(join(dist, "llms.txt")) && readFileSync(join(dist, "llms.txt"), "utf8").startsWith("# Arka Labs"), "llms.txt", "missing or malformed");
 ok(existsSync(join(dist, "redirect-probe.svg")), "redirect-probe.svg", "missing: the old-host redirect depends on it");
 
 if (failures.length) {

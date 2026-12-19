@@ -4,11 +4,10 @@
  */
 import { about, engagements, offerings, person } from "./content";
 import education from "./data/education.json";
+import { serviceFor, servicePages, servicePath, type ServicePage } from "./services";
 import { projects, type Project } from "./work";
 
 export const SITE_URL = "https://arkalabs.xyz";
-/* Hosts that served the site before the domain. A visit there moves to SITE_URL once the domain answers. */
-export const OLD_HOSTS = ["ravikiran-portfolio.onrender.com", "ravikiran-pro.github.io"];
 
 export const home = {
   path: "/",
@@ -135,7 +134,13 @@ function orgNode(base: string) {
       name: "Software development services",
       itemListElement: offerings.map((o) => ({
         "@type": "Offer",
-        itemOffered: { "@type": "Service", name: o.title, description: o.body, provider: { "@id": `${base}/#organization` } },
+        itemOffered: {
+          "@type": "Service",
+          name: o.title,
+          description: o.body,
+          provider: { "@id": `${base}/#organization` },
+          ...(serviceFor(o.title) ? { url: abs(servicePath(serviceFor(o.title)!), base), "@id": `${abs(servicePath(serviceFor(o.title)!), base)}#service` } : {}),
+        },
       })),
     },
     makesOffer: engagements.map((e) => ({ "@type": "Offer", name: e.title, description: `${e.price}. ${e.body}` })),
@@ -211,6 +216,57 @@ export function caseJsonLd(p: Project, base = SITE_URL) {
     ],
   };
 }
+
+export function serviceJsonLd(s: ServicePage, base = SITE_URL) {
+  const url = abs(servicePath(s), base);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": `${url}#service`,
+        name: s.h1,
+        serviceType: s.offering,
+        description: s.description,
+        url,
+        provider: { "@id": `${base}/#organization` },
+        areaServed: "Worldwide",
+        availableChannel: { "@type": "ServiceChannel", serviceUrl: abs("/#contact", base), availableLanguage: "English" },
+        offers: { "@type": "Offer", description: "Fixed price per milestone, or a 40-hour monthly retainer", url: abs("/#contact", base) },
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: s.title,
+        description: s.description,
+        isPartOf: { "@id": `${base}/#website` },
+        about: { "@id": `${url}#service` },
+        author: { "@id": `${base}/#person` },
+        inLanguage: "en",
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        url,
+        mainEntity: s.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: abs("/", base) },
+          { "@type": "ListItem", position: 2, name: "Services", item: abs("/#services", base) },
+          { "@type": "ListItem", position: 3, name: s.offering, item: url },
+        ],
+      },
+      websiteNode(base),
+      { "@id": `${base}/#organization`, "@type": ["Organization", "ProfessionalService"], name: person.studio, url: abs("/", base), founder: { "@id": `${base}/#person` } },
+      { "@type": "Person", "@id": `${base}/#person`, name: person.name, url: abs("/", base), sameAs: [person.github, person.gitlab] },
+    ],
+  };
+}
+
+export { servicePages, servicePath };
 
 /* JSON for a <script> tag: no "</script>" can close the tag early. */
 export const jsonForScript = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");

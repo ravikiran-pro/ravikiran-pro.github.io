@@ -3,10 +3,13 @@
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import App from "./App";
 import { CaseStudyPage } from "./components/CaseStudy";
-import { caseDescription, caseJsonLd, casePath, caseStudies, caseTitle, home, homeJsonLd, jsonForScript, keywords, OLD_HOSTS, SITE_URL } from "./seo";
+import { ServicePageView } from "./components/ServicePage";
+import { caseDescription, caseJsonLd, casePath, caseStudies, caseTitle, home, homeJsonLd, jsonForScript, keywords, serviceJsonLd, servicePages, servicePath, SITE_URL } from "./seo";
 
-export { caseDescription, caseJsonLd, casePath, caseTitle, home, homeJsonLd, jsonForScript, keywords, OLD_HOSTS, SITE_URL };
+export { caseDescription, caseJsonLd, casePath, caseTitle, home, homeJsonLd, jsonForScript, keywords, serviceJsonLd, SITE_URL };
 export const cases = caseStudies.map((p) => ({ id: p.id, path: casePath(p), title: caseTitle(p), description: caseDescription(p), project: p }));
+
+export const services = servicePages.map((s) => ({ slug: s.slug, path: servicePath(s), title: s.title, description: s.description, page: s }));
 
 /* The home page, so crawlers and readers without JavaScript get the full text. */
 export function render() {
@@ -18,4 +21,11 @@ export function renderCase(id: string, root: string) {
   const p = caseStudies.find((c) => c.id === id);
   if (!p) throw new Error(`No case study ${id}`);
   return renderToStaticMarkup(<CaseStudyPage p={p} root={root} />);
+}
+
+/* A service page. */
+export function renderService(slug: string, root: string) {
+  const s = servicePages.find((x) => x.slug === slug);
+  if (!s) throw new Error(`No service ${slug}`);
+  return renderToStaticMarkup(<ServicePageView s={s} root={root} />);
 }

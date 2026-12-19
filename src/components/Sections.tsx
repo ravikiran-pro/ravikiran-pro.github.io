@@ -6,6 +6,7 @@ import educationData from "../data/education.json";
 import { about, aiPatterns, budgets, engagements, hero, needs, now, offerings, person, principles, timelines } from "../content";
 import { clients, openRecord, projects, references, studioFacts, type Project } from "../work";
 import { casePath, caseStudies } from "../seo";
+import { serviceFor, servicePath } from "../services";
 import { finePointer, getLenis, gsap, holdPage, lockPage, magnetic, reduced, ScrollTrigger, scrollToId } from "../motion";
 import { ParticleName } from "./ParticleName";
 import { SunMark } from "./Chrome";
@@ -35,12 +36,12 @@ function useMedia(q: string) {
 }
 
 /* A heading that opens its body on phones, and a plain heading with its body on larger screens. */
-function Fold({ title, children, phone, open, onToggle, level = 4, extra }: { title: string; children: ReactNode; phone: boolean; open: boolean; onToggle: () => void; level?: 3 | 4; extra?: ReactNode }) {
+function Fold({ title, children, phone, open, onToggle, level = 4, extra, href }: { title: string; children: ReactNode; phone: boolean; open: boolean; onToggle: () => void; level?: 3 | 4; extra?: ReactNode; href?: string }) {
   const H = level === 3 ? "h3" : "h4";
   if (!phone)
     return (
       <>
-        <H>{title}</H>
+        <H>{href ? <a href={href}>{title}</a> : title}</H>
         {children}
       </>
     );
@@ -823,10 +824,18 @@ export function Services() {
         </p>
       </div>
       <ul className="offers">
-        {offerings.map((o, i) => (
+        {offerings.map((o, i) => {
+          const page = serviceFor(o.title);
+          const href = page ? servicePath(page).slice(1) : undefined;
+          return (
           <li className={`offer${phone && open === i ? " is-open" : ""}`} key={o.title}>
-            <Fold title={o.title} level={3} phone={phone} open={open === i} onToggle={() => setOpen(open === i ? -1 : i)} extra={phone ? <span className="offer-sub">{o.stack}</span> : undefined}>
+            <Fold title={o.title} level={3} phone={phone} open={open === i} onToggle={() => setOpen(open === i ? -1 : i)} extra={phone ? <span className="offer-sub">{o.stack}</span> : undefined} href={href}>
               <p className="offer-body">{o.body}</p>
+              {phone && href && (
+                <a className="offer-more" href={href}>
+                  Read more: {o.title}
+                </a>
+              )}
               {!phone && <p className="offer-stack">{o.stack}</p>}
               <div className="offer-foot">
                 {o.proof ? (
@@ -846,7 +855,9 @@ export function Services() {
               </div>
             </Fold>
           </li>
-        ))}
+          );
+        }
+        )}
       </ul>
       <Marquee items={skills.slice(0, 15)} tone="outline" label="Tools I use" />
       <Marquee items={skills.slice(15)} tone="black" reverse label="More tools I use" />
@@ -1461,7 +1472,7 @@ export function Footer() {
           <ul>
             {offerings.slice(0, 6).map((o) => (
               <li key={o.title}>
-                <a href="#services">
+                <a href={serviceFor(o.title) ? servicePath(serviceFor(o.title)!).slice(1) : "#services"}>
                   {o.title}
                 </a>
               </li>

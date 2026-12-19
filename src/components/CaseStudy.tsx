@@ -1,10 +1,8 @@
 /* A project's own page, rendered to static HTML at build time. It needs no JavaScript. */
-import { person } from "../content";
 import { caseStudies, casePath } from "../seo";
+import { servicePages, servicePath } from "../services";
 import type { Project } from "../work";
-import { SunMark } from "./Chrome";
-
-const year = new Date().getFullYear();
+import { Crumbs, Cta, ext, PageFoot, PageTop, to } from "./StaticPage";
 
 const shots: Record<string, { src: string; alt: string }> = {
   rquest: { src: "work/rquest.webp", alt: "Rquest storefront: local shops listed with search and location" },
@@ -13,33 +11,12 @@ const shots: Record<string, { src: string; alt: string }> = {
 export function CaseStudyPage({ p, root }: { p: Project; root: string }) {
   const others = caseStudies.filter((o) => o.id !== p.id);
   const shot = shots[p.id];
-  const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+  const related = servicePages.filter((s) => s.projects.includes(p.id));
   return (
     <>
-      <a className="skip" href="#main">
-        Skip to content
-      </a>
-      <header className="case-top">
-        <a className="case-brand" href={root}>
-          <SunMark />
-          {person.studio}
-        </a>
-        <a className="hero-action hero-action-primary" href={`${root}#contact`}>
-          Discuss a project
-        </a>
-      </header>
+      <PageTop root={root} />
       <main id="main" className="case">
-        <nav className="case-crumbs" aria-label="Breadcrumb">
-          <ol>
-            <li>
-              <a href={root}>Home</a>
-            </li>
-            <li>
-              <a href={`${root}#work`}>Work</a>
-            </li>
-            <li aria-current="page">{p.title}</li>
-          </ol>
-        </nav>
+        <Crumbs root={root} trail={[{ label: "Work", href: `${root}#work` }, { label: p.title }]} />
         <p className="case-kicker">
           Case study, {p.year}
         </p>
@@ -134,26 +111,25 @@ export function CaseStudyPage({ p, root }: { p: Project; root: string }) {
             ))}
           </p>
         )}
-        <section className="case-cta" aria-labelledby="c-cta">
-          <h2 id="c-cta">Need something like this built?</h2>
-          <p>
-            I take on remote contracts and fixed-price milestones through {person.studio}, for clients worldwide. I reply within {person.reply}.
-          </p>
-          <p className="case-cta-actions">
-            <a className="hero-action hero-action-primary" href={`${root}#contact`}>
-              Write a brief
-            </a>
-            <a className="hero-action" href={`mailto:${person.email}`}>
-              {person.email}
-            </a>
-          </p>
-        </section>
+        {related.length > 0 && (
+          <section className="case-part" aria-labelledby="c-services">
+            <h2 id="c-services">Related services</h2>
+            <ul className="d-list">
+              {related.map((r) => (
+                <li key={r.slug}>
+                  <a href={to(root, servicePath(r))}>{r.h1}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <Cta root={root} heading="Need something like this built?" />
         <nav className="case-more" aria-labelledby="c-more">
           <h2 id="c-more">More case studies</h2>
           <ul>
             {others.map((o) => (
               <li key={o.id}>
-                <a href={`${root}${casePath(o).slice(1)}`}>
+                <a href={to(root, casePath(o))}>
                   <span>{o.title}</span>
                   <span className="case-more-year">{o.year}</span>
                 </a>
@@ -162,12 +138,7 @@ export function CaseStudyPage({ p, root }: { p: Project; root: string }) {
           </ul>
         </nav>
       </main>
-      <footer className="case-foot">
-        <p>
-          © {year} {person.studio}, {person.name}. Udyam {person.udyam}. Chennai, Tamil Nadu.
-        </p>
-        <a href={root}>Back to the home page</a>
-      </footer>
+      <PageFoot root={root} />
     </>
   );
 }
