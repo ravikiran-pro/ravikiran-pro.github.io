@@ -20,7 +20,7 @@ function useClient() {
   return useSyncExternalStore(noop, () => true, () => false);
 }
 
-/* Phones and small tablets get their own patterns: folds instead of long lists, and a step-by-step brief. */
+/* Phones and small tablets get their own patterns: folds instead of long lists, and a step-by-step project form. */
 const PHONE = "(max-width: 899px)";
 function useMedia(q: string) {
   return useSyncExternalStore(
@@ -1003,7 +1003,7 @@ export function Contact() {
 
   useEffect(() => (btn.current && !phone ? magnetic(btn.current, 0.4) : undefined), [phone]);
   useEffect(() => {
-    // A service card's "Ask about this" preselects what the visitor needs; on a phone the brief moves on to the budget.
+    // A service card's "Ask about this" preselects what the visitor needs; on a phone the form moves on to the budget.
     const onPick = (e: Event) => {
       setSent("");
       setF((x) => ({ ...x, need: (e as CustomEvent<string>).detail }));
@@ -1027,7 +1027,7 @@ export function Contact() {
     return () => ctx.revert();
   }, []);
 
-  // The full-screen brief: the page behind it stops scrolling, Escape closes it, and focus goes to each new question.
+  // The full-screen project form: the page behind it stops scrolling, Escape closes it, and focus goes to each new question.
   useEffect(() => {
     if (!sheet) return;
     warm();
@@ -1088,7 +1088,7 @@ export function Contact() {
       return;
     }
     if (sent === "sending" || !check()) return;
-    void sendBrief();
+    void sendMessage();
   }
 
   // Wakes the server before the visitor reaches Send, so a sleeping instance is ready in time.
@@ -1098,11 +1098,11 @@ export function Contact() {
     fetch("/api/health", { cache: "no-store" }).catch(() => {});
   }
 
-  async function sendBrief() {
+  async function sendMessage() {
     setSent("sending");
     setSendError("");
     try {
-      const r = await fetch("/api/brief", {
+      const r = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...f, name: f.name.trim(), email: f.email.trim(), company: f.company.trim(), message: f.message.trim(), website: trap, page: window.location.pathname }),
@@ -1152,17 +1152,17 @@ export function Contact() {
   );
   const sending = sent === "sending";
   const done = (
-    <div className="brief-done">
-      <h3 tabIndex={-1} ref={doneRef}>Brief sent</h3>
+    <div className="msg-done">
+      <h3 tabIndex={-1} ref={doneRef}>Message sent</h3>
       <p>
-        Thanks, {f.name.trim().split(" ")[0]}. It's in my inbox now. I'll reply to {f.email.trim()} within {person.reply}.
+        Thanks, {f.name.trim().split(" ")[0]}. I'll reply to {f.email.trim()} within {person.reply}.
       </p>
     </div>
   );
   const status = sending
-    ? "Sending your brief…"
+    ? "Sending your message…"
     : sent === "failed"
-      ? `${sendError || "Your brief didn't send."} Please try again in a moment.`
+      ? `${sendError || "Your message didn't send."} Please try again in a moment.`
       : "";
 
   const field = (k: keyof Fields) => ({
@@ -1203,11 +1203,11 @@ export function Contact() {
     ["The work", f.message.trim(), 4],
   ];
   const stepped = (
-    <form className="wizard" ref={wizard} onSubmit={onSubmit} noValidate role="dialog" aria-modal="true" aria-label="Project brief">
+    <form className="wizard" ref={wizard} onSubmit={onSubmit} noValidate role="dialog" aria-modal="true" aria-label="Start a project">
       <div className="wz-head">
         <p className="wz-brand">
           <SunMark className="wz-sun" />
-          Your brief
+          Start a project
         </p>
         <button type="button" className="wz-close" onClick={() => setSheet(false)}>
           Close
@@ -1222,7 +1222,7 @@ export function Contact() {
               Close
             </button>
             <button type="button" className="wz-back" onClick={startOver}>
-              Send another brief
+              Send another message
             </button>
           </div>
         </>
@@ -1294,7 +1294,7 @@ export function Contact() {
         <div className={`wz-nav${step === STEPS - 1 ? " is-last" : ""}`}>
           {step === STEPS - 1 && (
             <button type="submit" className="wz-primary" disabled={sending} aria-busy={sending}>
-              {sending ? "Sending…" : sent === "failed" ? "Try again" : "Send brief"}
+              {sending ? "Sending…" : sent === "failed" ? "Try again" : "Send message"}
             </button>
           )}
           <button type="button" className="wz-back" onClick={() => go(step - 1)} disabled={step === 0 || sending}>
@@ -1352,7 +1352,7 @@ export function Contact() {
         </div>
         {phone ? (
           <div className="brief-cta">
-            <p>Six quick questions, about two minutes. Your brief comes straight to my inbox, no email app needed.</p>
+            <p>Six quick questions, about two minutes.</p>
             <button
               type="button"
               className="brief-open"
@@ -1361,7 +1361,7 @@ export function Contact() {
                 setSheet(true);
               }}
             >
-              {step > 0 ? "Continue your brief" : "Start your brief"}
+              {step > 0 ? "Continue" : "Start a project"}
             </button>
             {sheet && createPortal(<div className="sheet" data-lenis-prevent>{stepped}</div>, document.body)}
           </div>
@@ -1370,7 +1370,7 @@ export function Contact() {
           <div className="form form-sent">
             {done}
             <button type="button" className="send-wa" onClick={startOver}>
-              Send another brief
+              Send another message
             </button>
           </div>
         ) : (
@@ -1408,7 +1408,7 @@ export function Contact() {
           </label>
           <div className="form-foot full">
             <button type="submit" className="send" ref={btn} data-cursor="Send" disabled={sending} aria-busy={sending}>
-              <span>{sending ? "Sending…" : sent === "failed" ? "Try again" : "Send brief"}</span>
+              <span>{sending ? "Sending…" : sent === "failed" ? "Try again" : "Send message"}</span>
             </button>
             <div className="form-alt">
               <p role="status">{status}</p>

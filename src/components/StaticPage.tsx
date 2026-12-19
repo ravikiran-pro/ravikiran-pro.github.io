@@ -55,7 +55,7 @@ export function Cta({ root, heading }: { root: string; heading: string }) {
       </p>
       <p className="case-cta-actions">
         <a className="hero-action hero-action-primary" href={`${root}#contact`}>
-          Write a brief
+          Start a project
         </a>
         <a className="hero-action" href={`mailto:${person.email}`}>
           {person.email}

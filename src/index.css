@@ -249,13 +249,10 @@ main:focus, main:focus-visible, section:focus, section:focus-visible { outline: 
 .send { height: 3.6rem; padding: 0 2.2rem; flex: none; border-radius: 99px; background: var(--yellow); color: var(--black); font-weight: 900; font-stretch: 112%; font-size: 1.05rem; transition: background-color 0.3s; }
 .send:hover { background: var(--white); }
 .form-alt { display: contents; }
-.send-wa, .copy-brief { height: 3.6rem; padding: 0 1.6rem; color: var(--white); border: 1.5px solid #3a3a3a; border-radius: 99px; font-weight: 700; font-size: 1rem; transition: border-color 0.3s, background-color 0.3s, color 0.3s; }
-.send-wa:hover, .copy-brief:hover { background: var(--white); border-color: var(--white); color: var(--black); }
+.send-wa { height: 3.6rem; padding: 0 1.6rem; color: var(--white); border: 1.5px solid #3a3a3a; border-radius: 99px; font-weight: 700; font-size: 1rem; transition: border-color 0.3s, background-color 0.3s, color 0.3s; }
+.send-wa:hover { background: var(--white); border-color: var(--white); color: var(--black); }
 .form-alt p { flex-basis: 100%; color: var(--grey); font-size: 0.9rem; }
 .contact-note { color: var(--grey); font-size: 0.95rem; max-width: 40ch; }
-.brief-fallback { display: grid; gap: 0.5rem; width: 100%; margin-top: 0.4rem; }
-.brief-fallback label { font-size: 0.9rem; font-weight: 700; color: var(--yellow); }
-.brief-fallback textarea { width: 100%; padding: 0.85rem 1rem; border-radius: 12px; border: 1.5px solid #3a3a3a; background: #141414; color: var(--white); font-family: inherit; font-size: 0.9rem; line-height: 1.5; resize: vertical; }
 .cta-big:focus { outline: 2px solid var(--yellow); outline-offset: 6px; border-radius: 8px; }
 .reach { display: grid; gap: 0.9rem; }
 .reach-row { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
@@ -646,9 +643,9 @@ button.row-poster { padding: 0; border: 0; background: none; width: 100%; cursor
 .offer h3 a:hover, .offer h3 a:focus-visible { background-size: 100% 2px; }
 .offer-more { display: inline-block; margin: 0.2rem 0 0.8rem; font-weight: 700; color: inherit; text-decoration-color: var(--yellow); text-underline-offset: 0.2em; }
 
-/* Brief sending */
+/* Contact form sending */
 .hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 .send:disabled, .wz-primary:disabled { opacity: 0.7; cursor: progress; }
-.brief-done h3 { font-stretch: 112%; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.02em; margin-bottom: 0.6rem; outline: none; }
-.brief-done p { max-width: 44ch; font-size: 1.1rem; line-height: 1.5; }
+.msg-done h3 { font-stretch: 112%; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.02em; margin-bottom: 0.6rem; outline: none; }
+.msg-done p { max-width: 44ch; font-size: 1.1rem; line-height: 1.5; }
 .form-sent { display: grid; align-content: start; gap: 1.6rem; }

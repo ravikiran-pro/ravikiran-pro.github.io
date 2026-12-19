@@ -1,6 +1,6 @@
 /**
  * One process for the whole site, the same way Rquest runs: the prerendered pages in dist/ and the
- * brief endpoint share one Render web service. No dependencies, Node 18+ (global fetch).
+ * contact endpoint share one Render web service. No dependencies, Node 18+ (global fetch).
  *
  * Env:
  *   PORT                    set by Render
@@ -8,7 +8,7 @@
  *   EMAIL_FROM              "Arka Labs <sender@verified-domain>", a sender the provider has verified
  *   BREVO_API_KEY           when EMAIL_PROVIDER=brevo
  *   RESEND_API_KEY          when EMAIL_PROVIDER=resend
- *   BRIEF_TO                where briefs go (default proraviki@gmail.com)
+ *   CONTACT_TO              where messages go (default proraviki@gmail.com)
  */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -20,7 +20,7 @@ const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "dist");
 const PORT = Number(process.env.PORT) || 3000;
 const PROVIDER = (process.env.EMAIL_PROVIDER || "brevo").toLowerCase();
 const EMAIL_FROM = process.env.EMAIL_FROM || "";
-const BRIEF_TO = process.env.BRIEF_TO || "proraviki@gmail.com";
+const CONTACT_TO = process.env.CONTACT_TO || "proraviki@gmail.com";
 const ORIGINS = new Set(["https://arkalabs.xyz", "https://www.arkalabs.xyz"]);
 const DEV = process.env.NODE_ENV === "development";
 
@@ -125,7 +125,7 @@ function json(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-/* ---------- brief endpoint ---------- */
+/* ---------- contact endpoint ---------- */
 
 const hits = new Map(); // ip -> timestamps in the last window
 const WINDOW = 10 * 60 * 1000;
@@ -174,7 +174,7 @@ function validate(raw) {
   if (b.name.length < 2) return { error: "Add your name." };
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(b.email)) return { error: "Add an email address I can reply to." };
   if (b.message.length < 20) return { error: "Add a sentence or two about the work." };
-  return { brief: b };
+  return { enquiry: b };
 }
 
 function compose(b) {
@@ -187,10 +187,10 @@ function compose(b) {
     ["Start", b.when],
     ["Sent from", b.page],
   ].filter(([, v]) => v);
-  const subject = `New brief: ${b.need || "Project"} from ${b.name}`;
+  const subject = `New enquiry from ${b.name}${b.need ? `: ${b.need}` : ""}`;
   const text = `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${b.message}\n\nReply to this email to answer ${b.name} directly.`;
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#111">
-  <h2 style="margin:0 0 12px">New brief from arkalabs.xyz</h2>
+  <h2 style="margin:0 0 12px">New enquiry from arkalabs.xyz</h2>
   <table style="border-collapse:collapse;width:100%;margin-bottom:16px">${rows
     .map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#666;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:6px 0">${esc(v)}</td></tr>`)
     .join("")}</table>
@@ -214,7 +214,7 @@ async function deliver(b) {
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: EMAIL_FROM, to: [BRIEF_TO], reply_to: b.email, subject, text, html }),
+      body: JSON.stringify({ from: EMAIL_FROM, to: [CONTACT_TO], reply_to: b.email, subject, text, html }),
       signal: AbortSignal.timeout(15_000),
     });
     if (!r.ok) throw new Error(`Resend send failed (${r.status}): ${(await r.text()).slice(0, 300)}`);
@@ -225,7 +225,7 @@ async function deliver(b) {
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": key, "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ sender: parseFrom(EMAIL_FROM), to: [{ email: BRIEF_TO }], replyTo, subject, textContent: text, htmlContent: html }),
+    body: JSON.stringify({ sender: parseFrom(EMAIL_FROM), to: [{ email: CONTACT_TO }], replyTo, subject, textContent: text, htmlContent: html }),
     signal: AbortSignal.timeout(15_000),
   });
   if (!r.ok) throw new Error(`Brevo send failed (${r.status}): ${(await r.text()).slice(0, 300)}`);
@@ -243,29 +243,29 @@ function sameSite(req) {
   }
 }
 
-async function handleBrief(req, res) {
+async function handleContact(req, res) {
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" });
   if (!sameSite(req)) return json(res, 403, { error: "Forbidden" });
   if (!String(req.headers["content-type"] || "").includes("application/json")) return json(res, 415, { error: "Send JSON" });
   const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
-  if (limited(ip)) return json(res, 429, { error: "Too many briefs from here in a short time." });
+  if (limited(ip)) return json(res, 429, { error: "Too many messages from here in a short time." });
   let raw;
   try {
     raw = JSON.parse(await readBody(req));
   } catch (e) {
-    return json(res, e.status || 400, { error: "That brief could not be read." });
+    return json(res, e.status || 400, { error: "That message could not be read." });
   }
-  if (!raw || typeof raw !== "object") return json(res, 400, { error: "That brief could not be read." });
+  if (!raw || typeof raw !== "object") return json(res, 400, { error: "That message could not be read." });
   // Bots fill every field; people never see this one.
   if (clean(raw.website, 200)) return json(res, 200, { ok: true });
-  const { brief, error } = validate(raw);
+  const { enquiry, error } = validate(raw);
   if (error) return json(res, 422, { error });
   try {
-    await deliver(brief);
+    await deliver(enquiry);
     return json(res, 200, { ok: true });
   } catch (e) {
-    console.error("brief delivery failed:", e.message);
-    return json(res, 502, { error: "The brief could not be sent right now." });
+    console.error("contact delivery failed:", e.message);
+    return json(res, 502, { error: "Your message could not be sent right now." });
   }
 }
 
@@ -274,7 +274,7 @@ async function handleBrief(req, res) {
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || "/", "http://localhost");
-    if (url.pathname === "/api/brief") return await handleBrief(req, res);
+    if (url.pathname === "/api/contact") return await handleContact(req, res);
     if (url.pathname === "/api/health") return json(res, 200, { ok: true });
     if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "Not found" });
     return await serveStatic(req, res, url);

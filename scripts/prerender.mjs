@@ -116,7 +116,7 @@ const notFound = staticShell(
   "/",
 ).replace(
   '<div id="root"></div>',
-  `<div id="root"><main id="main" class="case"><p class="case-kicker">404</p><h1 class="case-title">This page does not exist</h1><p class="case-summary">The link may be old. Everything on the site starts from the home page.</p><p class="case-cta-actions" style="margin-top:2rem"><a class="hero-action hero-action-primary" href="/">Go to the home page</a><a class="hero-action" href="/#contact">Write a brief</a></p></main></div>`,
+  `<div id="root"><main id="main" class="case"><p class="case-kicker">404</p><h1 class="case-title">This page does not exist</h1><p class="case-summary">The link may be old. Everything on the site starts from the home page.</p><p class="case-cta-actions" style="margin-top:2rem"><a class="hero-action hero-action-primary" href="/">Go to the home page</a><a class="hero-action" href="/#contact">Start a project</a></p></main></div>`,
 );
 writeFileSync(join(dist, "404.html"), retarget(notFound));
 
@@ -148,7 +148,7 @@ writeFileSync(
     ...ssr.cases.map((c) => line(c.project.title, c.path, c.description)),
     "",
     "## Contact",
-    `- [Write a brief](${SITE}/#contact): reply within 1 business day`,
+    `- [Start a project](${SITE}/#contact): reply within 1 business day`,
     "",
   ].join("\n"),
 );
