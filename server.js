@@ -178,24 +178,46 @@ function validate(raw) {
 }
 
 function compose(b) {
+  const given = (v) => v || "Not given";
+  const sentAt = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+  // Every field of the form, under the labels the visitor saw, in the order they answered.
   const rows = [
-    ["Name", b.name],
-    ["Email", b.email],
-    ["Company or link", b.company],
-    ["Looking for", b.need],
-    ["Budget", b.budget],
-    ["Start", b.when],
-    ["Sent from", b.page],
-  ].filter(([, v]) => v);
+    ["Looking for", given(b.need)],
+    ["Budget", given(b.budget)],
+    ["Start", given(b.when)],
+    ["Name", given(b.name)],
+    ["Email", given(b.email)],
+    ["Company or website", given(b.company)],
+  ];
+  const meta = [
+    ["Sent from page", `https://arkalabs.xyz${b.page || "/"}`],
+    ["Sent at", `${sentAt} IST`],
+  ];
   const subject = `New enquiry from ${b.name}${b.need ? `: ${b.need}` : ""}`;
-  const text = `${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${b.message}\n\nReply to this email to answer ${b.name} directly.`;
-  const html = `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#111">
-  <h2 style="margin:0 0 12px">New enquiry from arkalabs.xyz</h2>
-  <table style="border-collapse:collapse;width:100%;margin-bottom:16px">${rows
-    .map(([k, v]) => `<tr><td style="padding:6px 12px 6px 0;color:#666;white-space:nowrap;vertical-align:top">${esc(k)}</td><td style="padding:6px 0">${esc(v)}</td></tr>`)
+  const line = (k, v) => `${k}: ${v}`;
+  const text = [
+    "New enquiry from arkalabs.xyz",
+    "",
+    ...rows.map(([k, v]) => line(k, v)),
+    "",
+    "Project details:",
+    b.message,
+    "",
+    ...meta.map(([k, v]) => line(k, v)),
+    "",
+    `Reply to this email to answer ${b.name} at ${b.email}.`,
+  ].join("\n");
+  const tr = ([k, v]) =>
+    `<tr><td style="width:170px;padding:8px 16px 8px 0;color:#666;white-space:nowrap;vertical-align:top;border-bottom:1px solid #eee">${esc(k)}</td><td style="padding:8px 0;border-bottom:1px solid #eee;font-weight:600">${esc(v)}</td></tr>`;
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:auto;color:#111;font-size:15px">
+  <h2 style="margin:0 0 16px;font-size:20px">New enquiry from arkalabs.xyz</h2>
+  <table role="presentation" style="border-collapse:collapse;width:100%;margin-bottom:20px">${rows.map(tr).join("")}</table>
+  <p style="margin:0 0 8px;color:#666">Project details</p>
+  <div style="white-space:pre-wrap;line-height:1.55;padding:14px 16px;background:#f5f5f5;border-radius:6px;margin-bottom:20px">${esc(b.message)}</div>
+  <table role="presentation" style="border-collapse:collapse;width:100%;font-size:13px;color:#666">${meta
+    .map(([k, v]) => `<tr><td style="width:170px;padding:3px 16px 3px 0;white-space:nowrap">${esc(k)}</td><td style="padding:3px 0">${esc(v)}</td></tr>`)
     .join("")}</table>
-  <div style="white-space:pre-wrap;line-height:1.5;padding:12px 14px;background:#f5f5f5;border-radius:6px">${esc(b.message)}</div>
-  <p style="color:#888;font-size:12px;margin-top:16px">Reply to this email to answer ${esc(b.name)} directly.</p>
+  <p style="color:#888;font-size:13px;margin-top:20px">Reply to this email to answer ${esc(b.name)} at ${esc(b.email)}.</p>
 </div>`;
   return { subject, text, html };
 }
