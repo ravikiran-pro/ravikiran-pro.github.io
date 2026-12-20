@@ -114,6 +114,7 @@ for (const page of pages) {
     const want =
       name === "/" ? ["WebSite", "Organization", "Person", "ProfilePage"]
       : name.startsWith("/services/") ? ["Service", "FAQPage", "BreadcrumbList", "WebPage"]
+      : name.startsWith("/examples/") ? ["WebPage", "BreadcrumbList", "Person"]
       : ["CreativeWork", "BreadcrumbList", "Person"];
     // Structured data may only describe what the reader can see: every FAQ question and answer must be on the page.
     const visible = text(html);
@@ -159,6 +160,7 @@ for (const page of pages) {
     ok(body.length > 8000, name, `prerendered text is thin (${body.length} chars)`);
     ok(/<a [^>]*href="work\/[a-z]+\/"/.test(html), name, "home page should link to case study pages");
     ok(/<a [^>]*href="services\/[a-z-]+\/"/.test(html), name, "home page should link to service pages");
+    ok(/<a [^>]*href="examples\/[a-z-]+\/"/.test(html), name, "home page should link to the example pages");
   }
 }
 
@@ -166,6 +168,7 @@ for (const page of pages) {
 const sitemap = existsSync(join(dist, "sitemap.xml")) ? readFileSync(join(dist, "sitemap.xml"), "utf8") : "";
 ok(sitemap.startsWith("<?xml") && sitemap.includes("http://www.sitemaps.org/schemas/sitemap/0.9"), "sitemap.xml", "missing or not a sitemap");
 ok(sitemap.includes("/services/"), "sitemap.xml", "lists no service pages");
+ok(sitemap.includes("/examples/"), "sitemap.xml", "lists no example pages");
 const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 ok(locs.length >= 2, "sitemap.xml", "lists fewer than 2 URLs");
 for (const loc of locs) {

@@ -2,6 +2,7 @@
  * Runs after `vite build` and `vite build --ssr`. Writes into dist/:
  *   index.html          full home page markup, head metadata and JSON-LD
  *   work/<id>/index.html one static page per case study
+ *   examples/<slug>/index.html one page per example (audit report, MVP scope)
  *   404.html, sitemap.xml, robots.txt
  * SITE_URL (env) overrides the canonical origin, for example for a staging domain.
  */
@@ -106,6 +107,17 @@ for (const sv of ssr.services) {
   mkdirSync(join(dist, sv.path), { recursive: true });
   writeFileSync(join(dist, sv.path, "index.html"), retarget(page));
 }
+// Examples
+rmSync(join(dist, "examples"), { recursive: true, force: true });
+for (const ex of ssr.examples) {
+  const root = "../../";
+  const page = staticShell(
+    withHead(template, head({ title: ex.title, description: ex.description, path: ex.path, type: "article", jsonLd: ssr.exampleJsonLd(ex.page, SITE) })),
+    root,
+  ).replace('<div id="root"></div>', `<div id="root" class="case-root">${ssr.renderExample(ex.slug, root)}</div>`);
+  mkdirSync(join(dist, ex.path), { recursive: true });
+  writeFileSync(join(dist, ex.path, "index.html"), retarget(page));
+}
 // The product screenshot lives in public/work, which the clean above removed.
 mkdirSync(join(dist, "work"), { recursive: true });
 for (const f of readdirSync(join(rootDir, "public", "work"))) writeFileSync(join(dist, "work", f), readFileSync(join(rootDir, "public", "work", f)));
@@ -121,7 +133,7 @@ const notFound = staticShell(
 writeFileSync(join(dist, "404.html"), retarget(notFound));
 
 // Sitemap and robots
-const urls = [{ loc: "/", priority: "1.0" }, ...ssr.services.map((sv) => ({ loc: sv.path, priority: "0.9" })), ...ssr.cases.map((c) => ({ loc: c.path, priority: "0.7" }))];
+const urls = [{ loc: "/", priority: "1.0" }, ...ssr.services.map((sv) => ({ loc: sv.path, priority: "0.9" })), ...ssr.cases.map((c) => ({ loc: c.path, priority: "0.7" })), ...ssr.examples.map((ex) => ({ loc: ex.path, priority: "0.6" }))];
 writeFileSync(
   join(dist, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
@@ -147,6 +159,9 @@ writeFileSync(
     "## Case studies",
     ...ssr.cases.map((c) => line(c.project.title, c.path, c.description)),
     "",
+    "## Examples",
+    ...ssr.examples.map((ex) => line(ex.page.h1, ex.path, ex.description)),
+    "",
     "## Contact",
     `- [Start a project](${SITE}/#contact): reply within 1 business day`,
     "",
@@ -154,4 +169,4 @@ writeFileSync(
 );
 
 rmSync(ssrDir, { recursive: true, force: true });
-console.log(`prerendered: home, ${ssr.services.length} services, ${ssr.cases.length} case studies, 404, sitemap (${urls.length} URLs), robots.txt for ${SITE}`);
+console.log(`prerendered: home, ${ssr.services.length} services, ${ssr.cases.length} case studies, ${ssr.examples.length} examples, 404, sitemap (${urls.length} URLs), robots.txt for ${SITE}`);

@@ -5,6 +5,7 @@
 import { about, engagements, offerings, person } from "./content";
 import education from "./data/education.json";
 import { serviceFor, servicePages, servicePath, type ServicePage } from "./services";
+import { examplePath, examples, type Example } from "./examples";
 import { projects, type Project } from "./work";
 
 export const SITE_URL = "https://arkalabs.xyz";
@@ -272,7 +273,38 @@ export function serviceJsonLd(s: ServicePage, base = SITE_URL) {
   };
 }
 
-export { servicePages, servicePath };
+export function exampleJsonLd(e: Example, base = SITE_URL) {
+  const url = abs(examplePath(e), base);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: e.title,
+        headline: e.h1,
+        description: e.description,
+        isPartOf: { "@id": `${base}/#website` },
+        author: { "@id": `${base}/#person` },
+        publisher: { "@id": `${base}/#organization` },
+        inLanguage: "en",
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: abs("/", base) },
+          { "@type": "ListItem", position: 2, name: e.nav, item: url },
+        ],
+      },
+      websiteNode(base),
+      { "@id": `${base}/#organization`, "@type": ["Organization", "ProfessionalService"], name: person.studio, url: abs("/", base), founder: { "@id": `${base}/#person` } },
+      { "@type": "Person", "@id": `${base}/#person`, name: person.name, url: abs("/", base), sameAs: [person.github, person.gitlab] },
+    ],
+  };
+}
+
+export { examplePath, examples, servicePages, servicePath };
 
 /* JSON for a <script> tag: no "</script>" can close the tag early. */
 export const jsonForScript = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");

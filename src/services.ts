@@ -15,6 +15,7 @@ export type ServicePage = {
   stack: string[];
   projects: string[]; // project ids from work.ts, most relevant first
   faqs: ServiceFaq[];
+  example?: string; // slug of a page in examples.ts that shows this work's written output
 };
 
 const pricing: ServiceFaq = {
@@ -29,6 +30,7 @@ const ownership: ServiceFaq = {
 export const servicePages: ServicePage[] = [
   {
     slug: "saas-development",
+    example: "mvp-scope",
     offering: "SaaS development",
     title: "PostgreSQL SaaS Developer, React & Node.js | Arka Labs",
     description:
@@ -62,6 +64,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: "marketplace-development",
+    example: "mvp-scope",
     offering: "Marketplaces",
     title: "Marketplace Developer for Multi-Vendor Platforms | Arka Labs",
     description:
@@ -210,6 +213,7 @@ export const servicePages: ServicePage[] = [
   },
   {
     slug: "codebase-audit",
+    example: "code-audit",
     offering: "Audit and rescue",
     title: "Codebase Audit & Rescue, Fixed Price in One Week | Arka Labs",
     description:
@@ -224,6 +228,7 @@ export const servicePages: ServicePage[] = [
       "CI and a test floor, so later changes are checked",
       "A ranked fix list with a separate quote for each item",
       "No lock-in: you can take the list to any developer",
+      "Security findings go to you privately, before anything else is written up",
     ],
     stack: ["React", "Node.js", "TypeScript", "PostgreSQL", "GitHub Actions", "Docker"],
     projects: ["rquest", "lending"],

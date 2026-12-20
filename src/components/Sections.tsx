@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import experienceData from "../data/experience.json";
 import skillsData from "../data/skills.json";
 import educationData from "../data/education.json";
+import { examplePath, examples } from "../examples";
 import { about, aiPatterns, aiWork, budgets, engagements, hero, needs, now, offerings, person, principles, timelines } from "../content";
 import { clients, openRecord, projects, references, studioFacts, type Project } from "../work";
 import { casePath, caseStudies } from "../seo";
@@ -969,6 +970,11 @@ export function Studio() {
                 <li key={t}>{t}</li>
               ))}
             </ul>
+            {e.example && (
+              <a className="eng-example" href={e.example.href}>
+                {e.example.label}
+              </a>
+            )}
           </article>
         ))}
       </div>
@@ -1549,12 +1555,20 @@ export function Footer() {
             ))}
           </ul>
         </div>
-        <nav className="foot-col" aria-label="Case studies">
+        <nav className="foot-col" aria-label="Case studies and examples">
           <h3>Case studies</h3>
           <ul>
             {caseStudies.slice(0, 6).map((p) => (
               <li key={p.id}>
                 <a href={casePath(p).slice(1)}>{splitTitle(p).name}</a>
+              </li>
+            ))}
+          </ul>
+          <h3 className="foot-sub">Examples</h3>
+          <ul>
+            {examples.map((x) => (
+              <li key={x.slug}>
+                <a href={examplePath(x).slice(1)}>{x.nav}</a>
               </li>
             ))}
           </ul>

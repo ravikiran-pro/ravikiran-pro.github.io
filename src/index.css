@@ -217,6 +217,7 @@ main:focus, main:focus-visible, section:focus, section:focus-visible { outline: 
 .eng:hover, .eng:focus-visible { flex-grow: 1.7; }
 .eng-price { color: var(--yellow); font-weight: 700; }
 .eng h4 { font-stretch: 118%; font-weight: 900; font-size: clamp(1.6rem, 2.6vw, 2.4rem); line-height: 1; letter-spacing: -0.03em; }
+.eng-example { color: var(--yellow); font-weight: 700; font-size: 0.95rem; text-underline-offset: 0.2em; }
 .eng ul { margin-top: auto; display: grid; gap: 0.35rem; font-size: 0.92rem; color: #d6d6d6; border-top: 1px solid var(--line-d); padding-top: 1rem; }
 .principles, .records { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
 .records { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -643,6 +644,27 @@ button.row-poster { padding: 0; border: 0; background: none; width: 100%; cursor
 .svc-faq { display: grid; gap: 1.6rem; }
 .svc-faq h3 { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.45rem; }
 .svc-faq p { max-width: 62ch; color: #dcdcdc; font-size: 1.05rem; line-height: 1.6; }
+/* Example pages: audit findings and scope milestones */
+.ex-findings { list-style: none; padding: 0; display: grid; gap: 1.8rem; counter-reset: finding; }
+.ex-findings li { counter-increment: finding; padding-top: 1.2rem; border-top: 1px solid var(--line-d); }
+.ex-findings h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; }
+.ex-findings h3::before { content: counter(finding) ". "; color: var(--yellow); }
+.ex-findings p + p { margin-top: 0.5rem; }
+.ex-findings strong { color: var(--white); }
+.ex-rate { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; margin-bottom: 0.6rem; font-size: 0.95rem; }
+.ex-rate div { display: flex; gap: 0.4rem; }
+.ex-rate dt { color: #a9a9a9; }
+.ex-rate dd { color: var(--yellow); font-weight: 700; }
+.ex-steps { display: grid; gap: 1rem; }
+.ex-steps div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--line-d); }
+.ex-steps dt { color: var(--yellow); font-weight: 700; }
+.ex-steps dd { max-width: 62ch; color: #dcdcdc; font-size: 1.05rem; line-height: 1.6; }
+.case-part p + .ex-list, .case-part p + .ex-findings { margin-top: 1rem; }
+.ex-service { margin-top: 2.8rem; }
+.ex-service a, .svc-example a { color: var(--white); text-decoration-color: var(--yellow); text-underline-offset: 0.2em; }
+.svc-example { margin-top: 1.2rem; }
+.foot-sub { margin-top: 1.6rem; }
+@media (max-width: 560px) { .ex-steps div { grid-template-columns: 1fr; gap: 0.3rem; } }
 .case-part .d-list a { color: var(--white); text-decoration-color: var(--yellow); text-underline-offset: 0.2em; }
 .case-foot { display: block; }
 .case-foot-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 2rem; padding-bottom: 1.6rem; margin-bottom: 1.4rem; border-bottom: 1px solid var(--line-d); }

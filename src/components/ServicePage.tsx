@@ -1,4 +1,5 @@
 /* A service's own page, aimed at the search a client would type for it. Rendered at build time. */
+import { examplePath, examples } from "../examples";
 import { caseStudies, casePath } from "../seo";
 import { servicePages, servicePath, type ServicePage as Service } from "../services";
 import { projects } from "../work";
@@ -7,6 +8,7 @@ import { Crumbs, Cta, ext, PageFoot, PageTop, to } from "./StaticPage";
 export function ServicePageView({ s, root }: { s: Service; root: string }) {
   const work = s.projects.map((id) => projects.find((p) => p.id === id)!).filter(Boolean);
   const others = servicePages.filter((o) => o.slug !== s.slug);
+  const example = examples.find((x) => x.slug === s.example);
   return (
     <>
       <PageTop root={root} />
@@ -28,6 +30,11 @@ export function ServicePageView({ s, root }: { s: Service; root: string }) {
               <li key={p}>{p}</li>
             ))}
           </ul>
+          {example && (
+            <p className="svc-example">
+              See an example: <a href={to(root, examplePath(example))}>{example.h1.replace(/^Example: /, "")}</a>.
+            </p>
+          )}
         </section>
 
         <section className="case-part" aria-labelledby="s-work">

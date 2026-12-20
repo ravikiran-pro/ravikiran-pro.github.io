@@ -1,6 +1,7 @@
 /* eslint-disable react/only-export-components -- build-time static pages, never hot-reloaded */
 /* Shared parts of the static pages (case studies and services), rendered at build time without JavaScript. */
 import { person } from "../content";
+import { examplePath, examples } from "../examples";
 import { caseStudies, casePath } from "../seo";
 import { servicePages, servicePath } from "../services";
 import { SunMark } from "./Chrome";
@@ -68,7 +69,7 @@ export function Cta({ root, heading }: { root: string; heading: string }) {
 export function PageFoot({ root }: { root: string }) {
   return (
     <footer className="case-foot">
-      <nav className="case-foot-nav" aria-label="Services and case studies">
+      <nav className="case-foot-nav" aria-label="Services, case studies and examples">
         <div>
           <h2>Services</h2>
           <ul>
@@ -85,6 +86,16 @@ export function PageFoot({ root }: { root: string }) {
             {caseStudies.map((p) => (
               <li key={p.id}>
                 <a href={to(root, casePath(p))}>{p.title.split(", ")[0]}</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2>Examples</h2>
+          <ul>
+            {examples.map((x) => (
+              <li key={x.slug}>
+                <a href={to(root, examplePath(x))}>{x.nav}</a>
               </li>
             ))}
           </ul>
