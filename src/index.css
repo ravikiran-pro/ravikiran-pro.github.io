@@ -114,15 +114,26 @@ main:focus, main:focus-visible, section:focus, section:focus-visible { outline: 
 .ch-wrap { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.04em; }
 .ch { display: inline-block; }
 .work-head p { max-width: 30ch; color: #444; }
-.work-featured { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); margin: 0 var(--pad) clamp(2rem, 5vw, 4rem); }
+.work-featured { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 2rem); margin: 0 var(--pad) clamp(2rem, 5vw, 4rem); }
 .work-feature { display: flex; flex-direction: column; align-items: start; gap: 0.75rem; padding: clamp(1rem, 2vw, 1.75rem); border: 1px solid var(--line-l); border-top: 3px solid var(--black); background: var(--white); }
 .work-feature h3 { font-size: clamp(1.35rem, 2.3vw, 2rem); font-weight: 800; line-height: 1.1; }
-.work-feature-role { color: #444; font-weight: 700; }
 .work-feature-actions { display: grid; justify-items: start; gap: 0.25rem; margin-top: auto; padding-top: 0.5rem; max-width: 100%; }
 .work-feature-actions > :is(button, a) { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; font-weight: 700; text-align: left; }
 .work-feature-actions button { padding: 0.45rem 0.8rem; background: var(--yellow); color: var(--black); border-radius: 0.25rem; }
 .work-feature-actions a { text-underline-offset: 0.2em; }
 .work-feature-actions > :focus-visible { outline-color: var(--black); }
+.work-feature-kind { font-size: 0.85rem; font-weight: 800; color: #555; }
+.work-feature-facts { display: grid; gap: 1rem; width: 100%; }
+.work-feature-facts > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0.4rem 1rem; padding-top: 0.9rem; border-top: 1px solid var(--line-l); }
+.work-feature-facts dt { font-size: 0.85rem; font-weight: 800; color: #555; padding-top: 0.15rem; }
+.work-feature-facts dd { font-size: 1rem; line-height: 1.5; color: #1a1a1a; }
+.work-feature-facts dd > ul { display: grid; gap: 0.35rem; padding-left: 1.1rem; list-style: square; }
+.work-feature-facts dd > ul.work-feature-ai { list-style: none; padding: 0; gap: 0.7rem; }
+.work-feature-ai li { display: grid; gap: 0.15rem; }
+.work-feature-ai button, .work-feature-ai strong { justify-self: start; font-weight: 800; text-align: left; text-decoration: underline; text-decoration-color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 0.2em; }
+.work-feature-ai strong { text-decoration: none; }
+.work-feature-ai span { color: #333; }
+.work-feature-also { margin-top: 0.8rem; font-size: 0.95rem; color: #333; }
 .rows { border-top: 1px solid var(--line-l); }
 .row { position: relative; border-bottom: 1px solid var(--line-l); overflow: hidden; }
 .row::before { content: ""; position: absolute; inset: 0; background: var(--yellow); transform: scaleY(0); transform-origin: bottom; transition: transform 0.6s var(--ease); }
@@ -368,6 +379,7 @@ a.offer-proof:hover { text-decoration: underline; text-underline-offset: 3px; }
   .hero-foot { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .work-head, .studio-head, .contact-grid, .ai { grid-template-columns: minmax(0, 1fr); }
   .work-featured { grid-template-columns: minmax(0, 1fr); }
+  .work-feature-facts > div { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
   .ai-intro { position: static; }
   .ai-cards { gap: 1.2rem; }
   .ai-card { top: calc(5.2rem + var(--i, 0) * 0.7rem); min-height: 0; padding: clamp(1.4rem, 5vw, 2rem); }
@@ -649,3 +661,6 @@ button.row-poster { padding: 0; border: 0; background: none; width: 100%; cursor
 .msg-done h3 { font-stretch: 112%; font-weight: 800; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.02em; margin-bottom: 0.6rem; outline: none; }
 .msg-done p { max-width: 44ch; font-size: 1.1rem; line-height: 1.5; }
 .form-sent { display: grid; align-content: start; gap: 1.6rem; }
+.contact-hours { color: #cfcfcf; font-size: 1rem; line-height: 1.55; max-width: 46ch; }
+.contact-hours strong { color: var(--white); }
+.foot-hours { font-size: 0.9rem; opacity: 0.75; }

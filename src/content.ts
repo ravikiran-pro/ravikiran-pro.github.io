@@ -18,6 +18,8 @@ export const person = {
   classification: "MSME, Micro, computer programming (NIC 62011)",
   reply: "1 business day",
   availability: "Taking two projects for Q1 2027",
+  hours: "11am to 9pm IST (UTC+5:30), flexible",
+  overlap: "That covers the working day in the Gulf, UK and Europe, and mornings on the US East Coast. Calls outside these hours by arrangement.",
 };
 
 /* The "Now" line. Update the date whenever the line changes. */
@@ -27,8 +29,8 @@ export const now = {
 };
 
 export const hero = {
-  offer: "I build full-stack products, AI features and workflow automation.",
-  engagement: `Through ${person.studio}, I take on remote software contracts and freelance projects for clients worldwide.`,
+  offer: "I build MVPs, add AI to existing products and automate workflows.",
+  engagement: `Through ${person.studio} I also audit codebases and help teams research what to build. Remote, for clients worldwide, ${person.hours.replace(", flexible", "")}.`,
 };
 
 export const about = {
@@ -82,6 +84,12 @@ export const engagements = [
     body: "A codebase you inherited. I read it, list the risks in order of cost, and quote each fix separately.",
     terms: ["Written audit", "CI and a test floor", "Ranked fix list", "No lock-in"],
   },
+  {
+    title: "Research and consulting",
+    price: "Quoted per engagement",
+    body: "For teams deciding what to build or how. We talk it through, I research the options, and you get a written recommendation you can act on with or without me.",
+    terms: ["Architecture and stack choices", "AI feasibility checks", "Build, buy or automate", "Written summary after each call"],
+  },
 ];
 
 /* Services: six offers, led by the contracts I want most. Proof is shown only where there is real, checkable work behind it. */
@@ -110,8 +118,8 @@ export const offerings: Offering[] = [
   },
   {
     title: "AI integrations",
-    body: "Chat that answers from your documents and calls your tools, and pipelines for drafting, extraction and test generation. Model output is checked against a schema before it is stored or shown, and actions wait for approval.",
-    stack: "OpenAI, AI SDK, Mastra, LangChain",
+    body: "Chat that answers from your documents, agents that call your tools, and pipelines for drafting, extraction and test generation. Model output is checked against a schema before it is stored or shown, and actions wait for approval.",
+    stack: "OpenAI, Gemini, AI SDK, LangChain, CrewAI, Mastra",
     need: "AI integration",
     proof: { label: "Colabo, a team assistant", href: "https://gitlab.com/Ravikiran412/colabo-ia" },
   },
@@ -128,8 +136,27 @@ export const offerings: Offering[] = [
     need: "Codebase audit",
     proof: { label: "Rquest monorepo modernisation" },
   },
+  {
+    title: "Research and consulting",
+    body: "Technical research and discussion for teams deciding what to build: architecture and stack choices, AI feasibility, and whether to build, buy or automate. You get a written recommendation after each call.",
+    stack: "Quoted per engagement",
+    need: "Research or consulting",
+  },
 ];
 
-export const needs = ["SaaS product", "Marketplace", "API or backend", "AI integration", "Workflow automation", "Codebase audit", "Full-time role", "Something else"];
+/* The featured AI work on the home page: one line each, linked to the case where there is one. */
+export const aiWork = {
+  problem: "Teams want AI inside their products and daily workflows, but model output cannot be trusted on its own.",
+  role: "Built at Crayon'd and through Arka Labs, from prototype to production.",
+  items: [
+    { name: "Team assistant (Colabo)", body: "An OpenAI assistant that calls tools to create tasks, take notes and run brainstorms, and waits for approval before it acts.", id: "assistants" },
+    { name: "AI content pipeline", body: "A Mastra workflow drafts course modules into a typed field; a person reviews each draft before it goes live.", id: "learning" },
+    { name: "AI test generator", body: "Turns user stories and UI mockups into Playwright end-to-end tests, with reporting.", id: "testgen" },
+    { name: "AI code generation", body: "OpenAI and the Vercel AI SDK inside a no-code builder that compiles to React.", id: "nocode" },
+  ],
+  also: "Also: n8n and Make workflows with AI steps, and agents built with LangChain, CrewAI and Mastra.",
+};
+
+export const needs = ["SaaS product", "Marketplace", "API or backend", "AI integration", "Workflow automation", "Codebase audit", "Research or consulting", "Full-time role", "Something else"];
 export const timelines = ["This month", "In 1 to 3 months", "Later this year", "Just exploring"];
 export const budgets = ["Under ₹1 lakh / $1k", "₹1 to 5 lakh / $1k to 6k", "₹5 to 15 lakh / $6k to 18k", "Not sure yet", "Not a project (hiring)"];

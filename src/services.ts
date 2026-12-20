@@ -146,17 +146,17 @@ export const servicePages: ServicePage[] = [
     ],
     points: [
       "Chat over your documents with retrieval, streaming replies and history",
-      "Tool calling with an approval step before anything changes",
+      "Agents that call your tools, built with LangChain, CrewAI or Mastra, with an approval step before anything changes",
       "Drafting, extraction and test-generation pipelines with typed output, retries and a cost ceiling",
       "Search where the database returns real results and the model only ranks them",
       "AI code generation inside existing products",
     ],
-    stack: ["OpenAI API", "Vercel AI SDK", "Mastra", "LangChain", "Playwright", "Node.js", "PostgreSQL"],
+    stack: ["OpenAI API", "Google Gemini", "Vercel AI SDK", "LangChain", "CrewAI", "Mastra", "n8n", "Playwright", "Node.js", "PostgreSQL"],
     projects: ["assistants", "learning", "testgen", "nocode"],
     faqs: [
       {
         q: "Which models and frameworks do you use?",
-        a: "OpenAI models through the OpenAI API and the Vercel AI SDK, with Mastra or LangChain for multi-step workflows.",
+        a: "OpenAI and Google Gemini models through their APIs and the Vercel AI SDK. For agents and multi-step workflows I use LangChain, CrewAI or Mastra, and n8n when your team wants to edit the flow themselves.",
       },
       {
         q: "How do you keep the model from inventing answers?",
@@ -168,7 +168,7 @@ export const servicePages: ServicePage[] = [
       },
       {
         q: "Do you work with clients outside India?",
-        a: "Yes. I work remotely with clients worldwide through Arka Labs, and on site in Chennai on request.",
+        a: "Yes. I work remotely with clients worldwide through Arka Labs, 11am to 9pm IST and flexible, which covers the working day in the Gulf, UK and Europe and mornings on the US East Coast.",
       },
     ],
   },
@@ -203,7 +203,7 @@ export const servicePages: ServicePage[] = [
       },
       {
         q: "Have you built AI workflows before?",
-        a: "Yes. The AI course platform uses a Mastra workflow that drafts module content into a typed database field, with schema checks, retries and a person reviewing the draft.",
+        a: "Yes. I build n8n and Make workflows with AI steps, and the AI course platform uses a Mastra workflow that drafts module content into a typed database field, with schema checks, retries and a person reviewing the draft.",
       },
       pricing,
     ],
@@ -241,6 +241,45 @@ export const servicePages: ServicePage[] = [
         a: "React, Next.js, Node.js, TypeScript and PostgreSQL codebases most of all, which is where my seven years of work sit.",
       },
       ownership,
+    ],
+  },
+  {
+    slug: "technical-consulting",
+    offering: "Research and consulting",
+    title: "Technical Consulting & Research for Startups | Arka Labs",
+    description:
+      "Technical research and discussion for teams deciding what to build: architecture, stack choices, AI feasibility and build-or-buy calls. Quoted per engagement.",
+    h1: "Technical research and consulting",
+    intro: [
+      "For founders and teams deciding what to build or how. We talk through the problem, I research the options against your constraints, and you get a written recommendation you can act on with or without me.",
+      "It draws on seven years of building SaaS products, marketplaces, APIs and AI features, at Crayon'd, at Programming.com and through Arka Labs.",
+    ],
+    points: [
+      "Architecture and stack choices for a new product or MVP",
+      "AI feasibility: whether a model, an agent or a plain workflow fits the job",
+      "Build, buy or automate decisions, with the trade-offs written down",
+      "A second opinion on an existing codebase or a vendor's plan",
+      "A written summary after each call",
+    ],
+    stack: ["React", "Next.js", "Node.js", "PostgreSQL", "OpenAI", "LangChain", "CrewAI", "Mastra", "n8n"],
+    projects: ["rquest", "assistants", "learning", "nocode"],
+    faqs: [
+      {
+        q: "How is consulting priced?",
+        a: "It is quoted per engagement, after a short first call about what you need. The quote covers the calls, the research and the written recommendation.",
+      },
+      {
+        q: "What do we get at the end?",
+        a: "A written recommendation: the options considered, the one I would pick and why, the risks, and a rough plan for the build.",
+      },
+      {
+        q: "Do we have to hire you for the build?",
+        a: "No. The recommendation is yours to take to any team. If you want me to build it, it becomes a milestone build with a written scope.",
+      },
+      {
+        q: "When are you available for calls?",
+        a: "11am to 9pm IST, flexible. That covers the working day in the Gulf, UK and Europe, and mornings on the US East Coast.",
+      },
     ],
   },
 ];

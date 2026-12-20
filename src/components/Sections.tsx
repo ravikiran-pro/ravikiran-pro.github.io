@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import experienceData from "../data/experience.json";
 import skillsData from "../data/skills.json";
 import educationData from "../data/education.json";
-import { about, aiPatterns, budgets, engagements, hero, needs, now, offerings, person, principles, timelines } from "../content";
+import { about, aiPatterns, aiWork, budgets, engagements, hero, needs, now, offerings, person, principles, timelines } from "../content";
 import { clients, openRecord, projects, references, studioFacts, type Project } from "../work";
 import { casePath, caseStudies } from "../seo";
 import { serviceFor, servicePath } from "../services";
@@ -451,31 +451,92 @@ export function Work() {
           ))}
         </h2>
         <p>
-          Three highlights, then all {projects.length} projects.
+          One full-stack build and my AI work first, then all {projects.length} projects.
         </p>
       </header>
       <ul className="work-featured" role="list">
         {projects.map((p) => {
           if (!p.featured) return null;
-          const link = p.links?.find((l) => l.featured);
+          const live = p.links?.[0];
           return (
             <li className="work-feature" key={p.id}>
+              <p className="work-feature-kind">Full-stack build</p>
               <h3>{p.featured.name}</h3>
-              <p className="work-feature-role">{p.role}</p>
-              <p>{p.featured.deliverable}</p>
+              <dl className="work-feature-facts">
+                <div>
+                  <dt>Problem</dt>
+                  <dd>{p.featured.problem}</dd>
+                </div>
+                <div>
+                  <dt>My role</dt>
+                  <dd>
+                    {p.role}. {p.context}.
+                  </dd>
+                </div>
+                <div>
+                  <dt>Shipped</dt>
+                  <dd>
+                    <ul>
+                      {p.featured.shipped.map((t) => (
+                        <li key={t}>{t}</li>
+                      ))}
+                    </ul>
+                  </dd>
+                </div>
+              </dl>
               <div className="work-feature-actions">
                 <button type="button" onClick={(e) => show(p, e)} aria-haspopup="dialog">
                   {p.featured.name} case study
                 </button>
-                {link && (
-                  <a href={link.href} {...ext}>
-                    {link.label} <span aria-hidden="true">↗</span>
+                {live && (
+                  <a href={live.href} {...ext}>
+                    {live.label} <span aria-hidden="true">↗</span>
                   </a>
                 )}
               </div>
             </li>
           );
         })}
+        <li className="work-feature" key="ai">
+          <p className="work-feature-kind">AI work</p>
+          <h3>AI in products and workflows</h3>
+          <dl className="work-feature-facts">
+            <div>
+              <dt>Problem</dt>
+              <dd>{aiWork.problem}</dd>
+            </div>
+            <div>
+              <dt>My role</dt>
+              <dd>{aiWork.role}</dd>
+            </div>
+            <div>
+              <dt>Shipped</dt>
+              <dd>
+                <ul className="work-feature-ai">
+                  {aiWork.items.map((a) => {
+                    const p = projects.find((x) => x.id === a.id);
+                    return (
+                      <li key={a.id}>
+                        {p ? (
+                          <button type="button" onClick={(e) => show(p, e)} aria-haspopup="dialog">
+                            {a.name}
+                          </button>
+                        ) : (
+                          <strong>{a.name}</strong>
+                        )}
+                        <span>{a.body}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="work-feature-also">{aiWork.also}</p>
+              </dd>
+            </div>
+          </dl>
+          <div className="work-feature-actions">
+            <a href={servicePath(serviceFor("AI integrations")!).slice(1)}>AI integration services</a>
+          </div>
+        </li>
       </ul>
       <ol className="rows" onPointerLeave={() => setHover(null)}>
         {projects.map((p, i) => (
@@ -892,7 +953,7 @@ export function Studio() {
         <h2 id="h-studio">Hire me through Arka Labs</h2>
         <p>
           {person.studio} is my registered studio in {person.city}, on the Udyam register since {person.registered}. You work with me directly, from the
-          first call to the last deploy. Right now I'm {person.availability.charAt(0).toLowerCase() + person.availability.slice(1)}.
+          first call to the last deploy. I work {person.hours}, and right now I'm {person.availability.charAt(0).toLowerCase() + person.availability.slice(1)}.
         </p>
       </div>
 
@@ -1328,6 +1389,9 @@ export function Contact() {
       <div className="contact-grid">
         <div className="contact-side">
           <p>Tell me what you're building, or about the role. I'll tell you whether I'm the right person, and I reply within {person.reply}.</p>
+          <p className="contact-hours">
+            <strong>Working hours: {person.hours}.</strong> {person.overlap}
+          </p>
           <div className="reach">
             <div className="reach-row">
               <a className="big-link" href={`mailto:${person.email}`}>
@@ -1459,6 +1523,7 @@ export function Footer() {
             <i aria-hidden="true" />
             {person.availability}
           </a>
+          <p className="foot-hours">{person.hours}</p>
         </div>
         <nav className="foot-col" aria-label="Footer">
           <h3>Navigate</h3>
@@ -1475,7 +1540,7 @@ export function Footer() {
         <div className="foot-col">
           <h3>Services</h3>
           <ul>
-            {offerings.slice(0, 6).map((o) => (
+            {offerings.map((o) => (
               <li key={o.title}>
                 <a href={serviceFor(o.title) ? servicePath(serviceFor(o.title)!).slice(1) : "#services"}>
                   {o.title}

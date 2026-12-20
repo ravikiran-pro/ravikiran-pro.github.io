@@ -20,7 +20,7 @@ export type Project = {
   highlights?: string[];
   facts?: { k: string; v: string }[];
   study?: CaseStudy;
-  featured?: { name: string; deliverable: string };
+  featured?: { name: string; problem: string; shipped: string[] };
   client?: Link;
   links?: (Link & { featured?: boolean })[];
 };
@@ -34,13 +34,19 @@ const projectList: Project[] = [
     context: "Client engagement through Arka Labs, fixed milestones",
     featured: {
       name: "Rquest marketplace",
-      deliverable: "Built bulk CSV catalogue import for merchants and carried live chat quotations into checkout.",
+      problem: "Neighbourhood shops sold over phone and WhatsApp, with no catalogue and no order trail.",
+      shipped: [
+        "Passwordless sign-in with WhatsApp and SMS codes",
+        "Catalogue import from a spreadsheet, checked before it lands",
+        "Search within a 150 km radius, and chat that turns quotes into checkout",
+        "A merchant dashboard, live in production",
+      ],
     },
     client: { label: "Rquest", href: "https://rquest.onrender.com" },
     open: false,
     summary:
       "A hyper-local marketplace where neighbourhood shops sell to customers within 150 km. Passwordless sign-in, a multi-variant catalogue with bulk CSV import, merchant storefronts, live chat that carries quotations into checkout, and a merchant dashboard.",
-    stack: ["React", "Vite", "Express", "Sequelize", "PostgreSQL", "Socket.IO", "AI SDK", "Cloudflare R2"],
+    stack: ["React", "Vite", "Express", "Sequelize", "PostgreSQL", "Socket.IO", "AI SDK", "Gemini", "Cloudflare R2"],
     highlights: [
       "WhatsApp and SMS one-time-code sign-in, with rate limiting, SMS fallback and JWT sessions",
       "Bulk CSV catalogue endpoint that validates columns before import",
@@ -71,10 +77,6 @@ const projectList: Project[] = [
     year: "2026",
     role: "Owner",
     context: "Self-built product, open source",
-    featured: {
-      name: "AI course platform",
-      deliverable: "Built a course platform with AI-drafted modules that a person reviews before publication and a code runner learners can use in the browser.",
-    },
     open: true,
     summary:
       "Structured learning tracks where AI drafts module content and a person reviews it before a learner sees it. Guest and GitHub sign-in, progress per section, and a code runner in the browser.",
@@ -215,10 +217,6 @@ const projectList: Project[] = [
     year: "2025",
     role: "Owner",
     context: "Open source",
-    featured: {
-      name: "Collaborative editor",
-      deliverable: "Built a shared document editor with live multi-cursor presence and document version history.",
-    },
     open: true,
     summary: "Shared document editing with live multi-cursor presence, versioning and conflict-safe updates over a socket layer.",
     stack: ["Tiptap", "React", "WebSockets", "Node.js"],

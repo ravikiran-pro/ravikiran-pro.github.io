@@ -13,9 +13,9 @@ export const home = {
   path: "/",
   title: "Arka Labs | M S Ravikiran, Freelance React, Node.js & AI Developer",
   description:
-    "Freelance React, Node.js and PostgreSQL developer in Chennai, India. M S Ravikiran builds SaaS products, marketplaces and AI integrations through Arka Labs.",
+    "Freelance React, Node.js and AI developer in Chennai, India. M S Ravikiran builds MVPs, AI workflow integrations and agents, and audits codebases through Arka Labs.",
   ogTitle: "M S Ravikiran, freelance full-stack and AI developer at Arka Labs",
-  ogDescription: "SaaS products, marketplaces, APIs and AI integrations, built with React, Node.js and PostgreSQL. Remote contracts for clients worldwide.",
+  ogDescription: "MVPs, AI workflow integrations, code audits and technical research, built with React, Node.js and PostgreSQL. Remote for clients worldwide.",
   image: "/og.png",
   imageAlt: "Arka Labs sun mark with the text M S Ravikiran, freelance full-stack and AI developer",
 };
@@ -48,11 +48,15 @@ export const topics = [
   "Vercel AI SDK",
   "Mastra",
   "LangChain",
+  "CrewAI",
+  "Google Gemini",
   "Retrieval-augmented generation",
   "AI agents and tool calling",
   "Structured output and schema validation",
   "Workflow automation",
   "n8n",
+  "MVP development",
+  "Technical consulting",
   "Playwright test automation",
   "Real-time collaboration with WebSockets",
   "Component libraries and design systems",
@@ -70,6 +74,8 @@ export const keywords = [
   "contract software developer",
   "remote Next.js developer",
   "marketplace developer",
+  "MVP developer",
+  "AI agent developer",
 ];
 
 /* Projects with enough written detail to stand as their own page. The rest stay in the list on the home page. */
