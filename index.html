@@ -1,22 +1,65 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Arka Labs | M S Ravikiran</title>
-    <!--seo-->
-    <!-- Old addresses move to the domain once it serves this site (the probe image loads). It sits in this
-         template, not in the build step, because GitHub Pages can publish this file unbuilt. -->
-    <script>(function(){var o=["ravikiran-portfolio.onrender.com","arkalabs.onrender.com","ravikiran-pro.github.io"];if(o.indexOf(location.hostname)<0)return;var i=new Image();i.onload=function(){location.replace("https://arkalabs.xyz"+location.pathname.replace(/^\/index\.html$/,"/")+location.search+location.hash)};i.src="https://arkalabs.xyz/redirect-probe.svg?"+Date.now()})();</script>
-    <meta name="author" content="M S Ravikiran" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="format-detection" content="telephone=no" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arka Labs open source</title>
+<meta name="description" content="Open-source projects and guides by M S Ravikiran and Arka Labs: an AI video lab, a course platform, agent workflows and backend tools.">
+<link rel="canonical" href="https://opensource.arkalabs.xyz/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Arka Labs open source">
+<meta property="og:description" content="Open-source projects and guides by M S Ravikiran and Arka Labs: an AI video lab, a course platform, agent workflows and backend tools.">
+<meta property="og:url" content="https://opensource.arkalabs.xyz/">
+<meta property="og:image" content="https://opensource.arkalabs.xyz/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffd400">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><svg viewBox="0 0 28 20" width="34" height="24" aria-hidden="true" fill="currentColor"><path d="M6.5 15a7.5 7.5 0 0 1 15 0Z"/><path d="M14 4.6V1.2M6.6 7.6 4.2 5.2M21.4 7.6l2.4-2.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><rect y="17" width="28" height="3" rx="1"/></svg><span>Arka Labs open source</span></a>
+<nav aria-label="Main"><a href="/#projects">Projects</a><a href="/docs/">Docs</a><a href="https://github.com/ravikiran-pro">GitHub</a><a href="https://arkalabs.xyz">Studio</a></nav>
+</div></header>
+<main id="main">
+<section class="hero"><div class="wrap">
+<h1>Code we build in the open</h1>
+<p>Video tools, learning software and backend experiments by M S Ravikiran and Arka Labs. Read the guides and run the projects yourself.</p>
+<p><a class="btn dark" href="#projects">Browse projects</a> <a class="btn line" href="/docs/">Read the docs</a></p>
+</div></section>
+<section class="lab" id="projects"><div class="wrap">
+<div class="films">
+<a href="/wan2.2-lab/#demos"><img src="/assets/img/return.webp" width="1120" height="630" alt="Frame from the film Return: Earth's atmosphere against the stars"></a>
+</div>
+<div class="about">
+<h2>wan2.2-lab</h2>
+<p>An AI video studio, MCP server and agent skill for the Wan 2.2 video models. It plans a film, renders it on cloud GPUs, and adds narration and captions.</p>
+<p>The frame here is from <i>Return</i>, a film of just over a minute made with it.</p>
+<p class="links"><a href="/docs/wan22-lab/">Read the docs</a><a href="https://github.com/ravikiran-pro/wan2.2-lab">View the code</a><a href="/wan2.2-lab/">See the films and benchmarks</a></p>
+<dl><dt>Built with</dt><dd>Python, FastAPI, LangGraph, Modal</dd><dt>Licence</dt><dd>Apache-2.0</dd></dl>
+</div>
+</div></section>
+<section class="list"><div class="wrap">
+<h2>More projects</h2>
+<ul><li><img src="/assets/icons/learning-platform.svg" width="56" height="56" alt=""><div class="what"><h3><a href="/docs/learning-platform/">learning-platform</a></h3><p>A platform for structured, self-paced technical courses, with AI-drafted lessons and a code runner that checks answers against test cases.</p><p class="links"><a href="/docs/learning-platform/">Read the docs</a><a href="https://github.com/ravikiran-pro/learning-platform">View the code</a><a href="https://learning-platform-ecru-alpha.vercel.app">Open the live app</a></p></div><dl><dt>Built with</dt><dd>Next.js, TypeScript, Prisma, PostgreSQL, MongoDB</dd><dt>Last updated</dt><dd>November 2026</dd></dl></li><li><img src="/assets/icons/learning-platform-mastra.svg" width="56" height="56" alt=""><div class="what"><h3><a href="/docs/learning-platform-mastra/">learning-platform-mastra</a></h3><p>The agent workflow behind the course platform. Agents search for sources, extract the content, write a lesson and review it.</p><p class="links"><a href="/docs/learning-platform-mastra/">Read the docs</a><a href="https://github.com/ravikiran-pro/learning-platform-mastra">View the code</a></p></div><dl><dt>Built with</dt><dd>TypeScript, Mastra, OpenAI, MongoDB</dd><dt>Last updated</dt><dd>November 2025</dd></dl></li><li><img src="/assets/icons/docs-collab.svg" width="56" height="56" alt=""><div class="what"><h3><a href="/docs/docs-collab/">docs-collab</a></h3><p>A document editor prototype with a full formatting toolbar, and data models for shared documents, revisions and sessions.</p><p class="links"><a href="/docs/docs-collab/">Read the docs</a><a href="https://github.com/ravikiran-pro/docs-collab">View the code</a></p></div><dl><dt>Built with</dt><dd>Next.js, Tiptap, MongoDB</dd><dt>Last updated</dt><dd>October 2025</dd></dl></li><li><img src="/assets/icons/kafka-alert-rule-engine.svg" width="56" height="56" alt=""><div class="what"><h3><a href="/docs/kafka-alert-rule-engine/">kafka-alert-rule-engine</a></h3><p>A proof of concept that listens to Postgres changes over Kafka, tests them against rules, and writes the result back.</p><p class="links"><a href="/docs/kafka-alert-rule-engine/">Read the docs</a><a href="https://github.com/ravikiran-pro/kafka-alert-rule-engine">View the code</a></p></div><dl><dt>Built with</dt><dd>Node.js, Kafka, Debezium, PostgreSQL</dd><dt>Last updated</dt><dd>November 2023</dd></dl></li></ul>
+</div></section>
+<section class="contrib"><div class="wrap">
+<h2>Work in other projects</h2>
+<p>We also send fixes upstream. The latest is <a href="https://github.com/saadkamal/opensky/pull/826">a pull request to opensky</a>, a desktop assistant, that adds support for the COSMIC desktop on Linux.</p>
+</div></section>
+<section class="activity"><div class="wrap">
+<h2>A year on GitHub</h2>
+<div class="scroll"><img src="/assets/snake.svg" width="840" height="196" alt="A snake eating a year of GitHub contributions, 507 in total" loading="lazy"></div>
+<p>Counted on 27 December 2026.</p>
+</div></section>
+</main>
+<footer><div class="wrap">
+<p class="big">Need something like this built for you?</p>
+<p><a class="btn" href="https://arkalabs.xyz/#contact">Contact Arka Labs</a></p>
+<p class="small">Arka Labs is the software studio of M S Ravikiran in Chennai, India. <a href="https://github.com/ravikiran-pro">GitHub</a> <a href="https://www.linkedin.com/in/rav1K">LinkedIn</a></p>
+</div></footer>
+</body>
 </html>

@@ -1,0 +1,17 @@
+[
+ {"id":"wan22-lab","name":"wan2.2-lab","repo":"wan2.2-lab","licence":"Apache-2.0","updated":"December 2026",
+  "summary":"An AI video studio, MCP server and agent skill for the Wan 2.2 video models. It plans a film, renders it on cloud GPUs, and adds narration and captions.",
+  "stack":"Python, FastAPI, LangGraph, Modal","live":["See the films and benchmarks","/wan2.2-lab/"]},
+ {"id":"learning-platform","name":"learning-platform","repo":"learning-platform","licence":null,"updated":"November 2026",
+  "summary":"A platform for structured, self-paced technical courses, with AI-drafted lessons and a code runner that checks answers against test cases.",
+  "stack":"Next.js, TypeScript, Prisma, PostgreSQL, MongoDB","live":["Open the live app","https://learning-platform-ecru-alpha.vercel.app"]},
+ {"id":"learning-platform-mastra","name":"learning-platform-mastra","repo":"learning-platform-mastra","licence":null,"updated":"November 2025",
+  "summary":"The agent workflow behind the course platform. Agents search for sources, extract the content, write a lesson and review it.",
+  "stack":"TypeScript, Mastra, OpenAI, MongoDB","live":null},
+ {"id":"docs-collab","name":"docs-collab","repo":"docs-collab","licence":null,"updated":"October 2025",
+  "summary":"A document editor prototype with a full formatting toolbar, and data models for shared documents, revisions and sessions.",
+  "stack":"Next.js, Tiptap, MongoDB","live":null},
+ {"id":"kafka-alert-rule-engine","name":"kafka-alert-rule-engine","repo":"kafka-alert-rule-engine","licence":null,"updated":"November 2023",
+  "summary":"A proof of concept that listens to Postgres changes over Kafka, tests them against rules, and writes the result back.",
+  "stack":"Node.js, Kafka, Debezium, PostgreSQL","live":null}
+]

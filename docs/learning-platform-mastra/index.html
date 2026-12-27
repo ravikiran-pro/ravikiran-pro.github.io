@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>learning-platform-mastra | Arka Labs open source</title>
+<meta name="description" content="How the lesson-writing agents work, and how to run them with Mastra.">
+<link rel="canonical" href="https://opensource.arkalabs.xyz/docs/learning-platform-mastra/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="learning-platform-mastra | Arka Labs open source">
+<meta property="og:description" content="How the lesson-writing agents work, and how to run them with Mastra.">
+<meta property="og:url" content="https://opensource.arkalabs.xyz/docs/learning-platform-mastra/">
+<meta property="og:image" content="https://opensource.arkalabs.xyz/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffd400">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><svg viewBox="0 0 28 20" width="34" height="24" aria-hidden="true" fill="currentColor"><path d="M6.5 15a7.5 7.5 0 0 1 15 0Z"/><path d="M14 4.6V1.2M6.6 7.6 4.2 5.2M21.4 7.6l2.4-2.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><rect y="17" width="28" height="3" rx="1"/></svg><span>Arka Labs open source</span></a>
+<nav aria-label="Main"><a href="/#projects">Projects</a><a href="/docs/">Docs</a><a href="https://github.com/ravikiran-pro">GitHub</a><a href="https://arkalabs.xyz">Studio</a></nav>
+</div></header>
+<main id="main">
+<div class="wrap docs"><nav class="side" aria-label="Guides"><ul><li><a href="/docs/">Getting started</a></li><li><a href="/docs/wan22-lab/">wan2.2-lab</a></li><li><a href="/docs/learning-platform/">learning-platform</a></li><li><a href="/docs/learning-platform-mastra/" aria-current=page>learning-platform-mastra</a></li><li><a href="/docs/docs-collab/">docs-collab</a></li><li><a href="/docs/kafka-alert-rule-engine/">kafka-alert-rule-engine</a></li></ul></nav><article><h1>learning-platform-mastra</h1><p class="links"><a href="https://github.com/ravikiran-pro/learning-platform-mastra">View the code</a></p><p>This is the content side of <a href="/docs/learning-platform/">learning-platform</a>. Give it a section of a course, and it researches the topic, writes the lesson and reviews its own draft.</p>
+<h2 id="what-the-workflow-does">What the workflow does</h2>
+<p>The main workflow is <code>wf_content_extraction_for_section</code>. Its steps run in this order:</p>
+<ol>
+<li><strong>Choose keywords.</strong> Reads the section's place in the course and builds the search queries.</li>
+<li><strong>Find sources.</strong> Searches the web and keeps the resources that fit the section.</li>
+<li><strong>Extract content.</strong> Pulls the useful parts out of those pages.</li>
+<li><strong>Write and review.</strong> One agent writes the lesson and another reviews it. If the reviewer rejects a draft, its notes go back to the writer, for up to three rounds.</li>
+</ol>
+<p>Drafts, reviews and approved lessons are stored in MongoDB.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>You need Node.js 22.13 or newer, an OpenAI API key, the PostgreSQL database from learning-platform, and MongoDB.</p>
+<h2 id="install-and-run">Install and run</h2>
+<div class="codehilite"><pre tabindex="0"><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/ravikiran-pro/learning-platform-mastra.git
+<span class="nb">cd</span><span class="w"> </span>learning-platform-mastra
+npm<span class="w"> </span>install
+</code></pre></div>
+
+<p>Create a <code>.env</code> file:</p>
+<div class="codehilite"><pre tabindex="0"><span></span><code><span class="nv">OPENAI_API_KEY</span><span class="o">=</span>your-key
+<span class="nv">DATABASE_URL</span><span class="o">=</span>postgres://user:password@localhost:5432/learning
+<span class="nv">MONGO_URL</span><span class="o">=</span>mongodb://localhost:27017/learning
+</code></pre></div>
+
+<p>Start the Mastra development server:</p>
+<div class="codehilite"><pre tabindex="0"><span></span><code>npm<span class="w"> </span>run<span class="w"> </span>dev
+</code></pre></div>
+
+<p>learning-platform looks for it at <code>http://localhost:4111</code> unless you set <code>MASTRA_API_URL</code>.</p>
+<h2 id="where-things-are">Where things are</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/mastra/workflows</code></td>
+<td>The workflow and its steps</td>
+</tr>
+<tr>
+<td><code>src/mastra/agents</code></td>
+<td>Search, extraction, writer and reviewer agents</td>
+</tr>
+<tr>
+<td><code>src/mastra/tools</code></td>
+<td>Scraping, validation and storage tools</td>
+</tr>
+</tbody>
+</table></div>
+<p>The weather agent and workflow are examples that come with Mastra. You can ignore them.</p></article><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#what-the-workflow-does">What the workflow does</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#install-and-run">Install and run</a></li><li><a href="#where-things-are">Where things are</a></li></ul></nav></div>
+</main>
+<footer><div class="wrap">
+<p class="big">Need something like this built for you?</p>
+<p><a class="btn" href="https://arkalabs.xyz/#contact">Contact Arka Labs</a></p>
+<p class="small">Arka Labs is the software studio of M S Ravikiran in Chennai, India. <a href="https://github.com/ravikiran-pro">GitHub</a> <a href="https://www.linkedin.com/in/rav1K">LinkedIn</a></p>
+</div></footer>
+</body>
+</html>

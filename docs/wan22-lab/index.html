@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wan2.2-lab | Arka Labs open source</title>
+<meta name="description" content="Install and run the open-source Wan 2.2 video studio, MCP server and agent skill.">
+<link rel="canonical" href="https://opensource.arkalabs.xyz/docs/wan22-lab/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="wan2.2-lab | Arka Labs open source">
+<meta property="og:description" content="Install and run the open-source Wan 2.2 video studio, MCP server and agent skill.">
+<meta property="og:url" content="https://opensource.arkalabs.xyz/docs/wan22-lab/">
+<meta property="og:image" content="https://opensource.arkalabs.xyz/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffd400">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><svg viewBox="0 0 28 20" width="34" height="24" aria-hidden="true" fill="currentColor"><path d="M6.5 15a7.5 7.5 0 0 1 15 0Z"/><path d="M14 4.6V1.2M6.6 7.6 4.2 5.2M21.4 7.6l2.4-2.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><rect y="17" width="28" height="3" rx="1"/></svg><span>Arka Labs open source</span></a>
+<nav aria-label="Main"><a href="/#projects">Projects</a><a href="/docs/">Docs</a><a href="https://github.com/ravikiran-pro">GitHub</a><a href="https://arkalabs.xyz">Studio</a></nav>
+</div></header>
+<main id="main">
+<div class="wrap docs"><nav class="side" aria-label="Guides"><ul><li><a href="/docs/">Getting started</a></li><li><a href="/docs/wan22-lab/" aria-current=page>wan2.2-lab</a></li><li><a href="/docs/learning-platform/">learning-platform</a></li><li><a href="/docs/learning-platform-mastra/">learning-platform-mastra</a></li><li><a href="/docs/docs-collab/">docs-collab</a></li><li><a href="/docs/kafka-alert-rule-engine/">kafka-alert-rule-engine</a></li></ul></nav><article><h1>wan2.2-lab</h1><p class="links"><a href="https://github.com/ravikiran-pro/wan2.2-lab">View the code</a><a href="/wan2.2-lab/">See the films and benchmarks</a></p><p>wan2.2-lab turns a topic into a short narrated film. Planning agents write the script and shots, Wan 2.2 renders the clips on cloud GPUs, and the last stage adds upscaling, narration, ambience and captions.</p>
+<p>The <a href="/wan2.2-lab/">showcase page</a> has the finished films and the measured benchmarks.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>You need Python 3.11 or newer and <code>ffmpeg</code>. Live planning runs also need an <code>XAI_API_KEY</code>, because the default planner is Grok. You can try the pipeline without any key by using <code>--offline</code>.</p>
+<h2 id="install-and-open-the-studio">Install and open the studio</h2>
+<div class="codehilite"><pre tabindex="0"><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/ravikiran-pro/wan2.2-lab.git
+<span class="nb">cd</span><span class="w"> </span>wan2.2-lab
+./scripts/setup-reels.sh
+cp<span class="w"> </span>.env.example<span class="w"> </span>.env
+<span class="c1"># Add XAI_API_KEY=your-key to .env</span>
+./scripts/studio.sh
+</code></pre></div>
+
+<p>The studio opens at <code>http://127.0.0.1:4317</code>.</p>
+<h2 id="run-it-from-the-command-line">Run it from the command line</h2>
+<div class="codehilite"><pre tabindex="0"><span></span><code><span class="c1"># Uses local fixtures, no API key needed</span>
+.venv/bin/python<span class="w"> </span>-m<span class="w"> </span>reel_workflow<span class="w"> </span><span class="s2">"Earth before dawn"</span><span class="w"> </span>--seconds<span class="w"> </span><span class="m">60</span><span class="w"> </span>--offline
+
+<span class="c1"># Plans with Grok</span>
+.venv/bin/python<span class="w"> </span>-m<span class="w"> </span>reel_workflow<span class="w"> </span><span class="s2">"Earth before dawn"</span><span class="w"> </span>--seconds<span class="w"> </span><span class="m">60</span>
+</code></pre></div>
+
+<h2 id="set-up-the-gpus">Set up the GPUs</h2>
+<p>Full Wan2.2-A14B weights run on <a href="https://modal.com">Modal</a>, on an H100 or A100-80GB.</p>
+<div class="codehilite"><pre tabindex="0"><span></span><code>.venv/bin/modal<span class="w"> </span>setup
+.venv/bin/modal<span class="w"> </span>deploy<span class="w"> </span>modal_app/wan_video.py
+.venv/bin/modal<span class="w"> </span>deploy<span class="w"> </span>modal_app/image_gen.py
+.venv/bin/modal<span class="w"> </span>deploy<span class="w"> </span>modal_app/post_finish.py
+.venv/bin/modal<span class="w"> </span>deploy<span class="w"> </span>modal_app/tts_qwen.py
+</code></pre></div>
+
+<p>These are the costs measured on a warm H100 with the balanced 8-step profile:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One clip of about 5 seconds</td>
+<td>$0.15 to $0.18</td>
+</tr>
+<tr>
+<td>FlashVSR 2x upscale, per clip</td>
+<td>about $0.09</td>
+</tr>
+<tr>
+<td>Frame interpolation to 24fps, per clip</td>
+<td>$0.001 to $0.006</td>
+</tr>
+<tr>
+<td>Narration for 12 shots</td>
+<td>about $0.02</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kaggle's free T4 GPUs can render drafts with the smaller Wan2.2-TI2V-5B model.</p>
+<h2 id="make-a-film-in-the-studio">Make a film in the studio</h2>
+<ol>
+<li>Select <strong>New workflow</strong> and set a name, a topic and a length between 15 and 120 seconds.</li>
+<li>Review the script, the critic's notes and the mode for each scene. Use image-to-video for recurring characters and text-to-video for scenery.</li>
+<li>For image-to-video projects, generate the keyframes.</li>
+<li>Choose a voice and an ambience.</li>
+<li>Choose the render profile and the aspect ratio, then generate the video.</li>
+</ol>
+<h2 id="use-it-from-an-agent">Use it from an agent</h2>
+<p>The skill and the MCP server work on their own, without the studio or a Modal account.</p>
+<p>Install the skill:</p>
+<div class="codehilite"><pre tabindex="0"><span></span><code>npx<span class="w"> </span>-y<span class="w"> </span>skills<span class="w"> </span>add<span class="w"> </span>ravikiran-pro/wan2.2-lab<span class="w"> </span>--skill<span class="w"> </span>wan22
+</code></pre></div>
+
+<p>Or add the MCP server to your client:</p>
+<div class="codehilite"><pre tabindex="0"><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"wan22"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/path/to/wan2.2-lab/.venv/bin/python"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"/path/to/wan2.2-lab/reel_workflow/wan22_mcp.py"</span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p>The server can validate prompts, build image-to-video prompts, compose negative prompts, check a shot list before you pay for GPU time, and inspect a finished clip.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>The A14B models produce silent video. Narration and ambience are mixed in afterwards.</li>
+<li>One frame cannot show several people speaking at once.</li>
+<li>Close hand movements, such as passing a cup, sometimes morph.</li>
+<li>The 8-step profile costs about a fifth as much as the slower ones, but it reduces motion.</li>
+</ul>
+<h2 id="licence">Licence</h2>
+<p>Apache-2.0. The models it uses have their own licences, which are listed in the <a href="https://github.com/ravikiran-pro/wan2.2-lab#license">repository README</a>.</p></article><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#before-you-start">Before you start</a></li><li><a href="#install-and-open-the-studio">Install and open the studio</a></li><li><a href="#run-it-from-the-command-line">Run it from the command line</a></li><li><a href="#set-up-the-gpus">Set up the GPUs</a></li><li><a href="#make-a-film-in-the-studio">Make a film in the studio</a></li><li><a href="#use-it-from-an-agent">Use it from an agent</a></li><li><a href="#limits">Limits</a></li><li><a href="#licence">Licence</a></li></ul></nav></div>
+</main>
+<footer><div class="wrap">
+<p class="big">Need something like this built for you?</p>
+<p><a class="btn" href="https://arkalabs.xyz/#contact">Contact Arka Labs</a></p>
+<p class="small">Arka Labs is the software studio of M S Ravikiran in Chennai, India. <a href="https://github.com/ravikiran-pro">GitHub</a> <a href="https://www.linkedin.com/in/rav1K">LinkedIn</a></p>
+</div></footer>
+</body>
+</html>

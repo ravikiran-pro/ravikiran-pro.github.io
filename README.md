@@ -1,68 +1,21 @@
-# M S Ravikiran
+# Arka Labs open source
 
-Personal site of M S Ravikiran, full-stack and AI engineer in Chennai, and of Arka Labs, his registered studio.
+The site at [opensource.arkalabs.xyz](https://opensource.arkalabs.xyz): public projects by M S Ravikiran and Arka Labs, with a guide for each.
 
-Canonical address: https://arkalabs.xyz (also served at https://ravikiran-portfolio.onrender.com until the domain is live).
+## Edit it
 
-## Run it
+- Guides are in `content/*.md`
+- The project list is in `content/projects.json`
+- Styles are in `assets/site.css`
 
-```bash
-npm ci
-npm run dev
-```
-
-## Build and check
+Rebuild and preview before you commit:
 
 ```bash
-npm run build
+pip install markdown pygments
+python3 build.py
+python3 -m http.server
 ```
 
-`npm run build` type-checks, builds the app, builds `src/entry-server.tsx` for Node, and runs `scripts/prerender.mjs`, which writes into `dist/`:
+GitHub Pages publishes the `main` branch as it is. `/wan2.2-lab/` comes from its own repository, [wan2.2-lab](https://github.com/ravikiran-pro/wan2.2-lab), so do not add a folder with that name here.
 
-- `index.html` with the full home page markup, so search engines and readers without JavaScript get every word; the browser hydrates it
-- `work/<id>/index.html`, a static page for each project with a written case study
-- the head metadata for every page: title, description, canonical URL, Open Graph, Twitter and JSON-LD (`Person`, `Organization`, `WebSite`, `ProfilePage`; `CreativeWork` and `BreadcrumbList` on case pages)
-- `sitemap.xml`, `robots.txt` and `404.html`
-
-All titles, descriptions and structured data come from `src/seo.ts`. Set `SITE_URL` to build for another origin.
-
-```bash
-npm run lint
-```
-
-```bash
-npm test
-```
-
-`npm test` runs `scripts/seo-check.mjs` against `dist/`: titles, descriptions, canonicals, social tags, one h1 per page, heading order, image alt text, JSON-LD, internal links and anchors, and that the sitemap and robots.txt agree with the pages.
-
-```bash
-npm run check:links
-```
-
-`npm run check:links` checks the HTTP status of every external link (pass a URL, such as `https://arkalabs.xyz`, to check a deployed site).
-
-## Server and the contact form
-
-`server.js` runs the whole site as one Node process (no dependencies): it serves the prerendered
-pages in `dist/` with cache headers and compression, and `POST /api/contact` emails the contact form
-to `CONTACT_TO`. Build with `npm run build`, then `npm start`.
-
-On Render this is one web service: build `npm ci && npm run build`, start `npm start`.
-
-| Variable | Value |
-|---|---|
-| `EMAIL_PROVIDER` | `brevo` or `resend` |
-| `EMAIL_FROM` | a sender the provider has verified, e.g. `Arka Labs <sender@domain>` |
-| `BREVO_API_KEY` or `RESEND_API_KEY` | the provider key |
-| `CONTACT_TO` | optional, defaults to proraviki@gmail.com |
-
-The endpoint only ever mails `CONTACT_TO`, sets Reply-To to the visitor, accepts same-site requests,
-limits each address to 5 messages per 10 minutes and drops anything that fills the hidden field. If
-sending fails, the form shows the error and a Try again button.
-
-## Old addresses
-
-Pages served from `ravikiran-portfolio.onrender.com` or `ravikiran-pro.github.io` move visitors to the same path on https://arkalabs.xyz, but only once `https://arkalabs.xyz/redirect-probe.svg` loads, so nothing redirects before the domain serves this site. Every page also names the arkalabs.xyz address as canonical.
-
-Content lives in `src/content.ts`, `src/work.ts` and `src/data/`. Built with React, TypeScript and Vite, set in Archivo Variable. Every push to `main` deploys to Render and, through `.github/workflows/deploy.yml`, to GitHub Pages.
+The earlier Arka Labs studio site is kept on the `arka-labs-site-backup` branch.

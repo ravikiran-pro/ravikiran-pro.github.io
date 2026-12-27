@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>docs-collab | Arka Labs open source</title>
+<meta name="description" content="Run the Tiptap document editor prototype and see what is built so far.">
+<link rel="canonical" href="https://opensource.arkalabs.xyz/docs/docs-collab/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="docs-collab | Arka Labs open source">
+<meta property="og:description" content="Run the Tiptap document editor prototype and see what is built so far.">
+<meta property="og:url" content="https://opensource.arkalabs.xyz/docs/docs-collab/">
+<meta property="og:image" content="https://opensource.arkalabs.xyz/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffd400">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="doc">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><svg viewBox="0 0 28 20" width="34" height="24" aria-hidden="true" fill="currentColor"><path d="M6.5 15a7.5 7.5 0 0 1 15 0Z"/><path d="M14 4.6V1.2M6.6 7.6 4.2 5.2M21.4 7.6l2.4-2.4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><rect y="17" width="28" height="3" rx="1"/></svg><span>Arka Labs open source</span></a>
+<nav aria-label="Main"><a href="/#projects">Projects</a><a href="/docs/">Docs</a><a href="https://github.com/ravikiran-pro">GitHub</a><a href="https://arkalabs.xyz">Studio</a></nav>
+</div></header>
+<main id="main">
+<div class="wrap docs"><nav class="side" aria-label="Guides"><ul><li><a href="/docs/">Getting started</a></li><li><a href="/docs/wan22-lab/">wan2.2-lab</a></li><li><a href="/docs/learning-platform/">learning-platform</a></li><li><a href="/docs/learning-platform-mastra/">learning-platform-mastra</a></li><li><a href="/docs/docs-collab/" aria-current=page>docs-collab</a></li><li><a href="/docs/kafka-alert-rule-engine/">kafka-alert-rule-engine</a></li></ul></nav><article><h1>docs-collab</h1><p class="links"><a href="https://github.com/ravikiran-pro/docs-collab">View the code</a></p><p>docs-collab is an early version of a shared document editor, built on Tiptap and Next.js.</p>
+<h2 id="what-works-today">What works today</h2>
+<ul>
+<li>A rich text editor with headings, lists, code blocks, links, colours, text size and alignment</li>
+<li>Undo and redo, with toolbar buttons that follow the current selection</li>
+<li>User records stored in MongoDB</li>
+</ul>
+<h2 id="what-is-planned">What is planned</h2>
+<p>The data models for shared documents, revisions and live sessions are in <code>src/models</code>, and the Yjs and Socket.IO packages are installed. They are not connected to the editor yet, so two people cannot edit the same document live.</p>
+<h2 id="before-you-start">Before you start</h2>
+<p>You need Node.js and a MongoDB database.</p>
+<h2 id="install-and-run">Install and run</h2>
+<div class="codehilite"><pre tabindex="0"><span></span><code>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/ravikiran-pro/docs-collab.git
+<span class="nb">cd</span><span class="w"> </span>docs-collab
+npm<span class="w"> </span>install
+</code></pre></div>
+
+<p>Create a <code>.env</code> file:</p>
+<div class="codehilite"><pre tabindex="0"><span></span><code><span class="nv">MONGODB_URI</span><span class="o">=</span>mongodb://localhost:27017
+<span class="nv">MONGODB_DB_NAME</span><span class="o">=</span>docs
+</code></pre></div>
+
+<div class="codehilite"><pre tabindex="0"><span></span><code>npm<span class="w"> </span>run<span class="w"> </span>dev
+</code></pre></div>
+
+<p>The app opens at <code>http://localhost:3000</code>.</p>
+<h2 id="where-things-are">Where things are</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Path</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/hoooks/useTipTapEditor.jsx</code></td>
+<td>Editor setup and extensions</td>
+</tr>
+<tr>
+<td><code>src/components/toolbar</code></td>
+<td>Toolbar buttons and pickers</td>
+</tr>
+<tr>
+<td><code>src/store</code></td>
+<td>Editor and user state</td>
+</tr>
+<tr>
+<td><code>src/models</code></td>
+<td>Documents, revisions, sessions and users</td>
+</tr>
+</tbody>
+</table></div></article><nav class="toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#what-works-today">What works today</a></li><li><a href="#what-is-planned">What is planned</a></li><li><a href="#before-you-start">Before you start</a></li><li><a href="#install-and-run">Install and run</a></li><li><a href="#where-things-are">Where things are</a></li></ul></nav></div>
+</main>
+<footer><div class="wrap">
+<p class="big">Need something like this built for you?</p>
+<p><a class="btn" href="https://arkalabs.xyz/#contact">Contact Arka Labs</a></p>
+<p class="small">Arka Labs is the software studio of M S Ravikiran in Chennai, India. <a href="https://github.com/ravikiran-pro">GitHub</a> <a href="https://www.linkedin.com/in/rav1K">LinkedIn</a></p>
+</div></footer>
+</body>
+</html>
