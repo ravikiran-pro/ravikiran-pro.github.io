@@ -37,14 +37,13 @@ dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.2rem 1.2rem;font-si
 dt{color:var(--mute)}dd{margin:0}.lab dt{color:#b5b5b5}
 
 .list .wrap{padding-block:clamp(3rem,6vw,5rem) 1rem}
-.list h2,.contrib h2,.activity h2{font-size:clamp(1.6rem,2.8vw,2.3rem);margin-bottom:1.5rem}
+.list h2,.contrib h2{font-size:clamp(1.6rem,2.8vw,2.3rem);margin-bottom:1.5rem}
 .list ul{list-style:none;margin:0;padding:0}
 .list li{display:grid;grid-template-columns:56px 1.7fr 1fr;gap:1.2rem clamp(1.2rem,3vw,3rem);padding-block:1.9rem;border-top:2px solid #000}
 .list h3{font-size:clamp(1.25rem,2.1vw,1.7rem);margin-bottom:.5rem;overflow-wrap:anywhere}.list h3 a{text-decoration:none}.list h3 a:hover{text-decoration:underline}
 .list .links{margin:0}.list .what p{max-width:62ch}
 .list dl{align-content:start}
 .contrib .wrap{border-top:2px solid #000;padding-block:2.2rem clamp(3rem,6vw,5rem)}.contrib p{max-width:62ch;margin:0}.contrib h2{margin-bottom:.8rem}
-.activity{background:#000;color:#fff}.activity .wrap{padding-block:clamp(2.5rem,5vw,4rem)}.activity img{width:100%;min-width:640px}.activity p{color:#b5b5b5;font-size:.95rem;margin:.5rem 0 0}
 .scroll{overflow-x:auto}
 
 footer{background:var(--sun)}footer .wrap{padding-block:clamp(2.5rem,5vw,4rem)}

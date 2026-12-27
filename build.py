@@ -99,11 +99,6 @@ home = f"""<section class="hero"><div class="wrap">
 <section class="contrib"><div class="wrap">
 <h2>Work in other projects</h2>
 <p>We also send fixes upstream. The latest is <a href="https://github.com/saadkamal/opensky/pull/826">a pull request to opensky</a>, a desktop assistant, that adds support for the COSMIC desktop on Linux.</p>
-</div></section>
-<section class="activity"><div class="wrap">
-<h2>A year on GitHub</h2>
-<div class="scroll"><img src="/assets/snake.svg" width="840" height="196" alt="A snake eating a year of GitHub contributions, 507 in total" loading="lazy"></div>
-<p>Counted on 27 December 2026.</p>
 </div></section>"""
 page("/", "Arka Labs open source", "Open-source projects and guides by M S Ravikiran and Arka Labs: an AI video lab, a course platform, agent workflows and backend tools.", home, "home")
 
